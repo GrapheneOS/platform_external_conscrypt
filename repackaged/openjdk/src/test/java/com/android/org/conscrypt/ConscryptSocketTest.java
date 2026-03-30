@@ -290,8 +290,10 @@ public class ConscryptSocketTest {
 
     @After
     public void teardown() throws Exception {
-        executor.shutdown();
-        executor.awaitTermination(5, TimeUnit.SECONDS);
+        if (executor != null) {
+            executor.shutdown();
+            executor.awaitTermination(5, TimeUnit.SECONDS);
+        }
     }
 
     abstract class Hooks implements HandshakeCompletedListener {

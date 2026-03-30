@@ -858,7 +858,7 @@ filegroup {
     name: "conscrypt-all-test-files",
     srcs: [
         "repackaged/platform/src/test/java/**/*.java",
-        "repackaged/common/src/test/java//**/*.java",
+        "repackaged/common/src/test/java/**/*.java",
         "publicapi/src/test/java/**/*.java",
     ],
 }
@@ -993,6 +993,44 @@ android_test {
         "truth",
     ],
     java_version: "1.8",
+    test_suites: ["general-tests"],
+}
+
+java_test_host {
+    name: "ConscryptOpenJDKHostTests",
+
+    srcs: [
+        "openjdk/src/test/java/**/*.java",
+        "testing/src/**/*.java",
+    ],
+    java_resource_dirs: [
+        "openjdk/src/test/resources",
+        "common/src/test/resources",
+    ],
+
+    exclude_srcs: [
+        "openjdk/src/test/java/org/conscrypt/ConscryptOpenJdkSuite.java",
+        "openjdk/src/test/java/org/conscrypt/ConscryptAndroidSuite.java",
+        "openjdk/src/test/java/org/conscrypt/ConscryptTest.java",
+        "openjdk/src/test/java/org/conscrypt/RenegotiationTest.java",
+    ],
+
+    static_libs: [
+        "conscrypt-unbundled",
+        "junit",
+        "mockito-host",
+        "objenesis",
+        "bouncycastle-unbundled",
+        "bouncycastle-bcpkix-unbundled",
+        "bouncycastle-ocsp-unbundled",
+    ],
+
+    jni_libs: [
+        "libconscrypt_openjdk_jni",
+    ],
+
+    javacflags: ["-Xmaxerrs 9999999"],
+
     test_suites: ["general-tests"],
 }
 

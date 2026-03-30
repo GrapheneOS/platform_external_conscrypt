@@ -305,7 +305,9 @@ public class OpaqueProvider extends Provider {
             this.delegate = delegate;
         }
 
-        // g3-add: getParams()
+        public AlgorithmParameterSpec getParams() {
+            return null;
+        }
 
         @Override
         public String getAlgorithm() {

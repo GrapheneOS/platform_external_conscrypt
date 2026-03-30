@@ -40,6 +40,9 @@
       "name": "ConscryptPrivateTestCases"
     },
     {
+      "name": "ConscryptOpenJDKHostTests"
+    },
+    {
       "name": "CtsNetSecConfigCertificateTransparencyTestCases"
     },
     {
