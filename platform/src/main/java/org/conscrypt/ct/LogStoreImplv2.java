@@ -123,12 +123,7 @@ public class LogStoreImplv2 implements LogStore {
 
     @Override
     public int getCompatVersion() {
-        // If we are loaded or initialized, it means the expected compatibility
-        // version was found.
-        if (state == State.LOADED || state == State.COMPLIANT || state == State.NON_COMPLIANT) {
-            return COMPAT_VERSION;
-        }
-        return 0;
+        return COMPAT_VERSION;
     }
 
     @Override
