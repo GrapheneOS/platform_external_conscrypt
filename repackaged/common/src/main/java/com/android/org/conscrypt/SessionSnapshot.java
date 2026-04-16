@@ -44,6 +44,8 @@ final class SessionSnapshot implements ConscryptSession {
     private final String applicationProtocol;
     private final int peerPort;
     private X509Certificate[] peerCertificates;
+    private final String[] peerSupportedSignatureAlgorithms;
+    private final String[] localSupportedSignatureAlgorithms;
 
     SessionSnapshot(ConscryptSession session) {
         sessionContext = session.getSessionContext();
@@ -63,6 +65,8 @@ final class SessionSnapshot implements ConscryptSession {
         } catch (SSLPeerUnverifiedException e) {
             peerCertificates = null;
         }
+        peerSupportedSignatureAlgorithms = session.getPeerSupportedSignatureAlgorithms();
+        localSupportedSignatureAlgorithms = session.getLocalSupportedSignatureAlgorithms();
     }
 
     @Override
@@ -213,5 +217,17 @@ final class SessionSnapshot implements ConscryptSession {
         if (peerCertificates == null || peerCertificates.length == 0) {
             throw new SSLPeerUnverifiedException("No peer certificates");
         }
+    }
+
+    @Override
+    public String[] getPeerSupportedSignatureAlgorithms() {
+        return peerSupportedSignatureAlgorithms != null ? peerSupportedSignatureAlgorithms.clone()
+                                                        : new String[0];
+    }
+
+    @Override
+    public String[] getLocalSupportedSignatureAlgorithms() {
+        return localSupportedSignatureAlgorithms != null ? localSupportedSignatureAlgorithms.clone()
+                                                         : new String[0];
     }
 }
