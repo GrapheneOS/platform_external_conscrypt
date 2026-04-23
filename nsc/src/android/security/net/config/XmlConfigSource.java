@@ -279,10 +279,7 @@ public class XmlConfigSource implements ConfigSource {
         // handle the rest.
         for (int i = 0; i < parser.getAttributeCount(); i++) {
             String name = parser.getAttributeName(i);
-            if ("hstsEnforced".equals(name)) {
-                builder.setHstsEnforced(parser.getAttributeBooleanValue(
-                        i, NetworkSecurityConfig.DEFAULT_HSTS_ENFORCED));
-            } else if ("cleartextTrafficPermitted".equals(name)) {
+            if ("cleartextTrafficPermitted".equals(name)) {
                 builder.setCleartextTrafficPermitted(parser.getAttributeBooleanValue(
                         i, NetworkSecurityConfig.DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED));
             }

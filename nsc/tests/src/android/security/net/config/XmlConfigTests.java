@@ -91,7 +91,6 @@ public class XmlConfigTests {
         assertNotNull(config);
         // Check defaults.
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertFalse(config.getTrustAnchors().isEmpty());
         PinSet pinSet = config.getPins();
         assertTrue(pinSet.pins.isEmpty());
@@ -112,7 +111,6 @@ public class XmlConfigTests {
         assertNotNull(config);
         // Check defaults.
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertTrue(config.getTrustAnchors().isEmpty());
         PinSet pinSet = config.getPins();
         assertTrue(pinSet.pins.isEmpty());
@@ -132,14 +130,12 @@ public class XmlConfigTests {
         assertNotNull(config);
         // Check defaults.
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertTrue(config.getTrustAnchors().isEmpty());
         PinSet pinSet = config.getPins();
         assertTrue(pinSet.pins.isEmpty());
         // Check android.com.
         config = appConfig.getConfigForHostname("android.com");
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertFalse(config.getTrustAnchors().isEmpty());
         pinSet = config.getPins();
         assertTrue(pinSet.pins.isEmpty());
@@ -234,7 +230,6 @@ public class XmlConfigTests {
         assertTrue(appConfig.hasPerDomainConfigs());
         NetworkSecurityConfig config = appConfig.getConfigForHostname("android.com");
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertFalse(config.getTrustAnchors().isEmpty());
         PinSet pinSet = config.getPins();
         assertTrue(pinSet.pins.isEmpty());
@@ -288,7 +283,6 @@ public class XmlConfigTests {
         ApplicationConfig appConfig = new ApplicationConfig(source);
         assertFalse(appConfig.hasPerDomainConfigs());
         NetworkSecurityConfig config = appConfig.getConfigForHostname("");
-        assertTrue(config.isHstsEnforced());
         assertFalse(config.isCleartextTrafficPermitted());
     }
 
@@ -300,7 +294,6 @@ public class XmlConfigTests {
         // Check android.com.
         NetworkSecurityConfig config = appConfig.getConfigForHostname("android.com");
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertEquals(2, config.getTrustAnchors().size());
         // Try connections.
         SSLContext context = TestUtils.getSSLContext(source);
@@ -318,7 +311,6 @@ public class XmlConfigTests {
         // Check android.com.
         NetworkSecurityConfig config = appConfig.getConfigForHostname("android.com");
         assertFalse(config.isCleartextTrafficPermitted());
-        assertFalse(config.isHstsEnforced());
         assertEquals(2, config.getTrustAnchors().size());
         // Try connections.
         SSLContext context = TestUtils.getSSLContext(source);
