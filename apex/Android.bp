@@ -144,10 +144,17 @@ bootclasspath_fragment {
     hidden_api: {
         max_target_o_low_priority: ["hiddenapi/hiddenapi-max-target-o-low-priority.txt"],
 
-        // This module does not contain any split packages.
         split_packages: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
             true: [
                 "android.security",
+                // The following packages have moved from platform into
+                // framework-conscrypt-nsc in C. They're not split, but we need to treat
+                // them as such to create signature-patterns.csv files that work for
+                // platforms both before and after the move. Select expressions on release
+                // flags don't work for this (rather we'd need to select on
+                // SOONG_SDK_SNAPSHOT_TARGET_BUILD_RELEASE but that's not supported).
+                "android.security.conscrypt.internal",
+                "android.security.net.config",
             ],
             default: [],
         }),
@@ -161,12 +168,6 @@ bootclasspath_fragment {
         package_prefixes: [
             "android.net.ssl",
             "com.android.org.conscrypt",
-        ] + select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-            true: [
-                "android.security.conscrypt",
-                "android.security.net.config",
-            ],
-            default: [],
-        }),
+        ],
     },
 }
