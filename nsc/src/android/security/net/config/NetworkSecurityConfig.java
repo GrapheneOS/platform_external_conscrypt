@@ -49,8 +49,6 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class NetworkSecurityConfig {
     /** @hide */
     public static final boolean DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED = true;
-    /** @hide */
-    public static final boolean DEFAULT_HSTS_ENFORCED = false;
 
     /**
      * Enable Certificate Transparency verification checks by default on all TLS connections. Apps
@@ -72,7 +70,6 @@ public final class NetworkSecurityConfig {
             sCertificateTransparencyVerificationRequiredDefault = new AtomicReference<>();
 
     private final boolean mCleartextTrafficPermitted;
-    private final boolean mHstsEnforced;
     private final boolean mCertificateTransparencyVerificationRequired;
     private final int mDomainEncryptionMode;
     private final PinSet mPins;
@@ -82,12 +79,11 @@ public final class NetworkSecurityConfig {
     private NetworkSecurityTrustManager mTrustManager;
     private final Object mTrustManagerLock = new Object();
 
-    private NetworkSecurityConfig(boolean cleartextTrafficPermitted, boolean hstsEnforced,
+    private NetworkSecurityConfig(boolean cleartextTrafficPermitted,
                                   boolean certificateTransparencyVerificationRequired,
                                   int domainEncryptionMode, PinSet pins,
                                   List<CertificatesEntryRef> certificatesEntryRefs) {
         mCleartextTrafficPermitted = cleartextTrafficPermitted;
-        mHstsEnforced = hstsEnforced;
         mCertificateTransparencyVerificationRequired = certificateTransparencyVerificationRequired;
         mDomainEncryptionMode = domainEncryptionMode;
         mPins = pins;
@@ -136,10 +132,6 @@ public final class NetworkSecurityConfig {
 
     public boolean isCleartextTrafficPermitted() {
         return mCleartextTrafficPermitted;
-    }
-
-    public boolean isHstsEnforced() {
-        return mHstsEnforced;
     }
 
     public boolean isCertificateTransparencyVerificationRequired() {
@@ -252,7 +244,6 @@ public final class NetworkSecurityConfig {
      * <li>If the application targets API level 27 (Android O MR1) or lower then cleartext traffic
      * is allowed by default.</li>
      * <li>Cleartext traffic is not permitted for ephemeral apps.</li>
-     * <li>HSTS is not enforced.</li>
      * <li>No certificate pinning is used.</li>
      * <li>The system certificate store is trusted for connections.</li>
      * <li>If the application targets API level 23 (Android M) or lower then the user certificate
@@ -267,9 +258,7 @@ public final class NetworkSecurityConfig {
         // System certificate store, does not bypass static pins, does not disable CT.
         CertificatesEntryRef systemRef =
                 new CertificatesEntryRef(SystemCertificateSource.getInstance(), false, false);
-        Builder builder = new Builder()
-                                  .setHstsEnforced(DEFAULT_HSTS_ENFORCED)
-                                  .addCertificatesEntryRef(systemRef);
+        Builder builder = new Builder().addCertificatesEntryRef(systemRef);
         final boolean cleartextTrafficPermitted =
                 info.targetSdkVersion < Build.VERSION_CODES.P && !info.isInstantApp();
         builder.setCleartextTrafficPermitted(cleartextTrafficPermitted);
@@ -291,7 +280,6 @@ public final class NetworkSecurityConfig {
     public static Builder getLocalhostBuilder() {
         Builder builder = new Builder()
                                   .setCleartextTrafficPermitted(true)
-                                  .setHstsEnforced(false)
                                   .setCertificateTransparencyVerificationRequired(false);
         return builder;
     }
@@ -304,9 +292,7 @@ public final class NetworkSecurityConfig {
         private List<CertificatesEntryRef> mCertificatesEntryRefs;
         private PinSet mPinSet;
         private boolean mCleartextTrafficPermitted = DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED;
-        private boolean mHstsEnforced = DEFAULT_HSTS_ENFORCED;
         private boolean mCleartextTrafficPermittedSet = false;
-        private boolean mHstsEnforcedSet = false;
         private boolean mCertificateTransparencyVerificationRequired =
                 certificateTransparencyVerificationRequiredDefault();
         private boolean mCertificateTransparencyVerificationRequiredSet = false;
@@ -365,22 +351,6 @@ public final class NetworkSecurityConfig {
                 return mParentBuilder.getEffectiveCleartextTrafficPermitted();
             }
             return DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED;
-        }
-
-        public Builder setHstsEnforced(boolean hstsEnforced) {
-            mHstsEnforced = hstsEnforced;
-            mHstsEnforcedSet = true;
-            return this;
-        }
-
-        private boolean getEffectiveHstsEnforced() {
-            if (mHstsEnforcedSet) {
-                return mHstsEnforced;
-            }
-            if (mParentBuilder != null) {
-                return mParentBuilder.getEffectiveHstsEnforced();
-            }
-            return DEFAULT_HSTS_ENFORCED;
         }
 
         public Builder addCertificatesEntryRef(CertificatesEntryRef ref) {
@@ -472,13 +442,12 @@ public final class NetworkSecurityConfig {
 
         public NetworkSecurityConfig build() {
             boolean cleartextPermitted = getEffectiveCleartextTrafficPermitted();
-            boolean hstsEnforced = getEffectiveHstsEnforced();
             boolean certificateTransparencyVerificationRequired =
                     getCertificateTransparencyVerificationRequired();
             int domainEncryptionMode = getDomainEncryptionMode();
             PinSet pinSet = getEffectivePinSet();
             List<CertificatesEntryRef> entryRefs = getEffectiveCertificatesEntryRefs();
-            return new NetworkSecurityConfig(cleartextPermitted, hstsEnforced,
+            return new NetworkSecurityConfig(cleartextPermitted,
                                              certificateTransparencyVerificationRequired,
                                              domainEncryptionMode, pinSet, entryRefs);
         }
