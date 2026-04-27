@@ -37,6 +37,10 @@ MissingNullability: com.android.org.conscrypt.ConscryptX509TrustManager#checkSer
     Missing nullability on parameter `authType` in method `checkServerTrusted`
 MissingNullability: com.android.org.conscrypt.ConscryptX509TrustManager#checkServerTrusted(java.security.cert.X509Certificate[], byte[], byte[], String, String) parameter #4:
     Missing nullability on parameter `hostname` in method `checkServerTrusted`
+MissingNullability: com.android.org.conscrypt.ConscryptX509TrustManager#getNetworkSecurityPolicy():
+    Missing nullability on method `getNetworkSecurityPolicy` return
+MissingNullability: com.android.org.conscrypt.ConscryptX509TrustManager#setNetworkSecurityPolicy(com.android.org.conscrypt.ConscryptNetworkSecurityPolicy) parameter #0:
+    Missing nullability on parameter `policy` in method `setNetworkSecurityPolicy`
 MissingNullability: com.android.org.conscrypt.OpenSSLSocketImpl#bind(java.net.SocketAddress) parameter #0:
     Missing nullability on parameter `bindpoint` in method `bind`
 MissingNullability: com.android.org.conscrypt.OpenSSLSocketImpl#getChannel():
