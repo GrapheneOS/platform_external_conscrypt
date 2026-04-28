@@ -18,7 +18,6 @@ package org.conscrypt;
 
 import dalvik.annotation.optimization.CriticalNative;
 import dalvik.annotation.optimization.FastNative;
-
 import org.conscrypt.OpenSSLX509CertificateFactory.ParsingException;
 
 import java.io.FileDescriptor;
@@ -90,8 +89,7 @@ public final class NativeCrypto {
 
     // --- DSA/RSA public/private key handling functions -----------------------
 
-    @FastNative
-    static native long EVP_PKEY_new_RSA(byte[] n, byte[] e, byte[] d, byte[] p, byte[] q,
+    @FastNative static native long EVP_PKEY_new_RSA(byte[] n, byte[] e, byte[] d, byte[] p, byte[] q,
                                         byte[] dmp1, byte[] dmq1, byte[] iqmp);
 
     @FastNative static native int EVP_PKEY_type(NativeRef.EVP_PKEY pkey);
@@ -128,8 +126,7 @@ public final class NativeCrypto {
 
     static native byte[] EVP_PKEY_get_private_seed(NativeRef.EVP_PKEY pkey);
 
-    @FastNative
-    static native byte[] EVP_raw_X25519_private_key(byte[] data)
+    @FastNative static native byte[] EVP_raw_X25519_private_key(byte[] data)
             throws ParsingException, InvalidKeyException;
 
     @FastNative static native long EVP_parse_public_key(byte[] data) throws ParsingException;
@@ -140,28 +137,23 @@ public final class NativeCrypto {
 
     @FastNative static native long getRSAPrivateKeyWrapper(PrivateKey key, byte[] modulus);
 
-    @FastNative
-    static native long getECPrivateKeyWrapper(PrivateKey key, NativeRef.EC_GROUP ecGroupRef);
+    @FastNative static native long getECPrivateKeyWrapper(PrivateKey key, NativeRef.EC_GROUP ecGroupRef);
 
     static native long RSA_generate_key_ex(int modulusBits, byte[] publicExponent);
 
     @FastNative static native int RSA_size(NativeRef.EVP_PKEY pkey);
 
-    @FastNative
-    static native int RSA_private_encrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
+    @FastNative static native int RSA_private_encrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
                                           int padding);
 
-    @FastNative
-    static native int RSA_public_decrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
+    @FastNative static native int RSA_public_decrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
                                          int padding)
             throws BadPaddingException, SignatureException;
 
-    @FastNative
-    static native int RSA_public_encrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
+    @FastNative static native int RSA_public_encrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
                                          int padding);
 
-    @FastNative
-    static native int RSA_private_decrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
+    @FastNative static native int RSA_private_decrypt(int flen, byte[] from, byte[] to, NativeRef.EVP_PKEY pkey,
                                           int padding)
             throws BadPaddingException, SignatureException;
 
@@ -180,21 +172,18 @@ public final class NativeCrypto {
     /*
      * Returns the encrypted or decrypted version of the data.
      */
-    @FastNative
-    static native void chacha20_encrypt_decrypt(byte[] in, int inOffset, byte[] out, int outOffset,
+    @FastNative static native void chacha20_encrypt_decrypt(byte[] in, int inOffset, byte[] out, int outOffset,
                                                 int length, byte[] key, byte[] nonce,
                                                 int blockCounter);
 
     // --- EC functions --------------------------
 
-    @FastNative
-    static native long EVP_PKEY_new_EC_KEY(NativeRef.EC_GROUP groupRef,
+    @FastNative static native long EVP_PKEY_new_EC_KEY(NativeRef.EC_GROUP groupRef,
                                            NativeRef.EC_POINT pubkeyRef, byte[] privkey);
 
     @FastNative static native long EC_GROUP_new_by_curve_name(String curveName);
 
-    @FastNative
-    static native long EC_GROUP_new_arbitrary(byte[] p, byte[] a, byte[] b, byte[] x, byte[] y,
+    @FastNative static native long EC_GROUP_new_arbitrary(byte[] p, byte[] a, byte[] b, byte[] x, byte[] y,
                                               byte[] order, int cofactor);
 
     @FastNative static native String EC_GROUP_get_curve_name(NativeRef.EC_GROUP groupRef);
@@ -215,12 +204,10 @@ public final class NativeCrypto {
 
     @FastNative static native void EC_POINT_clear_free(long pointRef);
 
-    @FastNative
-    static native byte[][] EC_POINT_get_affine_coordinates(NativeRef.EC_GROUP groupRef,
+    @FastNative static native byte[][] EC_POINT_get_affine_coordinates(NativeRef.EC_GROUP groupRef,
                                                            NativeRef.EC_POINT pointRef);
 
-    @FastNative
-    static native void EC_POINT_set_affine_coordinates(NativeRef.EC_GROUP groupRef,
+    @FastNative static native void EC_POINT_set_affine_coordinates(NativeRef.EC_GROUP groupRef,
                                                        NativeRef.EC_POINT pointRef, byte[] x,
                                                        byte[] y);
 
@@ -232,23 +219,19 @@ public final class NativeCrypto {
 
     @FastNative static native long EC_KEY_get_public_key(NativeRef.EVP_PKEY keyRef);
 
-    @FastNative
-    static native byte[] EC_KEY_marshal_curve_name(NativeRef.EC_GROUP groupRef) throws IOException;
+    @FastNative static native byte[] EC_KEY_marshal_curve_name(NativeRef.EC_GROUP groupRef) throws IOException;
 
     @FastNative static native long EC_KEY_parse_curve_name(byte[] encoded) throws IOException;
 
-    @FastNative
-    static native int ECDH_compute_key(byte[] out, int outOffset, NativeRef.EVP_PKEY publicKeyRef,
+    @FastNative static native int ECDH_compute_key(byte[] out, int outOffset, NativeRef.EVP_PKEY publicKeyRef,
                                        NativeRef.EVP_PKEY privateKeyRef)
             throws InvalidKeyException, IndexOutOfBoundsException;
 
     @FastNative static native int ECDSA_size(NativeRef.EVP_PKEY pkey);
 
-    @FastNative
-    static native int ECDSA_sign(byte[] data, int dataLen, byte[] sig, NativeRef.EVP_PKEY pkey);
+    @FastNative static native int ECDSA_sign(byte[] data, int dataLen, byte[] sig, NativeRef.EVP_PKEY pkey);
 
-    @FastNative
-    static native int ECDSA_verify(byte[] data, int dataLen, byte[] sig, NativeRef.EVP_PKEY pkey);
+    @FastNative static native int ECDSA_verify(byte[] data, int dataLen, byte[] sig, NativeRef.EVP_PKEY pkey);
 
     // --- MLDSA65 --------------------------------------------------------------
 
@@ -262,17 +245,14 @@ public final class NativeCrypto {
 
     static native void SLHDSA_SHA2_128S_generate_key(byte[] outPublicKey, byte[] outPrivateKey);
 
-    @FastNative
-    static native byte[] SLHDSA_SHA2_128S_sign(byte[] data, int dataLen, byte[] privateKey);
+    @FastNative static native byte[] SLHDSA_SHA2_128S_sign(byte[] data, int dataLen, byte[] privateKey);
 
-    @FastNative
-    static native int SLHDSA_SHA2_128S_verify(byte[] data, int dataLen, byte[] sig,
+    @FastNative static native int SLHDSA_SHA2_128S_verify(byte[] data, int dataLen, byte[] sig,
                                               byte[] publicKey);
 
     // --- Curve25519 --------------
 
-    @FastNative
-    static native boolean X25519(byte[] out, byte[] privateKey, byte[] publicKey)
+    @FastNative static native boolean X25519(byte[] out, byte[] privateKey, byte[] publicKey)
             throws InvalidKeyException;
 
     @FastNative static native void X25519_keypair(byte[] outPublicKey, byte[] outPrivateKey);
@@ -281,7 +261,12 @@ public final class NativeCrypto {
 
     // --- X-Wing --------------
 
-    static native byte[] XWING_public_key_from_seed(byte[] privateKeySeed);
+    public static native byte[] XWING_public_key_from_seed(byte[] privateKeySeed);
+
+    // --- ML-KEM --------------
+
+    static native byte[] MLKEM768_public_key_from_seed(byte[] privateKeySeed);
+    static native byte[] MLKEM1024_public_key_from_seed(byte[] privateKeySeed);
 
     // --- Message digest functions --------------
 
@@ -298,100 +283,78 @@ public final class NativeCrypto {
 
     @FastNative static native void EVP_MD_CTX_destroy(long ctx);
 
-    @FastNative
-    static native int EVP_MD_CTX_copy_ex(NativeRef.EVP_MD_CTX dst_ctx,
+    @FastNative static native int EVP_MD_CTX_copy_ex(NativeRef.EVP_MD_CTX dst_ctx,
                                          NativeRef.EVP_MD_CTX src_ctx);
 
     // --- Digest handling functions -------------------------------------------
 
     @FastNative static native int EVP_DigestInit_ex(NativeRef.EVP_MD_CTX ctx, long evp_md);
 
-    @FastNative
-    static native void EVP_DigestUpdate(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
+    @FastNative static native void EVP_DigestUpdate(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
                                         int length);
 
-    @FastNative
-    static native void EVP_DigestUpdateDirect(NativeRef.EVP_MD_CTX ctx, long ptr, int length);
+    @FastNative static native void EVP_DigestUpdateDirect(NativeRef.EVP_MD_CTX ctx, long ptr, int length);
 
-    @FastNative
-    static native int EVP_DigestFinal_ex(NativeRef.EVP_MD_CTX ctx, byte[] hash, int offset);
+    @FastNative static native int EVP_DigestFinal_ex(NativeRef.EVP_MD_CTX ctx, byte[] hash, int offset);
 
     // --- Signature handling functions ----------------------------------------
 
-    @FastNative
-    static native long EVP_DigestSignInit(NativeRef.EVP_MD_CTX ctx, long evpMdRef,
+    @FastNative static native long EVP_DigestSignInit(NativeRef.EVP_MD_CTX ctx, long evpMdRef,
                                           NativeRef.EVP_PKEY key);
 
-    @FastNative
-    static native long EVP_DigestVerifyInit(NativeRef.EVP_MD_CTX ctx, long evpMdRef,
+    @FastNative static native long EVP_DigestVerifyInit(NativeRef.EVP_MD_CTX ctx, long evpMdRef,
                                             NativeRef.EVP_PKEY key);
 
-    @FastNative
-    static native void EVP_DigestSignUpdate(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
+    @FastNative static native void EVP_DigestSignUpdate(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
                                             int length);
 
-    @FastNative
-    static native void EVP_DigestSignUpdateDirect(NativeRef.EVP_MD_CTX ctx, long ptr, int length);
+    @FastNative static native void EVP_DigestSignUpdateDirect(NativeRef.EVP_MD_CTX ctx, long ptr, int length);
 
-    @FastNative
-    static native void EVP_DigestVerifyUpdate(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
+    @FastNative static native void EVP_DigestVerifyUpdate(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
                                               int length);
 
-    @FastNative
-    static native void EVP_DigestVerifyUpdateDirect(NativeRef.EVP_MD_CTX ctx, long ptr, int length);
+    @FastNative static native void EVP_DigestVerifyUpdateDirect(NativeRef.EVP_MD_CTX ctx, long ptr, int length);
 
     @FastNative static native byte[] EVP_DigestSignFinal(NativeRef.EVP_MD_CTX ctx);
 
-    @FastNative
-    static native boolean EVP_DigestVerifyFinal(NativeRef.EVP_MD_CTX ctx, byte[] signature,
+    @FastNative static native boolean EVP_DigestVerifyFinal(NativeRef.EVP_MD_CTX ctx, byte[] signature,
                                                 int offset, int length)
             throws IndexOutOfBoundsException;
 
-    @FastNative
-    static native byte[] EVP_DigestSign(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
+    @FastNative static native byte[] EVP_DigestSign(NativeRef.EVP_MD_CTX ctx, byte[] buffer, int offset,
                                         int length);
 
-    @FastNative
-    static native boolean EVP_DigestVerify(NativeRef.EVP_MD_CTX ctx, byte[] sigBuffer,
+    @FastNative static native boolean EVP_DigestVerify(NativeRef.EVP_MD_CTX ctx, byte[] sigBuffer,
                                            int sigOffset, int sigLen, byte[] dataBuffer,
                                            int dataOffset, int dataLen);
 
-    @FastNative
-    static native long EVP_PKEY_encrypt_init(NativeRef.EVP_PKEY pkey) throws InvalidKeyException;
+    @FastNative static native long EVP_PKEY_encrypt_init(NativeRef.EVP_PKEY pkey) throws InvalidKeyException;
 
-    @FastNative
-    static native int EVP_PKEY_encrypt(NativeRef.EVP_PKEY_CTX ctx, byte[] out, int outOffset,
+    @FastNative static native int EVP_PKEY_encrypt(NativeRef.EVP_PKEY_CTX ctx, byte[] out, int outOffset,
                                        byte[] input, int inOffset, int inLength)
             throws IndexOutOfBoundsException, BadPaddingException;
 
-    @FastNative
-    static native long EVP_PKEY_decrypt_init(NativeRef.EVP_PKEY pkey) throws InvalidKeyException;
+    @FastNative static native long EVP_PKEY_decrypt_init(NativeRef.EVP_PKEY pkey) throws InvalidKeyException;
 
-    @FastNative
-    static native int EVP_PKEY_decrypt(NativeRef.EVP_PKEY_CTX ctx, byte[] out, int outOffset,
+    @FastNative static native int EVP_PKEY_decrypt(NativeRef.EVP_PKEY_CTX ctx, byte[] out, int outOffset,
                                        byte[] input, int inOffset, int inLength)
             throws IndexOutOfBoundsException, BadPaddingException;
 
     @FastNative static native void EVP_PKEY_CTX_free(long pkeyCtx);
 
-    @FastNative
-    static native void EVP_PKEY_CTX_set_rsa_padding(long ctx, int pad)
+    @FastNative static native void EVP_PKEY_CTX_set_rsa_padding(long ctx, int pad)
             throws InvalidAlgorithmParameterException;
 
-    @FastNative
-    static native void EVP_PKEY_CTX_set_rsa_pss_saltlen(long ctx, int len)
+    @FastNative static native void EVP_PKEY_CTX_set_rsa_pss_saltlen(long ctx, int len)
             throws InvalidAlgorithmParameterException;
 
-    @FastNative
-    static native void EVP_PKEY_CTX_set_rsa_mgf1_md(long ctx, long evpMdRef)
+    @FastNative static native void EVP_PKEY_CTX_set_rsa_mgf1_md(long ctx, long evpMdRef)
             throws InvalidAlgorithmParameterException;
 
-    @FastNative
-    static native void EVP_PKEY_CTX_set_rsa_oaep_md(long ctx, long evpMdRef)
+    @FastNative static native void EVP_PKEY_CTX_set_rsa_oaep_md(long ctx, long evpMdRef)
             throws InvalidAlgorithmParameterException;
 
-    @FastNative
-    static native void EVP_PKEY_CTX_set_rsa_oaep_label(long ctx, byte[] label)
+    @FastNative static native void EVP_PKEY_CTX_set_rsa_oaep_label(long ctx, byte[] label)
             throws InvalidAlgorithmParameterException;
 
     // --- Block ciphers -------------------------------------------------------
@@ -399,17 +362,14 @@ public final class NativeCrypto {
     // These return const references
     @FastNative static native long EVP_get_cipherbyname(String string);
 
-    @FastNative
-    static native void EVP_CipherInit_ex(NativeRef.EVP_CIPHER_CTX ctx, long evpCipher, byte[] key,
+    @FastNative static native void EVP_CipherInit_ex(NativeRef.EVP_CIPHER_CTX ctx, long evpCipher, byte[] key,
                                          byte[] iv, boolean encrypting);
 
-    @FastNative
-    static native int EVP_CipherUpdate(NativeRef.EVP_CIPHER_CTX ctx, byte[] out, int outOffset,
+    @FastNative static native int EVP_CipherUpdate(NativeRef.EVP_CIPHER_CTX ctx, byte[] out, int outOffset,
                                        byte[] in, int inOffset, int inLength)
             throws IndexOutOfBoundsException;
 
-    @FastNative
-    static native int EVP_CipherFinal_ex(NativeRef.EVP_CIPHER_CTX ctx, byte[] out, int outOffset)
+    @FastNative static native int EVP_CipherFinal_ex(NativeRef.EVP_CIPHER_CTX ctx, byte[] out, int outOffset)
             throws BadPaddingException, IllegalBlockSizeException;
 
     @FastNative static native int EVP_CIPHER_iv_length(long evpCipher);
@@ -422,12 +382,10 @@ public final class NativeCrypto {
 
     @FastNative static native boolean get_EVP_CIPHER_CTX_final_used(NativeRef.EVP_CIPHER_CTX ctx);
 
-    @FastNative
-    static native void EVP_CIPHER_CTX_set_padding(NativeRef.EVP_CIPHER_CTX ctx,
+    @FastNative static native void EVP_CIPHER_CTX_set_padding(NativeRef.EVP_CIPHER_CTX ctx,
                                                   boolean enablePadding);
 
-    @FastNative
-    static native void EVP_CIPHER_CTX_set_key_length(NativeRef.EVP_CIPHER_CTX ctx, int keyBitSize);
+    @FastNative static native void EVP_CIPHER_CTX_set_key_length(NativeRef.EVP_CIPHER_CTX ctx, int keyBitSize);
 
     @FastNative static native void EVP_CIPHER_CTX_free(long ctx);
 
@@ -446,26 +404,22 @@ public final class NativeCrypto {
 
     @FastNative static native int EVP_AEAD_nonce_length(long evpAead);
 
-    @FastNative
-    static native int EVP_AEAD_CTX_seal(long evpAead, byte[] key, int tagLengthInBytes, byte[] out,
+    @FastNative static native int EVP_AEAD_CTX_seal(long evpAead, byte[] key, int tagLengthInBytes, byte[] out,
                                         int outOffset, byte[] nonce, byte[] in, int inOffset,
                                         int inLength, byte[] ad)
             throws ShortBufferException, BadPaddingException;
 
-    @FastNative
-    static native int EVP_AEAD_CTX_seal_buf(long evpAead, byte[] key, int tagLengthInBytes,
+    @FastNative static native int EVP_AEAD_CTX_seal_buf(long evpAead, byte[] key, int tagLengthInBytes,
                                             ByteBuffer out, byte[] nonce, ByteBuffer input,
                                             byte[] ad)
             throws ShortBufferException, BadPaddingException;
 
-    @FastNative
-    static native int EVP_AEAD_CTX_open(long evpAead, byte[] key, int tagLengthInBytes, byte[] out,
+    @FastNative static native int EVP_AEAD_CTX_open(long evpAead, byte[] key, int tagLengthInBytes, byte[] out,
                                         int outOffset, byte[] nonce, byte[] in, int inOffset,
                                         int inLength, byte[] ad)
             throws ShortBufferException, BadPaddingException;
 
-    @FastNative
-    static native int EVP_AEAD_CTX_open_buf(long evpAead, byte[] key, int tagLengthInBytes,
+    @FastNative static native int EVP_AEAD_CTX_open_buf(long evpAead, byte[] key, int tagLengthInBytes,
                                             ByteBuffer out, byte[] nonce, ByteBuffer input,
                                             byte[] ad)
             throws ShortBufferException, BadPaddingException;
@@ -478,11 +432,9 @@ public final class NativeCrypto {
 
     @FastNative static native void CMAC_Init(NativeRef.CMAC_CTX ctx, byte[] key);
 
-    @FastNative
-    static native void CMAC_Update(NativeRef.CMAC_CTX ctx, byte[] in, int inOffset, int inLength);
+    @FastNative static native void CMAC_Update(NativeRef.CMAC_CTX ctx, byte[] in, int inOffset, int inLength);
 
-    @FastNative
-    static native void CMAC_UpdateDirect(NativeRef.CMAC_CTX ctx, long inPtr, int inLength);
+    @FastNative static native void CMAC_UpdateDirect(NativeRef.CMAC_CTX ctx, long inPtr, int inLength);
 
     @FastNative static native byte[] CMAC_Final(NativeRef.CMAC_CTX ctx);
 
@@ -496,33 +448,27 @@ public final class NativeCrypto {
 
     @FastNative static native void HMAC_Init_ex(NativeRef.HMAC_CTX ctx, byte[] key, long evp_md);
 
-    @FastNative
-    static native void HMAC_Update(NativeRef.HMAC_CTX ctx, byte[] in, int inOffset, int inLength);
+    @FastNative static native void HMAC_Update(NativeRef.HMAC_CTX ctx, byte[] in, int inOffset, int inLength);
 
-    @FastNative
-    static native void HMAC_UpdateDirect(NativeRef.HMAC_CTX ctx, long inPtr, int inLength);
+    @FastNative static native void HMAC_UpdateDirect(NativeRef.HMAC_CTX ctx, long inPtr, int inLength);
 
     @FastNative static native byte[] HMAC_Final(NativeRef.HMAC_CTX ctx);
 
     @FastNative static native void HMAC_Reset(NativeRef.HMAC_CTX ctx);
 
     // --- HPKE functions ------------------------------------------------------
-    @FastNative
-    static native byte[] EVP_HPKE_CTX_export(NativeRef.EVP_HPKE_CTX ctx, byte[] exporterCtx,
+    @FastNative static native byte[] EVP_HPKE_CTX_export(NativeRef.EVP_HPKE_CTX ctx, byte[] exporterCtx,
                                              int length);
 
     static native void EVP_HPKE_CTX_free(long ctx);
 
-    @FastNative
-    static native byte[] EVP_HPKE_CTX_open(NativeRef.EVP_HPKE_CTX ctx, byte[] ciphertext,
+    @FastNative static native byte[] EVP_HPKE_CTX_open(NativeRef.EVP_HPKE_CTX ctx, byte[] ciphertext,
                                            byte[] aad) throws BadPaddingException;
 
-    @FastNative
-    static native byte[] EVP_HPKE_CTX_seal(NativeRef.EVP_HPKE_CTX ctx, byte[] plaintext,
+    @FastNative static native byte[] EVP_HPKE_CTX_seal(NativeRef.EVP_HPKE_CTX ctx, byte[] plaintext,
                                            byte[] aad);
 
-    @FastNative
-    static native Object EVP_HPKE_CTX_setup_base_mode_recipient(int kem, int kdf, int aead,
+    @FastNative static native Object EVP_HPKE_CTX_setup_base_mode_recipient(int kem, int kdf, int aead,
                                                                 byte[] privateKey, byte[] enc,
                                                                 byte[] info);
 
@@ -533,8 +479,7 @@ public final class NativeCrypto {
                 enc, info);
     }
 
-    @FastNative
-    static native Object[] EVP_HPKE_CTX_setup_base_mode_sender(int kem, int kdf, int aead,
+    @FastNative static native Object[] EVP_HPKE_CTX_setup_base_mode_sender(int kem, int kdf, int aead,
                                                                byte[] publicKey, byte[] info);
 
     static Object[] EVP_HPKE_CTX_setup_base_mode_sender(HpkeSuite suite, byte[] publicKey,
@@ -543,8 +488,7 @@ public final class NativeCrypto {
                                                    suite.getAead().getId(), publicKey, info);
     }
 
-    @FastNative
-    static native Object[] EVP_HPKE_CTX_setup_base_mode_sender_with_seed_for_testing(
+    @FastNative static native Object[] EVP_HPKE_CTX_setup_base_mode_sender_with_seed_for_testing(
             int kem, int kdf, int aead, byte[] publicKey, byte[] info, byte[] seed);
 
     static Object[] EVP_HPKE_CTX_setup_base_mode_sender_with_seed_for_testing(HpkeSuite suite,
@@ -558,7 +502,7 @@ public final class NativeCrypto {
 
     // --- RAND ----------------------------------------------------------------
 
-    static native void RAND_bytes(byte[] output);
+    @FastNative public static native void RAND_bytes(byte[] output);
 
     // --- X509_NAME -----------------------------------------------------------
 
@@ -612,92 +556,70 @@ public final class NativeCrypto {
 
     static native void X509_free(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native int X509_cmp(long x509ctx1, OpenSSLX509Certificate holder, long x509ctx2,
+    @FastNative static native int X509_cmp(long x509ctx1, OpenSSLX509Certificate holder, long x509ctx2,
                                OpenSSLX509Certificate holder2);
 
-    @FastNative
-    static native void X509_print_ex(long bioCtx, long x509ctx, OpenSSLX509Certificate holder,
+    @FastNative static native void X509_print_ex(long bioCtx, long x509ctx, OpenSSLX509Certificate holder,
                                      long nmflag, long certflag);
 
-    @FastNative
-    static native byte[] X509_get_issuer_name(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native byte[] X509_get_issuer_name(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native byte[] X509_get_subject_name(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native byte[] X509_get_subject_name(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native String get_X509_sig_alg_oid(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native String get_X509_sig_alg_oid(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native byte[] get_X509_sig_alg_parameter(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native byte[] get_X509_sig_alg_parameter(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native boolean[] get_X509_issuerUID(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native boolean[] get_X509_issuerUID(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native boolean[] get_X509_subjectUID(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native boolean[] get_X509_subjectUID(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native long X509_get_pubkey(long x509ctx, OpenSSLX509Certificate holder)
+    @FastNative static native long X509_get_pubkey(long x509ctx, OpenSSLX509Certificate holder)
             throws NoSuchAlgorithmException, InvalidKeyException;
 
-    @FastNative
-    static native String get_X509_pubkey_oid(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native String get_X509_pubkey_oid(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native byte[] X509_get_ext_oid(long x509ctx, OpenSSLX509Certificate holder, String oid);
+    @FastNative static native byte[] X509_get_ext_oid(long x509ctx, OpenSSLX509Certificate holder, String oid);
 
-    @FastNative
-    static native String[] get_X509_ext_oids(long x509ctx, OpenSSLX509Certificate holder,
+    @FastNative static native String[] get_X509_ext_oids(long x509ctx, OpenSSLX509Certificate holder,
                                              int critical);
 
-    @FastNative
-    static native Object[][] get_X509_GENERAL_NAME_stack(long x509ctx,
+    @FastNative static native Object[][] get_X509_GENERAL_NAME_stack(long x509ctx,
                                                          OpenSSLX509Certificate holder, int type)
             throws CertificateParsingException;
 
-    @FastNative
-    static native boolean[] get_X509_ex_kusage(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native boolean[] get_X509_ex_kusage(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native String[] get_X509_ex_xkusage(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native String[] get_X509_ex_xkusage(long x509ctx, OpenSSLX509Certificate holder);
 
     @FastNative static native int get_X509_ex_pathlen(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native long X509_get_notBefore(long x509ctx, OpenSSLX509Certificate holder)
+    @FastNative static native long X509_get_notBefore(long x509ctx, OpenSSLX509Certificate holder)
             throws ParsingException;
 
-    @FastNative
-    static native long X509_get_notAfter(long x509ctx, OpenSSLX509Certificate holder)
+    @FastNative static native long X509_get_notAfter(long x509ctx, OpenSSLX509Certificate holder)
             throws ParsingException;
 
     @FastNative static native long X509_get_version(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native byte[] X509_get_serialNumber(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native byte[] X509_get_serialNumber(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native void X509_verify(long x509ctx, OpenSSLX509Certificate holder,
+    @FastNative static native void X509_verify(long x509ctx, OpenSSLX509Certificate holder,
                                    NativeRef.EVP_PKEY pkeyCtx)
             throws BadPaddingException, IllegalBlockSizeException;
 
     @FastNative static native byte[] get_X509_tbs_cert(long x509ctx, OpenSSLX509Certificate holder);
 
-    @FastNative
-    static native byte[] get_X509_tbs_cert_without_ext(long x509ctx, OpenSSLX509Certificate holder,
+    @FastNative static native byte[] get_X509_tbs_cert_without_ext(long x509ctx, OpenSSLX509Certificate holder,
                                                        String oid);
 
-    @FastNative
-    static native byte[] get_X509_signature(long x509ctx, OpenSSLX509Certificate holder);
+    @FastNative static native byte[] get_X509_signature(long x509ctx, OpenSSLX509Certificate holder);
 
     @FastNative static native int get_X509_ex_flags(long x509ctx, OpenSSLX509Certificate holder);
 
     // Used by Android platform TrustedCertificateStore.
     @SuppressWarnings("unused")
-    @FastNative
-    static native int X509_check_issued(long ctx, OpenSSLX509Certificate holder, long ctx2,
+    @FastNative static native int X509_check_issued(long ctx, OpenSSLX509Certificate holder, long ctx2,
                                         OpenSSLX509Certificate holder2);
 
     // --- PKCS7 ---------------------------------------------------------------
@@ -727,95 +649,75 @@ public final class NativeCrypto {
 
     @FastNative static native void X509_CRL_free(long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native void X509_CRL_print(long bioCtx, long x509CrlCtx, OpenSSLX509CRL holder);
+    @FastNative static native void X509_CRL_print(long bioCtx, long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native String get_X509_CRL_sig_alg_oid(long x509CrlCtx, OpenSSLX509CRL holder);
+    @FastNative static native String get_X509_CRL_sig_alg_oid(long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native byte[] get_X509_CRL_sig_alg_parameter(long x509CrlCtx, OpenSSLX509CRL holder);
+    @FastNative static native byte[] get_X509_CRL_sig_alg_parameter(long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native byte[] X509_CRL_get_issuer_name(long x509CrlCtx, OpenSSLX509CRL holder);
+    @FastNative static native byte[] X509_CRL_get_issuer_name(long x509CrlCtx, OpenSSLX509CRL holder);
 
     /** Returns X509_REVOKED reference that is not duplicated! */
-    @FastNative
-    static native long X509_CRL_get0_by_cert(long x509CrlCtx, OpenSSLX509CRL holder, long x509Ctx,
+    @FastNative static native long X509_CRL_get0_by_cert(long x509CrlCtx, OpenSSLX509CRL holder, long x509Ctx,
                                              OpenSSLX509Certificate holder2);
 
     /** Returns X509_REVOKED reference that is not duplicated! */
-    @FastNative
-    static native long X509_CRL_get0_by_serial(long x509CrlCtx, OpenSSLX509CRL holder,
+    @FastNative static native long X509_CRL_get0_by_serial(long x509CrlCtx, OpenSSLX509CRL holder,
                                                byte[] serial);
 
     /** Returns an array of X509_REVOKED that are owned by the caller. */
     @FastNative static native long[] X509_CRL_get_REVOKED(long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native String[] get_X509_CRL_ext_oids(long x509Crlctx, OpenSSLX509CRL holder,
+    @FastNative static native String[] get_X509_CRL_ext_oids(long x509Crlctx, OpenSSLX509CRL holder,
                                                  int critical);
 
-    @FastNative
-    static native byte[] X509_CRL_get_ext_oid(long x509CrlCtx, OpenSSLX509CRL holder, String oid);
+    @FastNative static native byte[] X509_CRL_get_ext_oid(long x509CrlCtx, OpenSSLX509CRL holder, String oid);
 
     @FastNative static native long X509_CRL_get_version(long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native long X509_CRL_get_ext(long x509CrlCtx, OpenSSLX509CRL holder, String oid);
+    @FastNative static native long X509_CRL_get_ext(long x509CrlCtx, OpenSSLX509CRL holder, String oid);
 
     @FastNative static native byte[] get_X509_CRL_signature(long x509ctx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native void X509_CRL_verify(long x509CrlCtx, OpenSSLX509CRL holder,
+    @FastNative static native void X509_CRL_verify(long x509CrlCtx, OpenSSLX509CRL holder,
                                        NativeRef.EVP_PKEY pkeyCtx)
             throws BadPaddingException, SignatureException, NoSuchAlgorithmException,
                    InvalidKeyException, IllegalBlockSizeException;
 
     @FastNative static native byte[] get_X509_CRL_crl_enc(long x509CrlCtx, OpenSSLX509CRL holder);
 
-    @FastNative
-    static native long X509_CRL_get_lastUpdate(long x509CrlCtx, OpenSSLX509CRL holder)
+    @FastNative static native long X509_CRL_get_lastUpdate(long x509CrlCtx, OpenSSLX509CRL holder)
             throws ParsingException;
 
-    @FastNative
-    static native long X509_CRL_get_nextUpdate(long x509CrlCtx, OpenSSLX509CRL holder)
+    @FastNative static native long X509_CRL_get_nextUpdate(long x509CrlCtx, OpenSSLX509CRL holder)
             throws ParsingException;
 
     // --- X509_REVOKED --------------------------------------------------------
 
     @FastNative static native long X509_REVOKED_dup(long x509RevokedCtx);
 
-    @FastNative
-    static native byte[] i2d_X509_REVOKED(long x509RevokedCtx, OpenSSLX509CRLEntry holder);
+    @FastNative static native byte[] i2d_X509_REVOKED(long x509RevokedCtx, OpenSSLX509CRLEntry holder);
 
-    @FastNative
-    static native String[] get_X509_REVOKED_ext_oids(long x509ctx, int critical,
+    @FastNative static native String[] get_X509_REVOKED_ext_oids(long x509ctx, int critical,
                                                      OpenSSLX509CRLEntry holder);
 
-    @FastNative
-    static native byte[] X509_REVOKED_get_ext_oid(long x509RevokedCtx, String oid,
+    @FastNative static native byte[] X509_REVOKED_get_ext_oid(long x509RevokedCtx, String oid,
                                                   OpenSSLX509CRLEntry holder);
 
-    @FastNative
-    static native byte[] X509_REVOKED_get_serialNumber(long x509RevokedCtx,
+    @FastNative static native byte[] X509_REVOKED_get_serialNumber(long x509RevokedCtx,
                                                        OpenSSLX509CRLEntry holder);
 
-    @FastNative
-    static native long X509_REVOKED_get_ext(long x509RevokedCtx, String oid,
+    @FastNative static native long X509_REVOKED_get_ext(long x509RevokedCtx, String oid,
                                             OpenSSLX509CRLEntry holder);
 
     /** Returns ASN1_TIME reference. */
-    @FastNative
-    static native long get_X509_REVOKED_revocationDate(long x509RevokedCtx,
+    @FastNative static native long get_X509_REVOKED_revocationDate(long x509RevokedCtx,
                                                        OpenSSLX509CRLEntry holder);
 
-    @FastNative
-    static native void X509_REVOKED_print(long bioRef, long x509RevokedCtx,
+    @FastNative static native void X509_REVOKED_print(long bioRef, long x509RevokedCtx,
                                           OpenSSLX509CRLEntry holder);
 
-    @FastNative
-    static native void X509_REVOKED_free(long x509RevokedCtx, OpenSSLX509CRLEntry holder);
+    @FastNative static native void X509_REVOKED_free(long x509RevokedCtx, OpenSSLX509CRLEntry holder);
 
     // --- X509_EXTENSION ------------------------------------------------------
 
@@ -827,8 +729,7 @@ public final class NativeCrypto {
      * Sets the SPAKE credential for the given SSL context using a password. Used for both client
      * and server.
      */
-    @FastNative
-    static native void SSL_CTX_set_spake_credential(byte[] context, byte[] pw_array,
+    @FastNative static native void SSL_CTX_set_spake_credential(byte[] context, byte[] pw_array,
                                                     byte[] id_prover_array,
                                                     byte[] id_verifier_array, boolean is_client,
                                                     int handshake_limit, long ssl_ctx,
@@ -837,8 +738,7 @@ public final class NativeCrypto {
 
     // --- ASN1_TIME -----------------------------------------------------------
 
-    @FastNative
-    static native void ASN1_TIME_to_Calendar(long asn1TimeCtx, Calendar cal)
+    @FastNative static native void ASN1_TIME_to_Calendar(long asn1TimeCtx, Calendar cal)
             throws ParsingException;
 
     // --- ASN1 Encoding -------------------------------------------------------
@@ -861,8 +761,7 @@ public final class NativeCrypto {
      * Returns whether the next object in the given reference is explicitly tagged with the given
      * tag number.
      */
-    @FastNative
-    static native boolean asn1_read_next_tag_is(long cbsRef, int tag) throws IOException;
+    @FastNative static native boolean asn1_read_next_tag_is(long cbsRef, int tag) throws IOException;
 
     /**
      * Allocates and returns an opaque reference to an object that can be used with other
@@ -924,8 +823,7 @@ public final class NativeCrypto {
     @FastNative static native long asn1_write_tag(long cbbRef, int tag) throws IOException;
 
     /** Writes the given data into the given reference as an ASN.1-encoded octet string. */
-    @FastNative
-    static native void asn1_write_octetstring(long cbbRef, byte[] data) throws IOException;
+    @FastNative static native void asn1_write_octetstring(long cbbRef, byte[] data) throws IOException;
 
     /** Writes the given value into the given reference as an ASN.1-encoded integer. */
     @FastNative static native void asn1_write_uint64(long cbbRef, long value) throws IOException;
@@ -964,8 +862,7 @@ public final class NativeCrypto {
 
     // --- BIO stream creation -------------------------------------------------
 
-    @FastNative
-    static native long create_BIO_InputStream(OpenSSLBIOInputStream is, boolean isFinite);
+    @FastNative static native long create_BIO_InputStream(OpenSSLBIOInputStream is, boolean isFinite);
 
     @FastNative static native long create_BIO_OutputStream(OutputStream os);
 
@@ -1152,26 +1049,20 @@ public final class NativeCrypto {
 
     @FastNative static native void SSL_CTX_free(long ssl_ctx, AbstractSessionContext holder);
 
-    @FastNative
-    static native void SSL_CTX_set_session_id_context(long ssl_ctx, AbstractSessionContext holder,
+    @FastNative static native void SSL_CTX_set_session_id_context(long ssl_ctx, AbstractSessionContext holder,
                                                       byte[] sid_ctx);
 
-    @FastNative
-    static native long SSL_CTX_set_timeout(long ssl_ctx, AbstractSessionContext holder,
+    @FastNative static native long SSL_CTX_set_timeout(long ssl_ctx, AbstractSessionContext holder,
                                            long seconds);
 
-    @FastNative
-    static native long SSL_new(long ssl_ctx, AbstractSessionContext holder) throws SSLException;
+    @FastNative static native long SSL_new(long ssl_ctx, AbstractSessionContext holder) throws SSLException;
 
-    @FastNative
-    static native void SSL_enable_tls_channel_id(long ssl, NativeSsl ssl_holder)
+    @FastNative static native void SSL_enable_tls_channel_id(long ssl, NativeSsl ssl_holder)
             throws SSLException;
 
-    @FastNative
-    static native byte[] SSL_get_tls_channel_id(long ssl, NativeSsl ssl_holder) throws SSLException;
+    @FastNative static native byte[] SSL_get_tls_channel_id(long ssl, NativeSsl ssl_holder) throws SSLException;
 
-    @FastNative
-    static native void SSL_set1_tls_channel_id(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void SSL_set1_tls_channel_id(long ssl, NativeSsl ssl_holder,
                                                NativeRef.EVP_PKEY pkey);
 
     /**
@@ -1182,13 +1073,11 @@ public final class NativeCrypto {
      * @param pkey a reference to the private key.
      * @throws SSLException if a problem occurs setting the cert/key.
      */
-    @FastNative
-    static native void setLocalCertsAndPrivateKey(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void setLocalCertsAndPrivateKey(long ssl, NativeSsl ssl_holder,
                                                   byte[][] encodedCertificates,
                                                   NativeRef.EVP_PKEY pkey) throws SSLException;
 
-    @FastNative
-    static native void SSL_set_client_CA_list(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void SSL_set_client_CA_list(long ssl, NativeSsl ssl_holder,
                                               byte[][] asn1DerEncodedX500Principals)
             throws SSLException;
 
@@ -1198,44 +1087,35 @@ public final class NativeCrypto {
 
     @FastNative static native long SSL_clear_options(long ssl, NativeSsl ssl_holder, long options);
 
-    @FastNative
-    static native int SSL_set_protocol_versions(long ssl, NativeSsl ssl_holder, int min_version,
+    @FastNative static native int SSL_set_protocol_versions(long ssl, NativeSsl ssl_holder, int min_version,
                                                 int max_version);
 
-    @FastNative
-    static native void SSL_enable_signed_cert_timestamps(long ssl, NativeSsl ssl_holder);
+    @FastNative static native void SSL_enable_signed_cert_timestamps(long ssl, NativeSsl ssl_holder);
 
-    @FastNative
-    static native byte[] SSL_get_signed_cert_timestamp_list(long ssl, NativeSsl ssl_holder);
+    @FastNative static native byte[] SSL_get_signed_cert_timestamp_list(long ssl, NativeSsl ssl_holder);
 
-    @FastNative
-    static native void SSL_set_signed_cert_timestamp_list(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void SSL_set_signed_cert_timestamp_list(long ssl, NativeSsl ssl_holder,
                                                           byte[] list);
 
     @FastNative static native void SSL_enable_ocsp_stapling(long ssl, NativeSsl ssl_holder);
 
     @FastNative static native byte[] SSL_get_ocsp_response(long ssl, NativeSsl ssl_holder);
 
-    @FastNative
-    static native void SSL_set_ocsp_response(long ssl, NativeSsl ssl_holder, byte[] response);
+    @FastNative static native void SSL_set_ocsp_response(long ssl, NativeSsl ssl_holder, byte[] response);
 
     @FastNative static native byte[] SSL_get_tls_unique(long ssl, NativeSsl ssl_holder);
 
-    @FastNative
-    static native byte[] SSL_export_keying_material(long ssl, NativeSsl ssl_holder, byte[] label,
+    @FastNative static native byte[] SSL_export_keying_material(long ssl, NativeSsl ssl_holder, byte[] label,
                                                     byte[] context, int num_bytes)
             throws SSLException;
 
-    @FastNative
-    static native void SSL_use_psk_identity_hint(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void SSL_use_psk_identity_hint(long ssl, NativeSsl ssl_holder,
                                                  String identityHint) throws SSLException;
 
-    @FastNative
-    static native void set_SSL_psk_client_callback_enabled(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void set_SSL_psk_client_callback_enabled(long ssl, NativeSsl ssl_holder,
                                                            boolean enabled);
 
-    @FastNative
-    static native void set_SSL_psk_server_callback_enabled(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void set_SSL_psk_server_callback_enabled(long ssl, NativeSsl ssl_holder,
                                                            boolean enabled);
 
     public static void setTlsV1DeprecationStatus(boolean deprecated, boolean supported) {
@@ -1375,8 +1255,7 @@ public final class NativeCrypto {
         return protocols;
     }
 
-    @FastNative
-    static native void SSL_set_cipher_lists(long ssl, NativeSsl ssl_holder, String[] ciphers);
+    @FastNative static native void SSL_set_cipher_lists(long ssl, NativeSsl ssl_holder, String[] ciphers);
 
     /**
      * Gets the list of cipher suites enabled for the provided {@code SSL} instance.
@@ -1450,23 +1329,19 @@ public final class NativeCrypto {
 
     @FastNative static native void SSL_set_verify(long ssl, NativeSsl ssl_holder, int mode);
 
-    @FastNative
-    static native void SSL_set_session(long ssl, NativeSsl ssl_holder, long sslSessionNativePointer)
+    @FastNative static native void SSL_set_session(long ssl, NativeSsl ssl_holder, long sslSessionNativePointer)
             throws SSLException;
 
-    @FastNative
-    static native void SSL_set_session_creation_enabled(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void SSL_set_session_creation_enabled(long ssl, NativeSsl ssl_holder,
                                                         boolean creationEnabled)
             throws SSLException;
 
     @FastNative static native boolean SSL_session_reused(long ssl, NativeSsl ssl_holder);
 
-    @FastNative
-    static native void SSL_accept_renegotiations(long ssl, NativeSsl ssl_holder)
+    @FastNative static native void SSL_accept_renegotiations(long ssl, NativeSsl ssl_holder)
             throws SSLException;
 
-    @FastNative
-    static native void SSL_set_tlsext_host_name(long ssl, NativeSsl ssl_holder, String hostname)
+    @FastNative static native void SSL_set_tlsext_host_name(long ssl, NativeSsl ssl_holder, String hostname)
             throws SSLException;
 
     @FastNative static native String SSL_get_servername(long ssl, NativeSsl ssl_holder);
@@ -1529,8 +1404,7 @@ public final class NativeCrypto {
 
     @FastNative static native String SSL_SESSION_cipher(long sslSessionNativePointer);
 
-    @FastNative
-    static native boolean SSL_SESSION_should_be_single_use(long sslSessionNativePointer);
+    @FastNative static native boolean SSL_SESSION_should_be_single_use(long sslSessionNativePointer);
 
     @FastNative static native void SSL_SESSION_up_ref(long sslSessionNativePointer);
 
@@ -1576,7 +1450,8 @@ public final class NativeCrypto {
          *
          * @throws IOException if there was an error during certificate selection.
          */
-        @SuppressWarnings("unused") void serverCertificateRequested() throws IOException;
+        @SuppressWarnings("unused")
+        void serverCertificateRequested(int[] signatureAlgs) throws IOException;
 
         /**
          * Gets the key to be used in client mode for this connection in Pre-Shared Key (PSK) key
@@ -1642,8 +1517,7 @@ public final class NativeCrypto {
 
     @FastNative static native String[] get_cipher_names(String selection);
 
-    @FastNative
-    public static native byte[] get_ocsp_single_extension(byte[] ocspResponse, String oid,
+    @FastNative public static native byte[] get_ocsp_single_extension(byte[] ocspResponse, String oid,
                                                           long x509Ref,
                                                           OpenSSLX509Certificate holder,
                                                           long issuerX509Ref,
@@ -1675,8 +1549,7 @@ public final class NativeCrypto {
      * Enables ALPN for this TLS endpoint and sets the list of supported ALPN protocols in
      * wire-format (length-prefixed 8-bit strings).
      */
-    @FastNative
-    static native void setApplicationProtocols(long ssl, NativeSsl ssl_holder, boolean client,
+    @FastNative static native void setApplicationProtocols(long ssl, NativeSsl ssl_holder, boolean client,
                                                byte[] protocols) throws IOException;
 
     /**
@@ -1685,8 +1558,7 @@ public final class NativeCrypto {
      * protocol during a handshake. Calling this method overrides {@link
      * #setApplicationProtocols(long, NativeSsl, boolean, byte[])}.
      */
-    @FastNative
-    static native void setHasApplicationProtocolSelector(long ssl, NativeSsl ssl_holder,
+    @FastNative static native void setHasApplicationProtocolSelector(long ssl, NativeSsl ssl_holder,
                                                          boolean hasSelector) throws IOException;
 
     /**
@@ -1800,8 +1672,7 @@ public final class NativeCrypto {
      */
     @FastNative static native int BIO_read(long bioRef, byte[] buffer) throws IOException;
 
-    @FastNative
-    static native void BIO_write(long bioRef, byte[] buffer, int offset, int length)
+    @FastNative static native void BIO_write(long bioRef, byte[] buffer, int offset, int length)
             throws IOException, IndexOutOfBoundsException;
 
     @FastNative static native long SSL_clear_mode(long ssl, NativeSsl ssl_holder, long mode);

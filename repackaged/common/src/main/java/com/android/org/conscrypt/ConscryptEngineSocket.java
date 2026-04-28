@@ -144,6 +144,7 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
     // references to the given ConscryptEngineSocket.  Our internal engine will call
     // the SSLEngine-receiving methods, but our callers expect the SSLSocket-receiving
     // methods to get called.
+    @SuppressWarnings("CustomX509TrustManager")
     private static X509TrustManager getDelegatingTrustManager(final X509TrustManager delegate,
                                                               final ConscryptEngineSocket socket) {
         if (delegate instanceof X509ExtendedTrustManager) {
@@ -556,7 +557,6 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
             // Close the engine.
             engine.closeInbound();
             engine.closeOutbound();
-
             // Closing the outbound direction of a connected engine will trigger a TLS close
             // notify, which we should try and send.
             // If we don't, then closeOutbound won't be able to free resources because there are

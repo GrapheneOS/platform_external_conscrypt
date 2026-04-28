@@ -71,7 +71,6 @@ public class CertificateTransparency {
                                                 getVerificationReason(host));
             return;
         }
-
         VerificationResult result;
         try {
             result = verifier.verifySignedCertificateTimestamps(chain, tlsData, ocspData);

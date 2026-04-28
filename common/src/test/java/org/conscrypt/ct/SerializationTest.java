@@ -22,7 +22,6 @@ import static org.junit.Assert.fail;
 
 import libcore.test.annotation.NonCts;
 import libcore.test.reasons.NonCtsReasons;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;

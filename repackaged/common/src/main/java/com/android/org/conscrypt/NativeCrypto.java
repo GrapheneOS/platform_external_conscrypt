@@ -293,7 +293,12 @@ public final class NativeCrypto {
 
     // --- X-Wing --------------
 
-    static native byte[] XWING_public_key_from_seed(byte[] privateKeySeed);
+    public static native byte[] XWING_public_key_from_seed(byte[] privateKeySeed);
+
+    // --- ML-KEM --------------
+
+    static native byte[] MLKEM768_public_key_from_seed(byte[] privateKeySeed);
+    static native byte[] MLKEM1024_public_key_from_seed(byte[] privateKeySeed);
 
     // --- Message digest functions --------------
 
@@ -584,7 +589,9 @@ public final class NativeCrypto {
 
     // --- RAND ----------------------------------------------------------------
 
-    @android.compat.annotation.UnsupportedAppUsage static native void RAND_bytes(byte[] output);
+    @android.compat.annotation.UnsupportedAppUsage
+    @FastNative
+    public static native void RAND_bytes(byte[] output);
 
     // --- X509_NAME -----------------------------------------------------------
 
@@ -1654,7 +1661,8 @@ public final class NativeCrypto {
          *
          * @throws IOException if there was an error during certificate selection.
          */
-        @SuppressWarnings("unused") void serverCertificateRequested() throws IOException;
+        @SuppressWarnings("unused")
+        void serverCertificateRequested(int[] signatureAlgs) throws IOException;
 
         /**
          * Gets the key to be used in client mode for this connection in Pre-Shared Key (PSK) key

@@ -22,7 +22,6 @@ import static org.junit.Assert.assertEquals;
 
 import libcore.test.annotation.NonCts;
 import libcore.test.reasons.NonCtsReasons;
-
 import org.conscrypt.OpenSSLX509Certificate;
 import org.conscrypt.TestUtils;
 import org.junit.Before;
