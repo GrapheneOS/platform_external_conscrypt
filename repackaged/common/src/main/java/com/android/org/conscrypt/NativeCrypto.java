@@ -1234,17 +1234,6 @@ public final class NativeCrypto {
     @FastNative
     static native long SSL_new(long ssl_ctx, AbstractSessionContext holder) throws SSLException;
 
-    @FastNative
-    static native void SSL_enable_tls_channel_id(long ssl, NativeSsl ssl_holder)
-            throws SSLException;
-
-    @FastNative
-    static native byte[] SSL_get_tls_channel_id(long ssl, NativeSsl ssl_holder) throws SSLException;
-
-    @FastNative
-    static native void SSL_set1_tls_channel_id(long ssl, NativeSsl ssl_holder,
-                                               NativeRef.EVP_PKEY pkey);
-
     /**
      * Sets the local certificates and private key.
      *

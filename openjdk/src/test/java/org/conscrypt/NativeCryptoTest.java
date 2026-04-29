@@ -116,8 +116,6 @@ public class NativeCryptoTest {
     private static long[] CLIENT_CERTIFICATE_REFS;
     private static byte[][] ENCODED_CLIENT_CERTIFICATES;
     private static byte[][] CA_PRINCIPALS;
-    private static OpenSSLKey CHANNEL_ID_PRIVATE_KEY;
-    private static byte[] CHANNEL_ID;
     private static Method m_Platform_getFileDescriptor;
     private static RSAPrivateCrtKey TEST_RSA_KEY;
 
@@ -157,17 +155,6 @@ public class NativeCryptoTest {
         OpenSSLECGroupContext openSslSpec = OpenSSLECGroupContext.getCurveByName("prime256v1");
         BigInteger s = new BigInteger(
                 "229cdbbf489aea584828a261a23f9ff8b0f66f7ccac98bf2096ab3aee41497c5", 16);
-        CHANNEL_ID_PRIVATE_KEY =
-                new OpenSSLECPrivateKey(new ECPrivateKeySpec(s, openSslSpec.getECParameterSpec()))
-                        .getOpenSSLKey();
-
-        // Channel ID is the concatenation of the X and Y coordinates of the public key.
-        CHANNEL_ID =
-                new BigInteger("702b07871fd7955c320b26f15e244e47eed60272124c92b9ebecf0b42f90069b"
-                                       + "ab53592ebfeb4f167dbf3ce61513afb0e354c479b1c1b69874fa47129"
-                                       + "3494f77",
-                               16)
-                        .toByteArray();
 
         // RSA keys are slow to generate, so prefer to reuse the key when possible.
         TEST_RSA_KEY = generateRsaKey();
@@ -447,26 +434,6 @@ public class NativeCryptoTest {
 
         NativeCrypto.SSL_free(s, null);
         NativeCrypto.SSL_CTX_free(c, null);
-    }
-
-    @Test
-    public void SSL_set1_tls_channel_id_withNullChannelShouldThrow() throws Exception {
-        assertThrows(NullPointerException.class,
-                     () -> NativeCrypto.SSL_set1_tls_channel_id(NULL, null, null));
-    }
-
-    @Test
-    public void SSL_set1_tls_channel_id_withNullKeyShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(NullPointerException.class, () -> {
-            try {
-                NativeCrypto.SSL_set1_tls_channel_id(s, null, null);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
     }
 
     @Test
