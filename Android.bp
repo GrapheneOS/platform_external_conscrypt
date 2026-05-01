@@ -264,7 +264,7 @@ java_aconfig_library {
     min_sdk_version: "30",
     installable: false,
     visibility: [
-        "//cts/tests:__subpackages__",
+        "//cts/tests/netsec:__subpackages__",
         "//frameworks/base",
         "//external/conscrypt/nsc/tests",
     ],
@@ -666,9 +666,6 @@ java_sdk_library {
     ],
     static_libs: [
         "android.security.flags-aconfig-java-export",
-    ],
-    stub_only_libs: [
-        "conscrypt.module.platform.api.stubs",
     ],
     jarjar_rules: "conscrypt-nsc-jarjar-rules.txt",
 

@@ -49,17 +49,12 @@ import javax.net.ssl.X509ExtendedTrustManager;
 public class RootTrustManager
         extends X509ExtendedTrustManager implements ConscryptX509TrustManager {
     private final ApplicationConfig mConfig;
-    private ConscryptNetworkSecurityPolicy mPolicy;
 
     public RootTrustManager(ApplicationConfig config) {
         if (config == null) {
             throw new NullPointerException("config must not be null");
         }
         mConfig = config;
-
-        if (certificateTransparencyDefaultEnabled()) {
-            mPolicy = new ConscryptNetworkSecurityPolicy(new ConfigNetworkSecurityPolicy(mConfig));
-        }
     }
 
     @Override
@@ -159,14 +154,11 @@ public class RootTrustManager
     /**
      * This interface is used by Conscrypt, do not modify without modifying those callers.
      */
-    @Override
     public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
-        return mPolicy;
-    }
-
-    @Override
-    public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
-        this.mPolicy = policy;
+        if (certificateTransparencyDefaultEnabled()) {
+            return new ConscryptNetworkSecurityPolicy(new ConfigNetworkSecurityPolicy(mConfig));
+        }
+        return null;
     }
 
     @Override

@@ -17,8 +17,6 @@
 
 package com.android.org.conscrypt;
 
-import com.android.org.conscrypt.ConscryptNetworkSecurityPolicy;
-
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.List;
@@ -73,22 +71,4 @@ public interface ConscryptX509TrustManager {
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, byte[] ocspData,
                                                     byte[] tlsSctData, String authType,
                                                     String hostname) throws CertificateException;
-
-    /**
-     * Retrieve the ConscryptNetworkSecurityPolicy attached to this TrustManager.
-     */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
-    @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
-    default public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
-        return null;
-    }
-
-    /**
-     * Attach a ConscryptNetworkSecurityPolicy to this TrustManager.
-     */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
-    @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
-    default public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {}
 }
