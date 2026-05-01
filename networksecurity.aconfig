@@ -61,6 +61,15 @@ flag {
 }
 
 flag {
+    name: "dynamic_network_security_policy"
+    namespace: "network_security"
+    description: "Allow apps to set their network security policy dynamically"
+    bug: "453608356"
+    is_exported: true
+    is_fixed_read_only: true
+}
+
+flag {
     namespace: "network_security"
     name: "ct_compat_version_3"
     description: "This flag controls the rollout of the compatibility version 3"
