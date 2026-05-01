@@ -16,8 +16,6 @@
 
 package org.conscrypt;
 
-import org.conscrypt.ConscryptNetworkSecurityPolicy;
-
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.List;
@@ -62,16 +60,4 @@ public interface ConscryptX509TrustManager {
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, byte[] ocspData,
                                                     byte[] tlsSctData, String authType,
                                                     String hostname) throws CertificateException;
-
-    /**
-     * Retrieve the ConscryptNetworkSecurityPolicy attached to this TrustManager.
-     */
-    default public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
-        return null;
-    }
-
-    /**
-     * Attach a ConscryptNetworkSecurityPolicy to this TrustManager.
-     */
-    default public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {}
 }

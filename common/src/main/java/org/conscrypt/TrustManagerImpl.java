@@ -215,12 +215,13 @@ public final class TrustManagerImpl
         });
     }
 
-    @Override
+    /**
+     * Attach a ConscryptNetworkSecurityPolicy to this TrustManager.
+     */
     public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
         this.policy = policy;
     }
 
-    @Override
     public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
         return policy;
     }
