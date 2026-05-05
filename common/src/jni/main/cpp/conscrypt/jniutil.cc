@@ -345,6 +345,9 @@ int throwForCipherError(JNIEnv* env, int reason, const char* message,
         case CIPHER_R_BUFFER_TOO_SMALL:
             return throwShortBufferException(env, message);
             break;
+        case ERR_R_SHOULD_NOT_HAVE_BEEN_CALLED:
+            return throwIllegalStateException(env, message);
+            break;
     }
     return defaultThrow(env, message);
 }

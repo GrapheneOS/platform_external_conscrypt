@@ -4516,6 +4516,47 @@ public final class CipherTest {
     }
 
     @Test
+    public void testAES_doFinal_AfterFailedDoFinal_Success() throws Exception {
+        for (String provider : AES_PROVIDERS) {
+            testAES_doFinal_AfterFailedDoFinal_Success(provider);
+        }
+    }
+
+    private void testAES_doFinal_AfterFailedDoFinal_Success(String provider) throws Exception {
+        Cipher enc = Cipher.getInstance("AES/ECB/PKCS5Padding", provider);
+        enc.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(new byte[16], "AES"));
+        byte[] plaintext = "Hello World!".getBytes("UTF-8");
+        byte[] ciphertext = enc.doFinal(plaintext);
+
+        Cipher c = Cipher.getInstance("AES/ECB/PKCS5Padding", provider);
+        c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(new byte[16], "AES"));
+        byte[] badCiphertext = new byte[16]; // Zeros, invalid padding
+
+        try {
+            c.doFinal(badCiphertext);
+            fail("Should have thrown BadPaddingException");
+        } catch (BadPaddingException expected) {
+            // expected
+        }
+
+        // Cipher should be reset and usable again
+        byte[] decrypted = c.doFinal(ciphertext);
+        assertEquals(Arrays.toString(plaintext), Arrays.toString(decrypted));
+
+        // Test with output buffer
+        try {
+            c.doFinal(badCiphertext, 0, badCiphertext.length, new byte[16], 0);
+            fail("Should have thrown BadPaddingException");
+        } catch (BadPaddingException expected) {
+            // expected
+        }
+
+        byte[] decrypted2 = new byte[16];
+        int len = c.doFinal(ciphertext, 0, ciphertext.length, decrypted2, 0);
+        assertEquals(Arrays.toString(plaintext), Arrays.toString(Arrays.copyOf(decrypted2, len)));
+    }
+
+    @Test
     public void testAES_ECB_NoPadding_IncrementalUpdate_Success() throws Exception {
         for (String provider : AES_PROVIDERS) {
             testAES_ECB_NoPadding_IncrementalUpdate_Success(provider);
