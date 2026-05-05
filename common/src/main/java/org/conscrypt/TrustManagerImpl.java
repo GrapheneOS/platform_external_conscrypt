@@ -86,6 +86,10 @@ import javax.net.ssl.X509ExtendedTrustManager;
 public final class TrustManagerImpl
         extends X509ExtendedTrustManager implements ConscryptX509TrustManager {
     private static final Logger logger = Logger.getLogger(TrustManagerImpl.class.getName());
+    /** RFC 5280 recommends maxPathLength defaults; 10 untrusted + anchors is generous. */
+    private static final int MAX_UNTRUSTED_CHAIN_LENGTH = 20;
+    /** Hard cap on DFS node visits across all backtracking branches. */
+    private static final int MAX_PATH_BUILD_ITERATIONS = 2048;
 
     /**
      * Comparator used for ordering trust anchors during certificate path building.
@@ -502,8 +506,9 @@ public final class TrustManagerImpl
             untrustedChain.add(leaf);
         }
         used.add(leaf);
-        return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth, untrustedChain,
-                                     trustedChain, used);
+        int[] budget = { MAX_PATH_BUILD_ITERATIONS };
+        return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
+                untrustedChain, trustedChain, used, budget);
     }
 
     /**
@@ -534,8 +539,16 @@ public final class TrustManagerImpl
                                                         boolean clientAuth,
                                                         List<X509Certificate> untrustedChain,
                                                         List<TrustAnchor> trustAnchorChain,
-                                                        Set<X509Certificate> used)
+                                                        Set<X509Certificate> used,
+                                                        int[] budget)
             throws CertificateException {
+        if (--budget[0] < 0) {
+            throw new CertificateException("Path-building iteration limit exceeded");
+        }
+        if (untrustedChain.size() > MAX_UNTRUSTED_CHAIN_LENGTH) {
+            throw new CertificateException("Certificate chain too long");
+        }
+
         CertificateException lastException = null;
         X509Certificate current;
         if (trustAnchorChain.isEmpty()) {
@@ -571,7 +584,7 @@ public final class TrustManagerImpl
             trustAnchorChain.add(anchor);
             try {
                 return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                                             untrustedChain, trustAnchorChain, used);
+                                             untrustedChain, trustAnchorChain, used, budget);
             } catch (CertificateException ex) {
                 lastException = ex;
             }
@@ -618,7 +631,7 @@ public final class TrustManagerImpl
                 untrustedChain.add(candidateIssuer);
                 try {
                     return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                                                 untrustedChain, trustAnchorChain, used);
+                                                 untrustedChain, trustAnchorChain, used, budget);
                 } catch (CertificateException ex) {
                     lastException = ex;
                 }
@@ -641,7 +654,7 @@ public final class TrustManagerImpl
             untrustedChain.add(intermediateCert);
             try {
                 return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                                             untrustedChain, trustAnchorChain, used);
+                                             untrustedChain, trustAnchorChain, used, budget);
             } catch (CertificateException ex) {
                 lastException = ex;
             }
