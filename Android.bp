@@ -148,6 +148,7 @@ cc_library_host_shared {
         "//build/make/tools/signapk",
         "//cts/hostsidetests/library", // from CtsUseNativeLibraryBuildPackage
         "//tools/apksig",
+        "//system/apex/tools",
         "//vendor:__subpackages__",
     ],
     defaults: ["conscrypt_global"],
