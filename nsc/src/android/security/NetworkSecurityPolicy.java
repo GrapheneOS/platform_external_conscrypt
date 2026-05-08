@@ -143,8 +143,8 @@ public class NetworkSecurityPolicy {
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_DISABLED;
 
     /**
-     * Domain encryption is in opportunistic mode for the app. ECH will only be enabled when there
-     * is server support, and GREASE will not be used.
+     * This mode behaves exactly like {@link #DOMAIN_ENCRYPTION_MODE_ENABLED}, and will be removed
+     * in a future release. Please use {@link #DOMAIN_ENCRYPTION_MODE_ENABLED} instead.
      */
     @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static final int DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC =
