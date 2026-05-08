@@ -50,6 +50,7 @@ public final class ApplicationConfig {
     private static Object sLock = new Object();
 
     private Set<Pair<Domain, NetworkSecurityConfig>> mConfigs;
+    // TODO(b/453608356): rename to mBaseConfig for consistency with NetworkSecurityConfig.
     private NetworkSecurityConfig mDefaultConfig;
     private NetworkSecurityConfig mLocalhostConfig;
     private X509TrustManager mTrustManager;
@@ -112,26 +113,14 @@ public final class ApplicationConfig {
     }
 
     /**
-     * Get the {@link NetworkSecurityConfig} corresponding to the provided hostname.
-     * The most specific matching domain rule will be used. If no match exists
-     * and the hostname is considered to be localhost (according to {@link
-     * Domain#isLocalhost()}), the localhost configuration will be returned.
-     * Otherwise, the default configuration will be returned.
-     *
-     * {@code NetworkSecurityConfig} objects returned by this method can be safely cached for
-     * {@code hostname}. Subsequent calls with the same hostname will always return the same
-     * {@code NetworkSecurityConfig}.
-     *
-     * @return {@link NetworkSecurityConfig} to be used to determine
-     * the network security configuration for connections to {@code hostname}.
-     *
      * @hide
      */
-    public NetworkSecurityConfig getConfigForHostname(String hostname) {
-        ensureInitialized();
+    public static NetworkSecurityConfig getConfigForHostname(
+            NetworkSecurityConfig defaultConfig, NetworkSecurityConfig localhostConfig,
+            Set<Pair<Domain, NetworkSecurityConfig>> domainConfigs, String hostname) {
         if (hostname == null || hostname.isEmpty()
-            || (mConfigs == null && mLocalhostConfig == null)) {
-            return mDefaultConfig;
+            || (defaultConfig == null && localhostConfig == null)) {
+            return defaultConfig;
         }
         if (hostname.charAt(0) == '.') {
             throw new IllegalArgumentException("hostname must not begin with a .");
@@ -145,9 +134,9 @@ public final class ApplicationConfig {
         }
         // Find the Domain -> NetworkSecurityConfig entry with the most specific matching
         // Domain entry for hostname.
-        if (mConfigs != null) {
+        if (domainConfigs != null) {
             Pair<Domain, NetworkSecurityConfig> bestMatch = null;
-            for (Pair<Domain, NetworkSecurityConfig> entry : mConfigs) {
+            for (Pair<Domain, NetworkSecurityConfig> entry : domainConfigs) {
                 Domain domain = entry.first;
                 NetworkSecurityConfig config = entry.second;
                 // Check for an exact match.
@@ -169,11 +158,32 @@ public final class ApplicationConfig {
                 return bestMatch.second;
             }
         }
-        if (mLocalhostConfig != null && Domain.isLocalhost(hostname)) {
-            return mLocalhostConfig;
+        if (localhostConfig != null && Domain.isLocalhost(hostname)) {
+            return localhostConfig;
         }
         // If no match was found use the default configuration.
-        return mDefaultConfig;
+        return defaultConfig;
+    }
+
+    /**
+     * Get the {@link NetworkSecurityConfig} corresponding to the provided hostname.
+     * The most specific matching domain rule will be used. If no match exists
+     * and the hostname is considered to be localhost (according to {@link
+     * Domain#isLocalhost()}), the localhost configuration will be returned.
+     * Otherwise, the default configuration will be returned.
+     *
+     * {@code NetworkSecurityConfig} objects returned by this method can be safely cached for
+     * {@code hostname}. Subsequent calls with the same hostname will always return the same
+     * {@code NetworkSecurityConfig}.
+     *
+     * @return {@link NetworkSecurityConfig} to be used to determine
+     * the network security configuration for connections to {@code hostname}.
+     *
+     * @hide
+     */
+    public NetworkSecurityConfig getConfigForHostname(String hostname) {
+        ensureInitialized();
+        return getConfigForHostname(mDefaultConfig, mLocalhostConfig, mConfigs, hostname);
     }
 
     /**
@@ -184,6 +194,30 @@ public final class ApplicationConfig {
     public X509TrustManager getTrustManager() {
         ensureInitialized();
         return mTrustManager;
+    }
+
+    /**
+     * @hide
+     */
+    public NetworkSecurityConfig getBaseConfig() {
+        ensureInitialized();
+        return mDefaultConfig;
+    }
+
+    /**
+     * @hide
+     */
+    public NetworkSecurityConfig getLocalhostConfig() {
+        ensureInitialized();
+        return mLocalhostConfig;
+    }
+
+    /**
+     * @hide
+     */
+    public Set<Pair<Domain, NetworkSecurityConfig>> getDomainConfigs() {
+        ensureInitialized();
+        return mConfigs;
     }
 
     /**

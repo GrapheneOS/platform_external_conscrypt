@@ -20,13 +20,23 @@ import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
+import android.annotation.SuppressLint;
 import android.annotation.SystemApi;
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.security.net.config.ApplicationConfig;
+import android.security.net.config.Domain;
+import android.security.net.config.ManifestConfigSource;
+import android.security.net.config.NetworkSecurityConfig;
+import android.util.Pair;
 
 import com.android.org.conscrypt.ConscryptNetworkSecurityPolicy;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Network security policy.
@@ -37,7 +47,8 @@ import java.lang.annotation.RetentionPolicy;
 public class NetworkSecurityPolicy {
     private static final NetworkSecurityPolicy INSTANCE = new NetworkSecurityPolicy();
 
-    private NetworkSecurityPolicy() {}
+    /** @hide */
+    protected NetworkSecurityPolicy() {}
 
     /**
      * Gets the policy for this process.
@@ -227,6 +238,115 @@ public class NetworkSecurityPolicy {
         ApplicationConfig config = ApplicationConfig.getDefaultInstance();
         if (config != null) {
             config.handleTrustStorageUpdate();
+        }
+    }
+
+    /** A builder for a {@link NetworkSecurityPolicy}. */
+    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
+    public static final class Builder {
+        private NetworkSecurityConfig mBaseConfig;
+        private NetworkSecurityConfig mLocalhostConfig;
+
+        private final Map<Domain, NetworkSecurityConfig> mConfigs = new HashMap<>();
+
+        /**
+         * Creates a builder for the network security policy. The builder is initialized with either
+         * the content of the app's Network Security Config XML, or with the default values of the
+         * app's SDK target level.
+         *
+         * @param appContext the application {@link Context}. Must not be {@code null}.
+         * @param inheritNetworkSecurityConfig if true, initialize the builder with the content of
+         *     the app's network security config. If false, initialize the builder with the default
+         *     values of the app's SDK level.
+         */
+        public Builder(@NonNull Context appContext, boolean inheritNetworkSecurityConfig) {
+            if (inheritNetworkSecurityConfig) {
+                ApplicationConfig config =
+                        new ApplicationConfig(new ManifestConfigSource(appContext));
+                mBaseConfig = config.getBaseConfig();
+                mLocalhostConfig = config.getLocalhostConfig();
+
+                Set<Pair<Domain, NetworkSecurityConfig>> configs = config.getDomainConfigs();
+                if (configs != null) {
+                    for (Pair<Domain, NetworkSecurityConfig> domainConfig : configs) {
+                        mConfigs.put(domainConfig.first, domainConfig.second);
+                    }
+                }
+            } else {
+                mBaseConfig = NetworkSecurityConfig.createBaseConfig(appContext);
+                mLocalhostConfig = NetworkSecurityConfig.getLocalhostConfig();
+            }
+        }
+
+        /**
+         * Creates a builder for the network security policy. The builder is initialized with
+         * default values of the app's SDK target level.
+         *
+         * @param appContext the application {@link Context}. Must not be {@code null}.
+         */
+        public Builder(@NonNull Context appContext) {
+            this(appContext, false);
+        }
+
+        /**
+         * Creates a {@link NetworkSecurityPolicy} with the arguments provided to this builder.
+         *
+         * @return a {@link NetworkSecurityPolicy}
+         */
+        @NonNull
+        public NetworkSecurityPolicy build() {
+            return new NetworkSecurityPolicyImpl(mBaseConfig, mLocalhostConfig, mConfigs);
+        }
+
+        /**
+         * Sets the base config for this network security policy (see <a
+         * href="https://developer.android.com/privacy-and-security/security-config#base-config">base-config
+         * </a> docs).
+         *
+         * If unset, the base-config in the Network Security Configuration XML file of the app
+         * provided at Builder construction is used.
+         *
+         * @param config the config to use as the base config.
+         * @return the builder.
+         */
+        @SuppressLint("MissingGetterMatchingBuilder")
+        @NonNull
+        public Builder setBaseConfig(@NonNull NetworkSecurityConfig config) {
+            mBaseConfig = config;
+            return this;
+        }
+
+        /**
+         * Sets the localhost config for this network security policy (see <a
+         * href="https://developer.android.com/privacy-and-security/security-config#Localhost">Localhost
+         * config</a> docs).
+         *
+         * @param config the config to use as the localhost config.
+         * @return the builder.
+         */
+        @SuppressLint("MissingGetterMatchingBuilder")
+        @NonNull
+        public Builder setLocalhostConfig(@NonNull NetworkSecurityConfig config) {
+            mLocalhostConfig = config;
+            return this;
+        }
+
+        /**
+         * Adds a config for the provided domain (see <a
+         * href="https://developer.android.com/privacy-and-security/security-config#domain-config">domain-config</a>
+         * docs). Any existing config for the domain will be replaced.
+         *
+         * @param domain the domain. Must not be {@code null}.
+         * @param config the config to use as the domain config.
+         * @return the builder.
+         * @see #setLocalhostConfig(NetworkSecurityConfig) for customizations related to localhost.
+         */
+        @SuppressLint("MissingGetterMatchingBuilder")
+        @NonNull
+        public Builder addDomainConfig(@NonNull Domain domain,
+                                       @NonNull NetworkSecurityConfig config) {
+            mConfigs.put(domain, config);
+            return this;
         }
     }
 }
