@@ -42,8 +42,6 @@ import javax.net.ssl.X509TrustManager;
  *
  * <p>{@link #getConfigForHostname(String)} provides a means to obtain network security
  * configuration to be used for communicating with a specific hostname.</p>
- *
- * @hide
  */
 @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
@@ -75,8 +73,6 @@ public final class ApplicationConfig {
 
     /**
      * Returns an {@link ApplicationConfig} based on the configuration for {@code packageName}.
-     *
-     * @hide
      */
     @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
@@ -91,8 +87,6 @@ public final class ApplicationConfig {
 
     /**
      * Returns a {@link NetworkSecurityPolicy} based on this application config.
-     *
-     * @hide
      */
     @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)

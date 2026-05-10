@@ -54,7 +54,6 @@ public class NetworkSecurityPolicy {
      * Creates a ConscryptNetworkSecurityPolicy based on this NetworkSecurityPolicy object.
      *
      * @return a ConscryptNetworkSecurityPolicy equivalent to this policy.
-     * @hide
      */
     @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
@@ -123,8 +122,6 @@ public class NetworkSecurityPolicy {
      *
      * <p>This method is used by the platform early on in the application's initialization to set
      * the policy.
-     *
-     * @hide
      */
     @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
@@ -211,8 +208,6 @@ public class NetworkSecurityPolicy {
      * Handle an update to the system or user certificate stores. Triggered when the content of the
      * certificate stores has changed, for example when a pre-installed CA is disabled or
      * re-enabled, or a CA is added or removed from the trust store.
-     *
-     * @hide
      */
     @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)

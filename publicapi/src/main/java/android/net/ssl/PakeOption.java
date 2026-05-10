@@ -33,8 +33,6 @@ import java.util.Map;
  *
  * <p>Instances of this class are immutable. Use the {@link Builder} to create
  * instances.</p>
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
@@ -81,8 +79,6 @@ public final class PakeOption {
 
     /**
      * A builder for creating {@link PakeOption} instances.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)

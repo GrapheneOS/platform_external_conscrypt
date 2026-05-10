@@ -44,8 +44,6 @@ import javax.net.ssl.ManagerFactoryParameters;
  *
  * <p>Instances of this class are immutable. Use the {@link Builder} to create
  * instances.</p>
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
@@ -103,8 +101,6 @@ public final class PakeServerKeyManagerParameters implements ManagerFactoryParam
 
     /**
      * A PAKE link class combining the client and server IDs.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
@@ -162,8 +158,6 @@ public final class PakeServerKeyManagerParameters implements ManagerFactoryParam
 
     /**
      * A builder for creating {@link PakeServerKeyManagerParameters} instances.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)

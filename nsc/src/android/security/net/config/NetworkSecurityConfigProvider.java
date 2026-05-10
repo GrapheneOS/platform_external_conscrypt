@@ -32,8 +32,6 @@ import java.security.Security;
  * NetworkSecurityConfig}. The {@link #install} method is invoked at app startup, and the {@link
  * NetworkSecurityConfigProvider} will add itself on the top of the list of security provider. The
  * {@link #handleNewApplication} is used to handle apps inside shared processes.
- *
- * @hide
  */
 // TODO(b/451602565): remove this class from System APIs.
 @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
