@@ -886,8 +886,7 @@ final class SSLParametersImpl implements Cloneable {
         switch (getPolicy().getDomainEncryptionMode(hostname)) {
             case DISABLED:
                 return null;
-            case OPPORTUNISTIC:
-                return new EchOptions(echConfigList, /* enableGrease= */ false);
+            case OPPORTUNISTIC: // Fall through as opportunistic is being deprecated (b/450001346)
             case ENABLED:
                 return new EchOptions(echConfigList, /* enableGrease= */ true);
             case REQUIRED:
