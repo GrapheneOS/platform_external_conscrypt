@@ -182,11 +182,13 @@ public final class StatsLogImpl implements StatsLog {
             || store.getState() == LogStore.State.MALFORMED) {
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED,
                   CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_NO_LOG_LIST_AVAILABLE,
-                  reason.getId(), 0, 0, 0, 0, 0, 0, getUid());
+                  reason.getId(), store.getCompatVersion(), store.getMajorVersion(),
+                  store.getMinorVersion(), 0, 0, 0, getUid());
         } else if (store.getState() == LogStore.State.NON_COMPLIANT) {
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED,
                   CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_LOG_LIST_NOT_COMPLIANT,
-                  reason.getId(), 0, 0, 0, 0, 0, 0, getUid());
+                  reason.getId(), store.getCompatVersion(), store.getMajorVersion(),
+                  store.getMinorVersion(), 0, 0, 0, getUid());
         } else if (store.getState() == LogStore.State.COMPLIANT) {
             int comp = policyComplianceToMetrics(result, compliance);
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED, comp, reason.getId(),
