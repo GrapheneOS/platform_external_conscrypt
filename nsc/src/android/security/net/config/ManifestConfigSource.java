@@ -20,13 +20,12 @@ import static android.security.Flags.deprecateUsesCleartextTraffic2;
 
 import static com.android.org.conscrypt.net.flags.Flags.networkSecurityConfigLocalhost;
 
-import android.annotation.FlaggedApi;
 import android.app.compat.CompatChanges;
 import android.compat.annotation.ChangeId;
-import android.compat.annotation.Overridable;
-import android.compat.annotation.Disabled;
+import android.compat.annotation.EnabledAfter;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
+import android.os.Build;
 import android.util.Log;
 import android.util.Pair;
 
@@ -48,7 +47,7 @@ public class ManifestConfigSource implements ConfigSource {
      * cleartext traffic via their Network Security Config.
      */
     @ChangeId
-    @Disabled
+    @EnabledAfter(targetSdkVersion = Build.VERSION_CODES.CINNAMON_BUN)
     static final long DEPRECATE_USES_CLEARTEXT_TRAFFIC = 415007211L;
 
     public ManifestConfigSource(Context context) {
@@ -112,8 +111,20 @@ public class ManifestConfigSource implements ConfigSource {
                 boolean usesCleartextTraffic =
                         (mApplicationInfo.flags & ApplicationInfo.FLAG_USES_CLEARTEXT_TRAFFIC) != 0
                         && !mApplicationInfo.isInstantApp();
-                if (CompatChanges.isChangeEnabled(DEPRECATE_USES_CLEARTEXT_TRAFFIC)
-                    && deprecateUsesCleartextTraffic2()) {
+                boolean isDeprecationEnabled;
+                if (mApplicationInfo.uid == android.os.Process.myUid()) {
+                    isDeprecationEnabled =
+                            CompatChanges.isChangeEnabled(DEPRECATE_USES_CLEARTEXT_TRAFFIC);
+                } else {
+                    try {
+                        isDeprecationEnabled = CompatChanges.isChangeEnabled(
+                                DEPRECATE_USES_CLEARTEXT_TRAFFIC, mApplicationInfo.uid);
+                    } catch (RuntimeException e) {
+                        isDeprecationEnabled = mApplicationInfo.targetSdkVersion
+                                > Build.VERSION_CODES.CINNAMON_BUN;
+                    }
+                }
+                if (isDeprecationEnabled && deprecateUsesCleartextTraffic2()) {
                     usesCleartextTraffic = false;
                 }
                 source = new DefaultConfigSource(usesCleartextTraffic, mApplicationInfo);
