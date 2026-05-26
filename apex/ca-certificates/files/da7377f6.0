@@ -81,7 +81,7 @@ Certificate:
                     b4:03:7f
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 D9:74:3A:E4:30:3D:0D:F7:12:DC:7E:5A:05:9F:1E:34:9A:F7:E1:14
             X509v3 Basic Constraints: critical
                 CA:TRUE

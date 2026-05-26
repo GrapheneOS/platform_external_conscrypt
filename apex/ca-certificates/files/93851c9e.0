@@ -83,10 +83,10 @@ Certificate:
                     90:49:7f
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Authority Key Identifier: 
+            X509v3 Authority Key Identifier:
                 keyid:9C:5F:D0:6C:63:A3:5F:93:CA:93:98:08:AD:8C:87:A5:2C:5C:C1:37
 
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 9C:5F:D0:6C:63:A3:5F:93:CA:93:98:08:AD:8C:87:A5:2C:5C:C1:37
             X509v3 Key Usage: critical
                 Digital Signature, Certificate Sign, CRL Sign

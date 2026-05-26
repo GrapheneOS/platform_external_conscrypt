@@ -35,7 +35,7 @@ Certificate:
                     e0:22:e9:d3:35:68:ce:9b:63:9f:84:b5:99:4d:58:
                     a0:8e:f5:54:e7:95:c9
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 C1:51:45:50:59:AB:3E:E7:2C:5A:FA:20:22:12:07:80:88:7C:11:6A
             X509v3 Key Usage: critical
                 Digital Signature, Certificate Sign, CRL Sign

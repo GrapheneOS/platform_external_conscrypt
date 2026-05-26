@@ -81,7 +81,7 @@ Certificate:
                     aa:82:79
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 E2:C9:40:9F:4D:CE:E8:9A:A1:7C:CF:0E:3F:65:C5:29:88:6A:19:51
             X509v3 Basic Constraints: critical
                 CA:TRUE

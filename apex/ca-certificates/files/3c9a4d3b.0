@@ -93,31 +93,31 @@ Certificate:
                     0a:c0:65
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            Authority Information Access: 
+            Authority Information Access:
                 CA Issuers - URI:http://www.accv.es/fileadmin/Archivos/certificados/raizaccv1.crt
                 OCSP - URI:http://ocsp.accv.es
 
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 D2:87:B4:E3:DF:37:27:93:55:F6:56:EA:81:E5:36:CC:8C:1E:3F:BD
             X509v3 Basic Constraints: critical
                 CA:TRUE
-            X509v3 Authority Key Identifier: 
+            X509v3 Authority Key Identifier:
                 keyid:D2:87:B4:E3:DF:37:27:93:55:F6:56:EA:81:E5:36:CC:8C:1E:3F:BD
 
-            X509v3 Certificate Policies: 
+            X509v3 Certificate Policies:
                 Policy: X509v3 Any Policy
                   User Notice:
                     Explicit Text: 
                   CPS: http://www.accv.es/legislacion_c.htm
 
-            X509v3 CRL Distribution Points: 
+            X509v3 CRL Distribution Points:
 
                 Full Name:
                   URI:http://www.accv.es/fileadmin/Archivos/certificados/raizaccv1_der.crl
 
             X509v3 Key Usage: critical
                 Certificate Sign, CRL Sign
-            X509v3 Subject Alternative Name: 
+            X509v3 Subject Alternative Name:
                 email:accv@accv.es
     Signature Algorithm: sha1WithRSAEncryption
          97:31:02:9f:e7:fd:43:67:48:44:14:e4:29:87:ed:4c:28:66:
