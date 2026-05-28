@@ -24,16 +24,11 @@ import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_REQU
 import static com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled;
 import static com.android.org.conscrypt.net.flags.Flags.encryptedClientHelloPlatform;
 
-import android.annotation.FlaggedApi;
-import android.annotation.NonNull;
-import android.annotation.Nullable;
 import android.app.compat.CompatChanges;
 import android.compat.annotation.ChangeId;
 import android.compat.annotation.EnabledAfter;
-import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
-import android.security.NetworkSecurityPolicy;
 import android.util.ArrayMap;
 import android.util.ArraySet;
 
@@ -46,24 +41,12 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * The security configuration to use when performing network communications.
- *
- * <p>A {@link NetworkSecurityConfig} can specify security requirements for all network
- * communications, or for communications with a specific domain or localhost connections.
- *
- * @see <a
- *     href="https://developer.android.com/privacy-and-security/security-config#base-config">base-config</a>
- * @see <a
- *     href="https://developer.android.com/privacy-and-security/security-config#Localhost">localhost</a>
- * @see <a
- *     href="https://developer.android.com/privacy-and-security/security-config#domain-config">domain-config</a>
+ * @hide
  */
-@FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
 public final class NetworkSecurityConfig {
     /** @hide */
     public static final boolean DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED = true;
@@ -121,7 +104,6 @@ public final class NetworkSecurityConfig {
         });
     }
 
-    /** @hide */
     public Set<TrustAnchor> getTrustAnchors() {
         synchronized (mAnchorsLock) {
             if (mAnchors != null) {
@@ -149,35 +131,26 @@ public final class NetworkSecurityConfig {
         }
     }
 
-    /**
-     * @return true if cleartext traffic is permitted for this {@link NetworkSecurityConfig}.
-     */
     public boolean isCleartextTrafficPermitted() {
         return mCleartextTrafficPermitted;
     }
 
-    /**
-     * @return true if Certificate Transparency is required for this {@link NetworkSecurityConfig}.
-     */
     public boolean isCertificateTransparencyVerificationRequired() {
         return mCertificateTransparencyVerificationRequired;
     }
 
     /**
-     * @return the domain encryption mode. For possible values see {@link
-     *     NetworkSecurityPolicy#getDomainEncryptionMode(String)}.
+     * Corresponds to the IntDef defined in
+     * {@link android.security.NetworkSecurityPolicy.DomainEncryptionMode}.
      */
-    @NetworkSecurityPolicy.DomainEncryptionMode
     public int getDomainEncryptionMode() {
         return mDomainEncryptionMode;
     }
 
-    /** @hide */
     public PinSet getPins() {
         return mPins;
     }
 
-    /** @hide */
     public NetworkSecurityTrustManager getTrustManager() {
         synchronized (mTrustManagerLock) {
             if (mTrustManager == null) {
@@ -187,11 +160,7 @@ public final class NetworkSecurityConfig {
         }
     }
 
-    /**
-     * Sets the NetworkSecurityPolicy for the associated TrustManager.
-     *
-     * @hide
-     */
+    /** Sets the NetworkSecurityPolicy for the associated TrustManager */
     void setNetworkSecurityPolicy(libcore.net.NetworkSecurityPolicy policy) {
         if (certificateTransparencyDefaultEnabled()) {
             getTrustManager().setNetworkSecurityPolicy(new ConscryptNetworkSecurityPolicy(policy));
@@ -229,7 +198,6 @@ public final class NetworkSecurityConfig {
         return certs;
     }
 
-    /** @hide */
     public void handleTrustStorageUpdate() {
         synchronized (mAnchorsLock) {
             mAnchors = null;
@@ -269,9 +237,25 @@ public final class NetworkSecurityConfig {
     }
 
     /**
+     * Return a {@link Builder} for the default {@code NetworkSecurityConfig}.
+     *
+     * <p>
+     * The default configuration has the following properties:
+     * <ol>
+     * <li>If the application targets API level 27 (Android O MR1) or lower then cleartext traffic
+     * is allowed by default.</li>
+     * <li>Cleartext traffic is not permitted for ephemeral apps.</li>
+     * <li>No certificate pinning is used.</li>
+     * <li>The system certificate store is trusted for connections.</li>
+     * <li>If the application targets API level 23 (Android M) or lower then the user certificate
+     * store is trusted by default as well for non-privileged applications.</li>
+     * <li>Privileged applications do not trust the user certificate store on Android P and higher.
+     * </li>
+     * </ol>
+     *
      * @hide
      */
-    public static NetworkSecurityConfig createBaseConfig(ApplicationInfo info) {
+    public static Builder getDefaultBuilder(ApplicationInfo info) {
         // System certificate store, does not bypass static pins, does not disable CT.
         CertificatesEntryRef systemRef =
                 new CertificatesEntryRef(SystemCertificateSource.getInstance(), false, false);
@@ -279,67 +263,32 @@ public final class NetworkSecurityConfig {
         final boolean cleartextTrafficPermitted =
                 info.targetSdkVersion < Build.VERSION_CODES.P && !info.isInstantApp();
         builder.setCleartextTrafficPermitted(cleartextTrafficPermitted);
-        // Applications targeting N and above must opt in into trusting the user added
-        // certificate store.
+        // Applications targeting N and above must opt in into trusting the user added certificate
+        // store.
         if (info.targetSdkVersion <= Build.VERSION_CODES.M && !info.isPrivilegedApp()) {
             // User certificate store, does not bypass static pins. CT is disabled.
             builder.addCertificatesEntryRef(
                     new CertificatesEntryRef(UserCertificateSource.getInstance(), false, true));
         }
-        return builder.build();
+        return builder;
     }
 
     /**
-     * Returns a base {@link NetworkSecurityConfig} using the provided app's defaults.
+     * Return a {@link Builder} for localhost.
      *
-     * <p>An app default configuration has the following properties:
-     *
-     * <ol>
-     *   <li>If the application targets API level 27 (Android O MR1) or lower, cleartext traffic
-     * is allowed by default. <li>Cleartext traffic is not permitted for ephemeral apps. <li>No
-     * certificate pinning is used. <li>The system certificate store is trusted for connections.
-     *   <li>If the application targets API level 23 (Android M) or lower than the user
-     * certificate store is trusted by default as well for non-privileged applications.
-     *   <li>Privileged applications do not trust the user certificate store on Android P and
-     *       higher.
-     * </ol>
-     *
-     * @param context of the application. Must not be {@code null}.
-     * @return the application {@link NetworkSecurityConfig}, or {@code null} if the config cannot
-     *         be found.
+     * @hide
      */
-    @Nullable
-    public static NetworkSecurityConfig createBaseConfig(@NonNull Context context) {
-        Objects.requireNonNull(context);
-        ApplicationInfo info = context.getApplicationInfo();
-        return info != null ? createBaseConfig(info) : null;
-    }
-
-    /**
-     * Returns a {@link NetworkSecurityConfig} for localhost.
-     *
-     * <p>The localhost configuration has the following properties:
-     *
-     * <ol>
-     *   <li>Cleartext traffic is permitted.
-     *   <li>Certificate Transparency is disabled.
-     * </ol>
-     *
-     * @return the {@link NetworkSecurityConfig}.
-     */
-    @NonNull
-    public static NetworkSecurityConfig getLocalhostConfig() {
-        // TODO(b/453608356): use a singleton instead of creating a new instance.
-        return new Builder()
-                .setCleartextTrafficPermitted(true)
-                .setCertificateTransparencyVerificationRequired(false)
-                .build();
+    public static Builder getLocalhostBuilder() {
+        Builder builder = new Builder()
+                                  .setCleartextTrafficPermitted(true)
+                                  .setCertificateTransparencyVerificationRequired(false);
+        return builder;
     }
 
     /**
      * Builder for creating {@code NetworkSecurityConfig} objects.
+     * @hide
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
     public static final class Builder {
         private List<CertificatesEntryRef> mCertificatesEntryRefs;
         private PinSet mPinSet;
@@ -353,31 +302,9 @@ public final class NetworkSecurityConfig {
         private Builder mParentBuilder;
 
         /**
-         * Creates a new, empty Builder.
-         */
-        public Builder() {}
-
-        /**
-         * Creates a new Builder and initializes its values according to the provider {@link
-         * NetworkSecurityConfig}.
-         *
-         * @param config the {@link NetworkSecurityConfig} to use when initializing this builder.
-         */
-        public Builder(@NonNull NetworkSecurityConfig config) {
-            addCertificatesEntryRefs(config.mCertificatesEntryRefs);
-            setPinSet(config.mPins);
-            setCleartextTrafficPermitted(config.mCleartextTrafficPermitted);
-            setCertificateTransparencyVerificationRequired(
-                    config.mCertificateTransparencyVerificationRequired);
-            setDomainEncryptionMode(config.mDomainEncryptionMode);
-        }
-
-        /**
          * Sets the parent {@code Builder} for this {@code Builder}.
          * The parent will be used to determine values not configured in this {@code Builder}
          * in {@link Builder#build()}, recursively if needed.
-         *
-         * @hide
          */
         public Builder setParent(Builder parent) {
             // Quick check to avoid adding loops.
@@ -392,12 +319,10 @@ public final class NetworkSecurityConfig {
             return this;
         }
 
-        /** @hide */
         public Builder getParent() {
             return mParentBuilder;
         }
 
-        /** @hide */
         public Builder setPinSet(PinSet pinSet) {
             mPinSet = pinSet;
             return this;
@@ -413,13 +338,6 @@ public final class NetworkSecurityConfig {
             return PinSet.EMPTY_PINSET;
         }
 
-        /**
-         * Specifies whether cleartext traffic is permitted.
-         *
-         * @param cleartextTrafficPermitted whether cleartext traffic is permitted.
-         * @return the builder.
-         */
-        @NonNull
         public Builder setCleartextTrafficPermitted(boolean cleartextTrafficPermitted) {
             mCleartextTrafficPermitted = cleartextTrafficPermitted;
             mCleartextTrafficPermittedSet = true;
@@ -436,7 +354,6 @@ public final class NetworkSecurityConfig {
             return DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED;
         }
 
-        /** @hide */
         public Builder addCertificatesEntryRef(CertificatesEntryRef ref) {
             if (mCertificatesEntryRefs == null) {
                 mCertificatesEntryRefs = new ArrayList<CertificatesEntryRef>();
@@ -445,7 +362,6 @@ public final class NetworkSecurityConfig {
             return this;
         }
 
-        /** @hide */
         public Builder addCertificatesEntryRefs(Collection<? extends CertificatesEntryRef> refs) {
             if (mCertificatesEntryRefs == null) {
                 mCertificatesEntryRefs = new ArrayList<CertificatesEntryRef>();
@@ -464,7 +380,6 @@ public final class NetworkSecurityConfig {
             return Collections.<CertificatesEntryRef>emptyList();
         }
 
-        /** @hide */
         public boolean hasCertificatesEntryRefs() {
             return mCertificatesEntryRefs != null;
         }
@@ -473,14 +388,7 @@ public final class NetworkSecurityConfig {
             return mCertificatesEntryRefs;
         }
 
-        /**
-         * Specifies whether certificate transparency verification is required.
-         *
-         * @param required whether certificate transparency verification is required
-         * @return the builder.
-         */
-        @NonNull
-        public Builder setCertificateTransparencyVerificationRequired(boolean required) {
+        Builder setCertificateTransparencyVerificationRequired(boolean required) {
             mCertificateTransparencyVerificationRequired = required;
             mCertificateTransparencyVerificationRequiredSet = true;
             return this;
@@ -506,34 +414,21 @@ public final class NetworkSecurityConfig {
             return certificateTransparencyVerificationRequiredDefault();
         }
 
-        /**
-         * Specifies the domain encryption mode.
-         *
-         * @param mode the domain encryption mode. For possible values see {@link
-         *     NetworkSecurityPolicy#getDomainEncryptionMode(String)}.
-         * @return the builder.
-         */
-        @NonNull
-        public Builder setDomainEncryptionMode(@NetworkSecurityPolicy.DomainEncryptionMode
-                                               int mode) {
-            mDomainEncryptionMode = mode;
-            mDomainEncryptionModeSet = true;
-            return this;
-        }
-
         Builder setDomainEncryptionMode(String domainEncryptionValue) {
-            return setDomainEncryptionMode(switch (domainEncryptionValue) {
+            mDomainEncryptionMode = switch (domainEncryptionValue) {
                 case "disabled" -> DOMAIN_ENCRYPTION_MODE_DISABLED;
                 case "required" -> DOMAIN_ENCRYPTION_MODE_REQUIRED;
                 case "enabled" -> DOMAIN_ENCRYPTION_MODE_ENABLED;
                 case "opportunistic" -> DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC;
                 default -> defaultDomainEncryptionMode();
-            });
+            };
+            mDomainEncryptionModeSet = true;
+            return this;
         }
 
         /**
          * Corresponds to the IntDef defined in
-         * {@link NetworkSecurityPolicy.DomainEncryptionMode}.
+         * {@link android.security.NetworkSecurityPolicy.DomainEncryptionMode}.
          */
         private int getDomainEncryptionMode() {
             if (mDomainEncryptionModeSet) {
@@ -547,12 +442,6 @@ public final class NetworkSecurityConfig {
             return defaultDomainEncryptionMode();
         }
 
-        /**
-         * Creates a {@link NetworkSecurityConfig} with the arguments provided to this builder.
-         *
-         * @return a {@link NetworkSecurityConfig}
-         */
-        @NonNull
         public NetworkSecurityConfig build() {
             boolean cleartextPermitted = getEffectiveCleartextTrafficPermitted();
             boolean certificateTransparencyVerificationRequired =

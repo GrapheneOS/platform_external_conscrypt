@@ -139,12 +139,11 @@ public class ManifestConfigSource implements ConfigSource {
         private final NetworkSecurityConfig mLocalhostConfig;
 
         DefaultConfigSource(boolean usesCleartextTraffic, ApplicationInfo info) {
-            mDefaultConfig =
-                    new NetworkSecurityConfig.Builder(NetworkSecurityConfig.createBaseConfig(info))
-                            .setCleartextTrafficPermitted(usesCleartextTraffic)
-                            .build();
+            mDefaultConfig = NetworkSecurityConfig.getDefaultBuilder(info)
+                                     .setCleartextTrafficPermitted(usesCleartextTraffic)
+                                     .build();
             if (networkSecurityConfigLocalhost()) {
-                mLocalhostConfig = NetworkSecurityConfig.getLocalhostConfig();
+                mLocalhostConfig = NetworkSecurityConfig.getLocalhostBuilder().build();
             } else {
                 mLocalhostConfig = null;
             }

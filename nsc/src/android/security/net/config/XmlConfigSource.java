@@ -402,8 +402,8 @@ public class XmlConfigSource implements ConfigSource {
 
         // Use the platform default as the parent of the base config for any values not provided
         // there. If there is no base config use the platform default.
-        NetworkSecurityConfig.Builder platformDefaultBuilder = new NetworkSecurityConfig.Builder(
-                NetworkSecurityConfig.createBaseConfig(mApplicationInfo));
+        NetworkSecurityConfig.Builder platformDefaultBuilder =
+                NetworkSecurityConfig.getDefaultBuilder(mApplicationInfo);
         addDebugAnchorsIfNeeded(debugConfigBuilder, platformDefaultBuilder);
         if (baseConfigBuilder != null) {
             baseConfigBuilder.setParent(platformDefaultBuilder);
@@ -438,7 +438,7 @@ public class XmlConfigSource implements ConfigSource {
         }
         if (networkSecurityConfigLocalhost() && !isLocalhostDefined) {
             NetworkSecurityConfig.Builder localhostBuilder =
-                    new NetworkSecurityConfig.Builder(NetworkSecurityConfig.getLocalhostConfig());
+                    NetworkSecurityConfig.getLocalhostBuilder();
             addDebugAnchorsIfNeeded(debugConfigBuilder, localhostBuilder);
             localhostBuilder.setParent(baseConfigBuilder);
             mLocalhostConfig = localhostBuilder.build();
