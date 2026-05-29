@@ -20,7 +20,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
 import android.util.ArraySet;
@@ -237,10 +236,11 @@ public class NetworkSecurityConfigTests {
     @Test
     public void testConfigBuilderUsesParents() throws Exception {
         // Check that a builder with a parent uses the parent's values when non is set.
-        NetworkSecurityConfig config = new NetworkSecurityConfig.Builder()
-                                               .setParent(NetworkSecurityConfig.getDefaultBuilder(
-                                                       TestUtils.makeApplicationInfo()))
-                                               .build();
+        NetworkSecurityConfig config =
+                new NetworkSecurityConfig.Builder()
+                        .setParent(NetworkSecurityConfig.createBaseConfigBuilder(
+                                TestUtils.makeApplicationInfo()))
+                        .build();
         assertFalse(config.getTrustAnchors().isEmpty());
     }
 
@@ -286,16 +286,18 @@ public class NetworkSecurityConfigTests {
             store.installCertificate(TEST_CA_CERT);
             NetworkSecurityConfig preNConfig =
                     NetworkSecurityConfig
-                            .getDefaultBuilder(TestUtils.makeApplicationInfo(Build.VERSION_CODES.M))
+                            .createBaseConfigBuilder(
+                                    TestUtils.makeApplicationInfo(Build.VERSION_CODES.M))
                             .build();
             NetworkSecurityConfig nConfig =
                     NetworkSecurityConfig
-                            .getDefaultBuilder(TestUtils.makeApplicationInfo(Build.VERSION_CODES.N))
+                            .createBaseConfigBuilder(
+                                    TestUtils.makeApplicationInfo(Build.VERSION_CODES.N))
                             .build();
             ApplicationInfo privInfo = TestUtils.makeApplicationInfo(Build.VERSION_CODES.M);
             privInfo.privateFlags |= ApplicationInfo.PRIVATE_FLAG_PRIVILEGED;
             NetworkSecurityConfig privConfig =
-                    NetworkSecurityConfig.getDefaultBuilder(privInfo).build();
+                    NetworkSecurityConfig.createBaseConfigBuilder(privInfo).build();
             Set<TrustAnchor> preNAnchors = preNConfig.getTrustAnchors();
             Set<TrustAnchor> nAnchors = nConfig.getTrustAnchors();
             Set<TrustAnchor> privAnchors = privConfig.getTrustAnchors();
