@@ -81,7 +81,7 @@ Certificate:
                     29:cf:57
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 54:62:70:63:F1:75:84:43:58:8E:D1:16:20:B1:C6:AC:1A:BC:F6:89
             X509v3 Basic Constraints: critical
                 CA:TRUE

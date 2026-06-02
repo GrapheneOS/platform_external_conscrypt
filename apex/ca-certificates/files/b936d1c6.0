@@ -86,9 +86,9 @@ Certificate:
                 CA:TRUE
             X509v3 Key Usage: critical
                 Certificate Sign, CRL Sign
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 F7:7D:C5:FD:C4:E8:9A:1B:77:64:A7:F5:1D:A0:CC:BF:87:60:9A:6D
-            X509v3 Certificate Policies: 
+            X509v3 Certificate Policies:
                 Policy: X509v3 Any Policy
                   CPS: http://www.cert.fnmt.es/dpcs/
 

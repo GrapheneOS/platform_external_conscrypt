@@ -36,11 +36,11 @@ Certificate:
                     07:dc:bb:c6:06:7f:c2:45:95:ec:cb:7f:a8:23:e0:
                     09:e9:81:fa:f3:47:d3
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 82:D1:85:73:30:E7:35:04:D3:8E:02:92:FB:E5:A4:D1:C4:21:E8:CD
             X509v3 Basic Constraints: critical
                 CA:TRUE
-            X509v3 Authority Key Identifier: 
+            X509v3 Authority Key Identifier:
                 keyid:82:D1:85:73:30:E7:35:04:D3:8E:02:92:FB:E5:A4:D1:C4:21:E8:CD
 
             X509v3 Key Usage: critical

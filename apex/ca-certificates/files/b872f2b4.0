@@ -53,14 +53,14 @@ Certificate:
                     8c:07
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 A7:A5:06:B1:2C:A6:09:60:EE:D1:97:E9:70:AE:BC:3B:19:6C:DB:21
             X509v3 Basic Constraints: critical
                 CA:TRUE
-            X509v3 Authority Key Identifier: 
+            X509v3 Authority Key Identifier:
                 keyid:A7:A5:06:B1:2C:A6:09:60:EE:D1:97:E9:70:AE:BC:3B:19:6C:DB:21
 
-            X509v3 Certificate Policies: 
+            X509v3 Certificate Policies:
                 Policy: 1.3.6.1.4.1.6189.3.4.1.1
 
             X509v3 Key Usage: critical

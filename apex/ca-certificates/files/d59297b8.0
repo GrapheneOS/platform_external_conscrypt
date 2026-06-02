@@ -53,7 +53,7 @@ Certificate:
                     75:fb
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 0A:85:A9:77:65:05:98:7C:40:81:F8:0F:97:2C:38:F1:0A:EC:3C:CF
             X509v3 Key Usage: critical
                 Certificate Sign, CRL Sign

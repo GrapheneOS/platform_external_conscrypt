@@ -84,7 +84,7 @@ Certificate:
                     e5:84:53
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4
             X509v3 Key Usage: critical
                 Certificate Sign, CRL Sign
