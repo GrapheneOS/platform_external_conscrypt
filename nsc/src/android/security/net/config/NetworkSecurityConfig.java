@@ -24,6 +24,7 @@ import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_REQU
 import static com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled;
 import static com.android.org.conscrypt.net.flags.Flags.encryptedClientHelloPlatform;
 
+import android.annotation.Hide;
 import android.app.compat.CompatChanges;
 import android.compat.annotation.ChangeId;
 import android.compat.annotation.EnabledAfter;
@@ -44,11 +45,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-/**
- * @hide
- */
+@Hide
 public final class NetworkSecurityConfig {
-    /** @hide */
+
+    @Hide
     public static final boolean DEFAULT_CLEARTEXT_TRAFFIC_PERMITTED = true;
 
     /**
@@ -167,7 +167,7 @@ public final class NetworkSecurityConfig {
         }
     }
 
-    /** @hide */
+    @Hide
     public TrustAnchor findTrustAnchorBySubjectAndPublicKey(X509Certificate cert) {
         for (CertificatesEntryRef ref : mCertificatesEntryRefs) {
             TrustAnchor anchor = ref.findBySubjectAndPublicKey(cert);
@@ -178,7 +178,7 @@ public final class NetworkSecurityConfig {
         return null;
     }
 
-    /** @hide */
+    @Hide
     public TrustAnchor findTrustAnchorByIssuerAndSignature(X509Certificate cert) {
         for (CertificatesEntryRef ref : mCertificatesEntryRefs) {
             TrustAnchor anchor = ref.findByIssuerAndSignature(cert);
@@ -189,7 +189,7 @@ public final class NetworkSecurityConfig {
         return null;
     }
 
-    /** @hide */
+    @Hide
     public Set<X509Certificate> findAllCertificatesByIssuerAndSignature(X509Certificate cert) {
         Set<X509Certificate> certs = new ArraySet<X509Certificate>();
         for (CertificatesEntryRef ref : mCertificatesEntryRefs) {
@@ -211,9 +211,8 @@ public final class NetworkSecurityConfig {
     /**
      * Returns the default value for SCT verification. The value depends on the platform version and
      * on the app target sdk level.
-     *
-     * @hide
      */
+    @Hide
     public static boolean certificateTransparencyVerificationRequiredDefault() {
         return sCertificateTransparencyVerificationRequiredDefault.updateAndGet(
                 defaultEnabled
@@ -226,9 +225,8 @@ public final class NetworkSecurityConfig {
     /**
      * Returns the default domain encryption mode. The value depends on the platform version and on
      * the app target sdk level.
-     *
-     * @hide
      */
+    @Hide
     static int defaultDomainEncryptionMode() {
         return (CompatChanges.isChangeEnabled(ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO)
                 && encryptedClientHelloPlatform())
@@ -252,9 +250,8 @@ public final class NetworkSecurityConfig {
      * <li>Privileged applications do not trust the user certificate store on Android P and higher.
      * </li>
      * </ol>
-     *
-     * @hide
      */
+    @Hide
     public static Builder getDefaultBuilder(ApplicationInfo info) {
         // System certificate store, does not bypass static pins, does not disable CT.
         CertificatesEntryRef systemRef =
@@ -275,9 +272,8 @@ public final class NetworkSecurityConfig {
 
     /**
      * Return a {@link Builder} for localhost.
-     *
-     * @hide
      */
+    @Hide
     public static Builder getLocalhostBuilder() {
         Builder builder = new Builder()
                                   .setCleartextTrafficPermitted(true)
@@ -287,8 +283,8 @@ public final class NetworkSecurityConfig {
 
     /**
      * Builder for creating {@code NetworkSecurityConfig} objects.
-     * @hide
      */
+    @Hide
     public static final class Builder {
         private List<CertificatesEntryRef> mCertificatesEntryRefs;
         private PinSet mPinSet;

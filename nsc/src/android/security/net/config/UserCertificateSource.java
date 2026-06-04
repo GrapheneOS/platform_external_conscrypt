@@ -17,6 +17,7 @@
 package android.security.net.config;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.os.UserHandle;
@@ -50,9 +51,7 @@ public final class UserCertificateSource extends DirectoryCertificateSource {
         return NoPreloadHolder.INSTANCE;
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     @Override
     protected boolean isCertMarkedAsRemoved(String caFile) {
         return false;

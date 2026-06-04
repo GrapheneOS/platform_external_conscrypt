@@ -17,6 +17,7 @@
 package android.security;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -148,9 +149,7 @@ public class NetworkSecurityPolicy {
                 .isCertificateTransparencyVerificationRequired(hostname);
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = {"DOMAIN_ENCRYPTION_MODE_"},
             value = {DOMAIN_ENCRYPTION_MODE_UNKNOWN, DOMAIN_ENCRYPTION_MODE_DISABLED,

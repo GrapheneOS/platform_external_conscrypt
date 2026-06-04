@@ -16,12 +16,13 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.util.ArraySet;
 
 import java.security.cert.X509Certificate;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public final class CertificatesEntryRef {
     private final CertificateSource mSource;
     private final boolean mOverridesPins;

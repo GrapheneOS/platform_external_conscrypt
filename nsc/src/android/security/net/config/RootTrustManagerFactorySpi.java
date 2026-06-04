@@ -16,6 +16,8 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
+
 import com.android.internal.annotations.VisibleForTesting;
 
 import java.security.InvalidAlgorithmParameterException;
@@ -26,7 +28,7 @@ import javax.net.ssl.ManagerFactoryParameters;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactorySpi;
 
-/** @hide */
+@Hide
 public class RootTrustManagerFactorySpi extends TrustManagerFactorySpi {
     private ApplicationConfig mApplicationConfig;
 

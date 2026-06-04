@@ -18,6 +18,7 @@ package android.security.net.config;
 
 import static com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled;
 
+import android.annotation.Hide;
 import android.compat.annotation.UnsupportedAppUsage;
 
 import com.android.org.conscrypt.ConscryptNetworkSecurityPolicy;
@@ -43,9 +44,8 @@ import javax.net.ssl.X509ExtendedTrustManager;
  * Note that if the {@code ApplicationConfig} has per-domain configurations the hostname aware
  * {@link #checkServerTrusted(X509Certificate[], String String)} must be used instead of the normal
  * non-aware call.
- *
- * @hide
  */
+@Hide
 public class RootTrustManager
         extends X509ExtendedTrustManager implements ConscryptX509TrustManager {
     private final ApplicationConfig mConfig;

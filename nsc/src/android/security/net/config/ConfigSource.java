@@ -16,12 +16,13 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.util.Pair;
 
 import java.util.Set;
 
-/** @hide */
+@Hide
 public interface ConfigSource {
     /** Returns the set of configurations that are associated with a Domain. */
     @Nullable Set<Pair<Domain, NetworkSecurityConfig>> getPerDomainConfigs();

@@ -18,6 +18,7 @@ package android.security.net.config;
 
 import static com.android.org.conscrypt.net.flags.Flags.networkSecurityConfigLocalhost;
 
+import android.annotation.Hide;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Resources;
@@ -43,9 +44,8 @@ import java.util.Set;
 
 /**
  * {@link ConfigSource} based on an XML configuration file.
- *
- * @hide
  */
+@Hide
 public class XmlConfigSource implements ConfigSource {
     private static final int CONFIG_BASE = 0;
     private static final int CONFIG_DOMAIN = 1;

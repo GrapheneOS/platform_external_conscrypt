@@ -16,11 +16,12 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 
 import java.util.Arrays;
 
-/** @hide */
+@Hide
 public final class Pin {
     public final String digestAlgorithm;
     public final byte[] digest;
@@ -33,18 +34,14 @@ public final class Pin {
         mHashCode = Arrays.hashCode(digest) ^ digestAlgorithm.hashCode();
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public static boolean isSupportedDigestAlgorithm(String algorithm) {
         // Currently only SHA-256 is supported. SHA-512 if/once Chromium networking stack
         // supports it.
         return "SHA-256".equalsIgnoreCase(algorithm);
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public static int getDigestLength(String algorithm) {
         if ("SHA-256".equalsIgnoreCase(algorithm)) {
             return 32;

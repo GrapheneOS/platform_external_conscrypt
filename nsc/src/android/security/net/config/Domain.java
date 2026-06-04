@@ -16,6 +16,7 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.annotation.Nullable;
 import android.net.InetAddresses;
 
@@ -23,7 +24,7 @@ import java.net.InetAddress;
 import java.util.Locale;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public final class Domain {
     private static final Set<String> LOCALHOSTS = Set.of("localhost", "ip6-localhost");
 

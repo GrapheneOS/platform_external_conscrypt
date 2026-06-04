@@ -16,6 +16,7 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.os.Environment;
 import android.os.UserHandle;
 
@@ -27,8 +28,8 @@ import java.nio.file.Path;
 
 /**
  * {@link CertificateSource} based on the system trusted CA store.
- * @hide
  */
+@Hide
 public final class SystemCertificateSource extends DirectoryCertificateSource {
     private static class NoPreloadHolder {
         private static final SystemCertificateSource INSTANCE = new SystemCertificateSource();

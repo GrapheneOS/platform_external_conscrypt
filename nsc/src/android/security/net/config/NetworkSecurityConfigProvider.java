@@ -17,6 +17,7 @@
 package android.security.net.config;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.content.Context;
@@ -41,9 +42,7 @@ public final class NetworkSecurityConfigProvider extends Provider {
     private static final String PREFIX =
             NetworkSecurityConfigProvider.class.getPackage().getName() + ".";
 
-    /**
-     * @hide
-     */
+    @Hide
     public NetworkSecurityConfigProvider() {
         // TODO: More clever name than this
         super("AndroidNSSP", 1.0, "Android Network Security Policy Provider");

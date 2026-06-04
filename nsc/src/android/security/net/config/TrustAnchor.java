@@ -16,9 +16,11 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
+
 import java.security.cert.X509Certificate;
 
-/** @hide */
+@Hide
 public final class TrustAnchor {
     public final X509Certificate certificate;
     public final boolean overridesPins;

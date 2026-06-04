@@ -16,6 +16,7 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.util.ArraySet;
@@ -41,8 +42,8 @@ import javax.security.auth.x500.X500Principal;
 /**
  * {@link CertificateSource} based on a directory where certificates are stored as individual files
  * named after a hash of their SubjectName for more efficient lookups.
- * @hide
  */
+@Hide
 abstract class DirectoryCertificateSource implements CertificateSource {
     private static final String LOG_TAG = "DirectoryCertificateSrc";
     private final File mDir;

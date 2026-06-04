@@ -22,6 +22,7 @@ import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_
 import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_UNKNOWN;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.SystemApi;
@@ -58,9 +59,7 @@ public final class ApplicationConfig {
     private boolean mInitialized;
     private final Object mLock = new Object();
 
-    /**
-     * @hide
-     */
+    @Hide
     public ApplicationConfig(ConfigSource configSource) {
         mConfigSource = configSource;
         mInitialized = false;
@@ -124,9 +123,8 @@ public final class ApplicationConfig {
      *
      * @return {@link NetworkSecurityConfig} to be used to determine
      * the network security configuration for connections to {@code hostname}.
-     *
-     * @hide
      */
+    @Hide
     public NetworkSecurityConfig getConfigForHostname(String hostname) {
         ensureInitialized();
         if (hostname == null || hostname.isEmpty()
@@ -190,9 +188,8 @@ public final class ApplicationConfig {
      * Returns {@code true} if cleartext traffic is permitted for this application, which is the
      * case only if all configurations permit cleartext traffic. For finer-grained policy use
      * {@link #isCleartextTrafficPermitted(String)}.
-     *
-     * @hide
      */
+    @Hide
     public boolean isCleartextTrafficPermitted() {
         ensureInitialized();
         if (mConfigs != null) {
@@ -223,16 +220,13 @@ public final class ApplicationConfig {
      * @param hostname hostname to check whether certificate transparency verification is required
      * @return {@code true} if certificate transparency verification is required and {@code false}
      *     otherwise
-     *
-     * @hide
      */
+    @Hide
     public boolean isCertificateTransparencyVerificationRequired(@NonNull String hostname) {
         return getConfigForHostname(hostname).isCertificateTransparencyVerificationRequired();
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public int getCertificateTransparencyVerificationReason(@NonNull String hostname) {
         if (NetworkSecurityConfig.certificateTransparencyVerificationRequiredDefault()) {
             return CERTIFICATE_TRANSPARENCY_REASON_SDK_TARGET_DEFAULT_ENABLED;
@@ -250,9 +244,7 @@ public final class ApplicationConfig {
         return getConfigForHostname(hostname).getDomainEncryptionMode();
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public void handleTrustStorageUpdate() {
         synchronized (mLock) {
             // If the config is uninitialized then there is no work to be done to handle an update,
@@ -287,18 +279,14 @@ public final class ApplicationConfig {
         }
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public static void setDefaultInstance(ApplicationConfig config) {
         synchronized (sLock) {
             sInstance = config;
         }
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public static ApplicationConfig getDefaultInstance() {
         synchronized (sLock) {
             return sInstance;

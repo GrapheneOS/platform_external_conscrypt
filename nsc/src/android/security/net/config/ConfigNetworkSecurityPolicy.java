@@ -15,12 +15,13 @@
  */
 
 package android.security.net.config;
+import android.annotation.Hide;
+
 
 /**
  * {@link libcore.net.NetworkSecurityPolicy} based on an {@link ApplicationConfig}.
- *
- * @hide
  */
+@Hide
 public class ConfigNetworkSecurityPolicy extends libcore.net.NetworkSecurityPolicy {
     private final ApplicationConfig mConfig;
 

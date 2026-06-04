@@ -16,13 +16,14 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 
 import java.security.cert.X509Certificate;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public interface CertificateSource {
     /**
      * Returns all certificates in this source.

@@ -16,6 +16,8 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
+
 import com.android.org.conscrypt.TrustedCertificateStore;
 
 import java.io.File;
@@ -24,7 +26,7 @@ import java.security.cert.X509Certificate;
 import java.util.Date;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public class TrustedCertificateStoreAdapter extends TrustedCertificateStore {
     private final NetworkSecurityConfig mConfig;
 

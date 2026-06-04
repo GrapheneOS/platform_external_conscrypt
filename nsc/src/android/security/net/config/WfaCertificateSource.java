@@ -16,12 +16,14 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
+
 import java.io.File;
 
 /**
  * {@link CertificateSource} based on the system WFA CA store.
- * @hide
  */
+@Hide
 public final class WfaCertificateSource extends DirectoryCertificateSource {
     private static final String CACERTS_WFA_PATH =
             "/apex/com.android.wifi/etc/security/cacerts_wfa";

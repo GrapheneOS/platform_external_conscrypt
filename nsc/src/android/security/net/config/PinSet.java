@@ -16,12 +16,13 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.util.ArraySet;
 
 import java.util.Collections;
 import java.util.Set;
 
-/** @hide */
+@Hide
 public final class PinSet {
     public static final PinSet EMPTY_PINSET =
             new PinSet(Collections.<Pin>emptySet(), Long.MAX_VALUE);

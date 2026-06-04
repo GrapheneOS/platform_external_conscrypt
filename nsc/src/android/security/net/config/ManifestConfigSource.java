@@ -20,6 +20,7 @@ import static android.security.Flags.deprecateUsesCleartextTraffic2;
 
 import static com.android.org.conscrypt.net.flags.Flags.networkSecurityConfigLocalhost;
 
+import android.annotation.Hide;
 import android.app.compat.CompatChanges;
 import android.compat.annotation.ChangeId;
 import android.compat.annotation.EnabledAfter;
@@ -31,7 +32,7 @@ import android.util.Pair;
 
 import java.util.Set;
 
-/** @hide */
+@Hide
 public class ManifestConfigSource implements ConfigSource {
     private static final boolean DBG = false;
     private static final String LOG_TAG = "NetworkSecurityConfig";
@@ -56,25 +57,19 @@ public class ManifestConfigSource implements ConfigSource {
         mApplicationInfo = new ApplicationInfo(context.getApplicationInfo());
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     @Override
     public Set<Pair<Domain, NetworkSecurityConfig>> getPerDomainConfigs() {
         return getConfigSource().getPerDomainConfigs();
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     @Override
     public NetworkSecurityConfig getDefaultConfig() {
         return getConfigSource().getDefaultConfig();
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     @Override
     public NetworkSecurityConfig getLocalhostConfig() {
         return getConfigSource().getLocalhostConfig();

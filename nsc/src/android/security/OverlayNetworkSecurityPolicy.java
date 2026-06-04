@@ -15,12 +15,13 @@
  */
 
 package android.security;
+import android.annotation.Hide;
+
 
 /**
  * Android framework's implementation of {@link libcore.net.NetworkSecurityPolicy}.
- *
- * @hide
  */
+@Hide
 public class OverlayNetworkSecurityPolicy extends libcore.net.NetworkSecurityPolicy {
     private final libcore.net.NetworkSecurityPolicy mParent;
     private final boolean mCleartextTrafficPermitted;

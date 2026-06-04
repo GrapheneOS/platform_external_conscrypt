@@ -16,6 +16,7 @@
 
 package android.security.net.config;
 
+import android.annotation.Hide;
 import android.util.ArrayMap;
 
 import com.android.org.conscrypt.ConscryptNetworkSecurityPolicy;
@@ -38,8 +39,8 @@ import javax.net.ssl.X509ExtendedTrustManager;
 /**
  * {@link X509ExtendedTrustManager} that implements the trust anchor and pinning for a
  * given {@link NetworkSecurityConfig}.
- * @hide
  */
+@Hide
 public class NetworkSecurityTrustManager extends X509ExtendedTrustManager {
     // TODO: Replace this with a general X509TrustManager and use duck-typing.
     private final TrustManagerImpl mDelegate;
