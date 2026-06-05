@@ -17,6 +17,7 @@
 
 package com.android.org.conscrypt;
 
+import com.android.org.conscrypt.flags.Flags;
 import com.android.org.conscrypt.metrics.CertificateTransparencyVerificationReason;
 
 /**
@@ -45,7 +46,10 @@ public class ConscryptNetworkSecurityPolicy implements NetworkSecurityPolicy {
 
     @Override
     public boolean isCertificateTransparencyVerificationRequired(String hostname) {
-        return policy.isCertificateTransparencyVerificationRequired(hostname);
+        if (Flags.certificateTransparencyPlatform()) {
+            return policy.isCertificateTransparencyVerificationRequired(hostname);
+        }
+        return false;
     }
 
     @Override
