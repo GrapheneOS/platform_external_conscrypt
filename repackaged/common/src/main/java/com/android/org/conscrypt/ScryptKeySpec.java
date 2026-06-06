@@ -23,8 +23,8 @@ import java.security.spec.KeySpec;
  * Mirrors the <a
  * href="https://javadoc.io/static/org.bouncycastle/bcprov-jdk15on/1.68/org/bouncycastle/jcajce/spec/ScryptKeySpec.html">class
  * of the same name</a> from BouncyCastle.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class ScryptKeySpec implements KeySpec {
     private final char[] password;
     private final byte[] salt;

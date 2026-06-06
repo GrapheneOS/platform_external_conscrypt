@@ -35,8 +35,8 @@ import java.security.spec.X509EncodedKeySpec;
 
 /**
  * An implementation of a {@link KeyFactorySpi} for XEC keys based on BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
     private static final Class<?> javaXecPublicKeySpec = getJavaXECPublicKeySpec();

@@ -38,8 +38,8 @@ import javax.net.ssl.SSLSocketFactory;
 
 /**
  * Assertions about the configuration of TLS/SSL primitives.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class SSLConfigurationAsserts {
     /** Hidden constructor to prevent instantiation. */
     private SSLConfigurationAsserts() {}

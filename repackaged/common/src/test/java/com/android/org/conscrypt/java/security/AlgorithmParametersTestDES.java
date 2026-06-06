@@ -32,9 +32,7 @@ import javax.crypto.spec.IvParameterSpec;
 
 import tests.util.ServiceTester;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class AlgorithmParametersTestDES extends AbstractAlgorithmParametersTest {
     private static final byte[] parameterData =

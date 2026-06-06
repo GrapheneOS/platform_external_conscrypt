@@ -22,9 +22,7 @@ import static com.android.org.conscrypt.TestUtils.decodeHex;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class TestVector {
     private final Map<String, String> map = new HashMap<>();
 

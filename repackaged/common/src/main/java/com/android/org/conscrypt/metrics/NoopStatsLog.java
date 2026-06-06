@@ -24,8 +24,8 @@ import com.android.org.conscrypt.ct.VerificationResult;
 
 /**
  * Noop class for stats logging
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class NoopStatsLog implements StatsLog {
     private static final StatsLog INSTANCE = new NoopStatsLog();

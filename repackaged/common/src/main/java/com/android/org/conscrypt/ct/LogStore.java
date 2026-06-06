@@ -19,14 +19,10 @@ package com.android.org.conscrypt.ct;
 
 import com.android.org.conscrypt.Internal;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface LogStore {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum State {
         UNINITIALIZED,
         NOT_FOUND,
@@ -36,10 +32,8 @@ public interface LogStore {
         NON_COMPLIANT,
     }
 
-    /**
-     * Thrown when the LogStore was found to be unusable while retrieving a log's information.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Thrown when the LogStore was found to be unusable while retrieving a log's information. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public class InvalidLogException extends Exception {
         public InvalidLogException(Throwable cause) {
             super(cause);

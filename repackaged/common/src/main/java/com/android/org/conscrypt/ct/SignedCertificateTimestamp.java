@@ -26,13 +26,11 @@ import java.io.OutputStream;
 
 /**
  * SignedCertificateTimestamp structure, as defined by RFC6962 Section 3.2.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class SignedCertificateTimestamp {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum Version {
         V1(0);
 
@@ -47,9 +45,7 @@ public class SignedCertificateTimestamp {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum SignatureType {
         CERTIFICATE_TIMESTAMP(0),
         TREE_HASH(1);
@@ -64,10 +60,12 @@ public class SignedCertificateTimestamp {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
-    public enum Origin { EMBEDDED, TLS_EXTENSION, OCSP_RESPONSE }
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public enum Origin {
+        EMBEDDED,
+        TLS_EXTENSION,
+        OCSP_RESPONSE
+    }
 
     private final Version version;
     private final byte[] logId;

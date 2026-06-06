@@ -26,8 +26,8 @@ import java.util.Map;
 
 /**
  * {@code HelloExtension} struct from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class HelloExtension {
     public static final int TYPE_SERVER_NAME = 0;
     public static final int TYPE_ELLIPTIC_CURVES = 10;

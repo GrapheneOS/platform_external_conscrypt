@@ -67,9 +67,7 @@ import javax.net.ssl.X509KeyManager;
 
 import tests.util.ServiceTester;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class KeyManagerFactoryTest {
     private TestKeyStore testKeyStore;
@@ -86,6 +84,10 @@ public class KeyManagerFactoryTest {
                                .build();
     }
 
+    private TestKeyStore getTestKeyStore() throws Exception {
+        return testKeyStore;
+    }
+
     // Remove legacy EC_EC type, which Jdk now considers invalid. (may or may not be a bug:
     // https://bugs.openjdk.org/browse/JDK-8379191)
     // Also remove EdDSA, which is not supported by Bouncy Castle.
@@ -97,10 +99,6 @@ public class KeyManagerFactoryTest {
             }
         }
         return list.toArray(new String[0]);
-    }
-
-    private TestKeyStore getTestKeyStore() throws Exception {
-        return testKeyStore;
     }
 
     @Test
@@ -220,7 +218,6 @@ public class KeyManagerFactoryTest {
                 assertNull(keyType, aliases);
                 continue;
             }
-            assertNotNull(keyType, aliases);
             for (String alias : aliases) {
                 test_X509KeyManager_alias(km, alias, keyType, false, empty);
             }

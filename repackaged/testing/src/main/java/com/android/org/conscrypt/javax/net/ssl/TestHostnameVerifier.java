@@ -14,8 +14,8 @@ import javax.net.ssl.SSLSession;
 
 /**
  * This class implements the simplest possible HostnameVerifier.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class TestHostnameVerifier implements HostnameVerifier {
     @Override
     public boolean verify(String hostname, SSLSession sslSession) {

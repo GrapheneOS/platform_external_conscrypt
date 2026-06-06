@@ -37,8 +37,8 @@ import javax.net.ssl.ManagerFactoryParameters;
 /**
  * KeyManagerFactory implementation.
  * @see KeyManagerFactorySpi
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class KeyManagerFactoryImpl extends KeyManagerFactorySpi {
     // source of key material

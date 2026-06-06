@@ -21,8 +21,8 @@ import com.android.org.conscrypt.Platform;
 
 /**
  * Reflection wrapper around android.util.StatsEvent.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class ReflexiveStatsEvent {
     private static final OptionalMethod newBuilder;
@@ -89,9 +89,7 @@ public class ReflexiveStatsEvent {
         return builder.build();
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class Builder {
         private static final Class<?> c_statsEvent_Builder;
         private static final OptionalMethod setAtomId;

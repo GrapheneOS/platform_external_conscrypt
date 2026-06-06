@@ -26,8 +26,8 @@ import java.security.SignatureSpi;
 /**
  * Implements the JDK Signature interface needed for ML-DSA signature generation and verification
  * using BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSslSignatureMlDsa extends SignatureSpi {
     private static OpenSslMlDsaKeyFactory keyFactory = new OpenSslMlDsaKeyFactory.MlDsa();
@@ -45,10 +45,8 @@ public abstract class OpenSslSignatureMlDsa extends SignatureSpi {
 
     abstract boolean supportsAlgorithm(MlDsaAlgorithm algorithm);
 
-    /**
-     * ML-DSA
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa extends OpenSslSignatureMlDsa {
         public MlDsa() {
             super();
@@ -60,10 +58,8 @@ public abstract class OpenSslSignatureMlDsa extends SignatureSpi {
         }
     }
 
-    /**
-     * ML-DSA-65
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA-65 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa65 extends OpenSslSignatureMlDsa {
         public MlDsa65() {
             super();
@@ -74,10 +70,8 @@ public abstract class OpenSslSignatureMlDsa extends SignatureSpi {
         }
     }
 
-    /**
-     * ML-DSA-87
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA-87 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa87 extends OpenSslSignatureMlDsa {
         public MlDsa87() {
             super();

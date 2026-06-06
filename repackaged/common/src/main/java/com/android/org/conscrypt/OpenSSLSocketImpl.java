@@ -30,9 +30,9 @@ import javax.net.ssl.SSLSession;
 /**
  * Public shim allowing us to stay backward-compatible with legacy applications which were using
  * Conscrypt's extended socket API before the introduction of the {@link Conscrypt} class.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSSLSocketImpl extends AbstractConscryptSocket {
     OpenSSLSocketImpl() throws IOException {}

@@ -25,9 +25,7 @@ import org.junit.Test;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public abstract class AbstractKeyPairGeneratorTest {
     private final String algorithmName;
     private final TestHelper<KeyPair> helper;

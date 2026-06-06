@@ -35,9 +35,7 @@ import java.util.Arrays;
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.KeyManagerFactory;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class PakeKeyManagerFactoryTest {
     private static final byte[] PASSWORD = new byte[] {1, 2, 3};

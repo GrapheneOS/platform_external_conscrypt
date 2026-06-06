@@ -21,8 +21,8 @@ import java.nio.ByteBuffer;
 /**
  * An object responsible for allocation of buffers. This is an extension point to enable buffer
  * pooling within an application.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @ExperimentalApi
 public abstract class BufferAllocator {
     private static final BufferAllocator UNPOOLED = new BufferAllocator() {

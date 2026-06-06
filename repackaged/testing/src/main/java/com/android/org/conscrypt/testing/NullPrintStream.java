@@ -24,8 +24,8 @@ import java.util.Locale;
 
 /**
  * A PrintStream that throws away its output.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class NullPrintStream extends PrintStream {
     public NullPrintStream() {
         // super class complains if argument is null

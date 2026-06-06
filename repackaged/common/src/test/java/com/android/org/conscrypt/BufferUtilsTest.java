@@ -33,9 +33,7 @@ import org.junit.runners.Parameterized.Parameters;
 
 import java.nio.ByteBuffer;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public class BufferUtilsTest {
     private static final int K64 = 64 * 1024;

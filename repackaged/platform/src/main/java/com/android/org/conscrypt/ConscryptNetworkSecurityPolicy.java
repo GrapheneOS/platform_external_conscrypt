@@ -24,11 +24,11 @@ import com.android.org.conscrypt.metrics.CertificateTransparencyVerificationReas
  * ConscryptNetworkSecurityPolicy for the platform (mainline).
  *
  * The Conscrypt-internal interface NetworkSecurityPolicy is ignored when exporting the API.
- * @hide This class is not part of the Android public SDK API
  */
 @android.annotation.
 FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("HiddenSuperclass")
 public class ConscryptNetworkSecurityPolicy implements NetworkSecurityPolicy {
     private final libcore.net.NetworkSecurityPolicy policy;

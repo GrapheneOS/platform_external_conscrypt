@@ -32,8 +32,8 @@ package com.android.org.conscrypt;
  *
  * <p>Some of the constants are defined in <a
  * href="https://www.iana.org/assignments/hpke/hpke.xml">IANA HPKE</a>.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class HpkeSuite {
     /**
      * KEM: 0x0020 DHKEM(X25519, HKDF-SHA256)
@@ -151,8 +151,8 @@ public final class HpkeSuite {
      * @see <a href="https://www.rfc-editor.org/rfc/rfc9180.html#name-key-encapsulation-mechanism">
      *         rfc9180 </a>
      * @see <a href="https://www.iana.org/assignments/hpke/hpke.xhtml">IANA HPKE</a>
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum KEM {
         DHKEM_X25519_HKDF_SHA256(
                 /* id= */ 0x20, /* nSecret= */ 32, /* nEnc= */ 32, /* nPk= */ 32, /* nSk= */ 32),
@@ -239,8 +239,8 @@ public final class HpkeSuite {
      *
      * @see <a href="https://www.rfc-editor.org/rfc/rfc9180.html#name-key-derivation-functions-kd">
      *         rfc9180</a>
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum KDF {
         HKDF_SHA256(/* id= */ 0x0001, /* hLength= */ 32, /* hName= */ "HmacSHA256");
 
@@ -321,8 +321,8 @@ public final class HpkeSuite {
      * @see <a
      *         href="https://www.rfc-editor.org/rfc/rfc9180.html#name-authenticated-encryption-wi">AEAD
      *         ids</a>
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum AEAD {
         AES_128_GCM(/* id= */ AEAD_AES_128_GCM, /* nk= */ 16, /* nn= */ 12, /* nt= */ 16),
         AES_256_GCM(/* id= */ AEAD_AES_256_GCM, /* nk= */ 32, /* nn= */ 12, /* nt= */ 16),

@@ -39,9 +39,7 @@ import java.security.spec.RSAPublicKeySpec;
 import tests.util.ServiceTester;
 
 // Similar to KeyFactoryTestRSA, but uses RSAPrivateCrtKeySpec instead of RSAPrivateKeySpec.
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class KeyFactoryTestRSACrt
         extends AbstractKeyFactoryTest<RSAPublicKeySpec, RSAPrivateCrtKeySpec> {

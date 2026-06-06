@@ -17,7 +17,12 @@
 
 package com.android.org.conscrypt;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
-@Internal public enum DomainEncryptionMode { UNKNOWN, DISABLED, OPPORTUNISTIC, ENABLED, REQUIRED }
+@android.annotation.Hide // This class is not part of the Android public SDK API
+@Internal
+public enum DomainEncryptionMode {
+    UNKNOWN,
+    DISABLED,
+    OPPORTUNISTIC,
+    ENABLED,
+    REQUIRED
+}

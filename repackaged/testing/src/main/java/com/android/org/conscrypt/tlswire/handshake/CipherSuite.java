@@ -19,8 +19,8 @@ import java.util.HashMap;
 import java.util.Map;
 /**
  * {@code CipherSuite} enum from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class CipherSuite {
     // The list of cipher suites below is based on IANA registry
     // https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml

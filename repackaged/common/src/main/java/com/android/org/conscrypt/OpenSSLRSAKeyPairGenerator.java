@@ -30,8 +30,8 @@ import java.security.spec.RSAKeyGenParameterSpec;
 /**
  * An implementation of {@link java.security.KeyPairGenerator} which uses BoringSSL to perform all
  * the operations.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLRSAKeyPairGenerator extends KeyPairGeneratorSpi {
     /**

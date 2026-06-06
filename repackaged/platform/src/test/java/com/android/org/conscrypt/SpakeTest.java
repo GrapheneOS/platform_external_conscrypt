@@ -62,9 +62,7 @@ import javax.net.ssl.TrustManagerFactory;
 
 import tests.util.Pair;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class SpakeTest {
     private static final byte[] CLIENT_ID = new byte[] {4, 5, 6};

@@ -44,13 +44,11 @@ import javax.security.auth.x500.X500Principal;
 /**
  * Tests for our hostname verifier. Most of these tests are from AOSP, which
  * itself includes tests from the Apache HTTP Client test suite.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public final class HostnameVerifierTest {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class FakeSSLSession
             extends com.android.org.conscrypt.javax.net.ssl.FakeSSLSession {
         private final Certificate[] certificates;

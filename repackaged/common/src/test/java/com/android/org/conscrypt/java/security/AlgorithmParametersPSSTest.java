@@ -39,9 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class AlgorithmParametersPSSTest {
     // ASN.1 DER-encoded forms of DEFAULT_SPEC and WEIRD_SPEC were generated using

@@ -23,9 +23,7 @@ import org.junit.Test;
 import java.security.AlgorithmParameterGenerator;
 import java.security.AlgorithmParameters;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public abstract class AbstractAlgorithmParameterGeneratorTest {
     private final String algorithmName;
     private final TestHelper<AlgorithmParameters> helper;

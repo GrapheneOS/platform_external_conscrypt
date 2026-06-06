@@ -27,14 +27,10 @@ import org.junit.runners.JUnit4;
 import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public final class KeySpecUtilTest {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class RawKeySpec extends EncodedKeySpec {
         public RawKeySpec(byte[] encoded) {
             super(encoded);
@@ -46,9 +42,7 @@ public final class KeySpecUtilTest {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class OtherKeySpec extends EncodedKeySpec {
         public OtherKeySpec(byte[] encoded) {
             super(encoded);

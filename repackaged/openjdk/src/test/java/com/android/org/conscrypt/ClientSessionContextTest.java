@@ -29,9 +29,7 @@ import org.junit.runners.JUnit4;
 
 import java.security.KeyManagementException;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class ClientSessionContextTest extends AbstractSessionContextTest<ClientSessionContext> {
     @Override

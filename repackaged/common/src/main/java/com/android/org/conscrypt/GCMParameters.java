@@ -29,8 +29,8 @@ import java.security.spec.InvalidParameterSpecException;
  * implementation of the GCM AlgorithmParameters implementation.
  * <p>
  * The only supported encoding format is ASN.1, as specified in RFC 5084 section 3.2.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class GCMParameters extends AlgorithmParametersSpi {
     // The default value (in bits) for TLEN in the GCM ASN.1 module

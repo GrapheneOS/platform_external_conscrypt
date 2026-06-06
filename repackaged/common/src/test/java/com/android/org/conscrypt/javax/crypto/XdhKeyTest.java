@@ -43,9 +43,7 @@ import java.util.Arrays;
 
 import javax.crypto.KeyAgreement;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class XdhKeyTest {
     private final OpenSSLXDHKeyPairGenerator generator = new OpenSSLXDHKeyPairGenerator();

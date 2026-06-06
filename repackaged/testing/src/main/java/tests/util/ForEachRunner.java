@@ -18,13 +18,13 @@ package tests.util;
 /**
  * Runner which executes the provided code under test (via a callback) for each provided input
  * value.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class ForEachRunner {
     /**
      * Callback parameterized with a value.
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public interface Callback<T> {
         /**
          * Invokes the callback for the provided value.

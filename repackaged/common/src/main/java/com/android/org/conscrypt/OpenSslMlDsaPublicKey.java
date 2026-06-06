@@ -25,10 +25,8 @@ import java.io.ObjectOutputStream;
 import java.security.PublicKey;
 import java.util.Arrays;
 
-/**
- * An OpenSSL ML-DSA public key.
- * @hide This class is not part of the Android public SDK API
- */
+/** An OpenSSL ML-DSA public key. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class OpenSslMlDsaPublicKey implements PublicKey, OpenSSLKeyHolder {
     private static final long serialVersionUID = 453861992373478445L;
 

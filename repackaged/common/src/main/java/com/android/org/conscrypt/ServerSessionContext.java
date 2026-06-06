@@ -22,8 +22,8 @@ import javax.net.ssl.SSLContext;
 /**
  * Caches server sessions. Indexes by session ID. Users typically look up
  * sessions using the ID provided by an SSL client.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class ServerSessionContext extends AbstractSessionContext {
     private SSLServerSessionCache persistentCache;

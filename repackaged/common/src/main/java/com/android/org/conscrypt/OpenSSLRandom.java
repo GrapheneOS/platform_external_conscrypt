@@ -22,9 +22,9 @@ import java.security.SecureRandomSpi;
 
 /**
  * Implements {@link java.security.SecureRandom} using BoringSSL's RAND interface.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.IntraCoreApi
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLRandom extends SecureRandomSpi implements Serializable {
     private static final long serialVersionUID = 8506210602917522861L;

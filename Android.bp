@@ -919,6 +919,7 @@ java_test {
         "core-test-rules",
         "junit",
         "mockito-target-minus-junit4",
+        "framework-annotations-lib",
         "framework-statsd.stubs.module_lib",
     ],
 
@@ -973,6 +974,7 @@ android_test {
         "core-test-rules",
         "junit",
         "mockito-target-minus-junit4",
+        "framework-annotations-lib",
         "framework-statsd.stubs.module_lib",
     ],
 
@@ -1045,6 +1047,7 @@ java_test {
         "bouncycastle-bcpkix-unbundled",
         "bouncycastle-ocsp-unbundled",
         "caliper-api-target",
+        "framework-annotations-lib",
     ],
 
     javacflags: [

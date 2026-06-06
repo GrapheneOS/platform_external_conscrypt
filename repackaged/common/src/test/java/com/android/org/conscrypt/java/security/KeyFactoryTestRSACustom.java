@@ -31,9 +31,7 @@ import tests.util.ServiceTester;
 
 // Similar to KeyFactoryTestRSA, but uses custom RSA PublicKey
 // implementation to exercise less common parts of OpenSSLRSAKeyFactory.
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class KeyFactoryTestRSACustom
         extends AbstractKeyFactoryTest<RSAPublicKeySpec, RSAPrivateKeySpec> {

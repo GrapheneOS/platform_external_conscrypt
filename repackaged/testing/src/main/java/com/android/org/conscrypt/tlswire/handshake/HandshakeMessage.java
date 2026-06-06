@@ -25,8 +25,8 @@ import java.io.IOException;
 
 /**
  * Handshake Protocol message from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class HandshakeMessage {
     public static final int TYPE_CLIENT_HELLO = 1;
     public int type;

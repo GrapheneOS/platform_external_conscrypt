@@ -21,8 +21,8 @@ import java.util.Arrays;
 
 /**
  * Byte array wrapper for hashtable use. Implements equals() and hashCode().
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class ByteArray {
     private final byte[] bytes;

@@ -23,9 +23,9 @@ import java.security.NoSuchAlgorithmException;
 
 /**
  * Implements the JDK MessageDigest interface using OpenSSL's EVP API.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.IntraCoreApi
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneable {
     private final NativeRef.EVP_MD_CTX ctx;
@@ -158,10 +158,8 @@ public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneab
         return result;
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
     @libcore.api.IntraCoreApi
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class MD5 extends OpenSSLMessageDigestJDK {
         @libcore.api.IntraCoreApi
         public MD5() throws NoSuchAlgorithmException {
@@ -169,10 +167,8 @@ public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneab
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
     @libcore.api.IntraCoreApi
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA1 extends OpenSSLMessageDigestJDK {
         @libcore.api.IntraCoreApi
         public SHA1() throws NoSuchAlgorithmException {
@@ -180,10 +176,8 @@ public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneab
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
     @libcore.api.IntraCoreApi
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA224 extends OpenSSLMessageDigestJDK {
         @libcore.api.IntraCoreApi
         public SHA224() throws NoSuchAlgorithmException {
@@ -191,10 +185,8 @@ public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneab
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
     @libcore.api.IntraCoreApi
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA256 extends OpenSSLMessageDigestJDK {
         @libcore.api.IntraCoreApi
         public SHA256() throws NoSuchAlgorithmException {
@@ -202,10 +194,8 @@ public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneab
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
     @libcore.api.IntraCoreApi
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA384 extends OpenSSLMessageDigestJDK {
         @libcore.api.IntraCoreApi
         public SHA384() throws NoSuchAlgorithmException {
@@ -213,10 +203,8 @@ public class OpenSSLMessageDigestJDK extends MessageDigestSpi implements Cloneab
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
     @libcore.api.IntraCoreApi
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA512 extends OpenSSLMessageDigestJDK {
         @libcore.api.IntraCoreApi
         public SHA512() throws NoSuchAlgorithmException {

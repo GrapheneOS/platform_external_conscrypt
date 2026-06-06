@@ -19,8 +19,8 @@ package com.android.org.conscrypt;
 
 /**
  * Marker interface for classes that hold an {@link OpenSSLKey}.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface OpenSSLKeyHolder {
     @android.compat.annotation.UnsupportedAppUsage OpenSSLKey getOpenSSLKey();

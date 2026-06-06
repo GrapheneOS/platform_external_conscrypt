@@ -21,8 +21,8 @@ package com.android.org.conscrypt.tlswire.handshake;
  * <a
  * href="https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-8">IANA
  * registry</a>.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public enum EllipticCurve {
     SECT163K1(1, "sect163k1"),
     SECT163R1(2, "sect163r1"),

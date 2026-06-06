@@ -30,8 +30,8 @@ import java.security.PublicKey;
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9180.html#hpke-export">HPKE RFC 9180</a>
  *
  * Sender subclass of HpkeContext.  See base class for details.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class HpkeContextSender extends HpkeContext {
     private HpkeContextSender(HpkeSpi spi) {
         super(spi);

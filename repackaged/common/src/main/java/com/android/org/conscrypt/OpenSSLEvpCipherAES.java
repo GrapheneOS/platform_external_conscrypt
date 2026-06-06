@@ -23,9 +23,7 @@ import java.util.Locale;
 
 import javax.crypto.NoSuchPaddingException;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
     private static final int AES_BLOCK_SIZE = 16;
@@ -72,34 +70,26 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
         return AES_BLOCK_SIZE;
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class AES extends OpenSSLEvpCipherAES {
         AES(Mode mode, Padding padding) {
             super(mode, padding);
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class CBC extends AES {
             CBC(Padding padding) {
                 super(Mode.CBC, padding);
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class NoPadding extends AES.CBC {
                 public NoPadding() {
                     super(Padding.NOPADDING);
                 }
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class PKCS5Padding extends AES.CBC {
                 public PKCS5Padding() {
                     super(Padding.PKCS5PADDING);
@@ -107,35 +97,27 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class CTR extends AES {
             public CTR() {
                 super(Mode.CTR, Padding.NOPADDING);
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class ECB extends AES {
             ECB(Padding padding) {
                 super(Mode.ECB, padding);
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class NoPadding extends AES.ECB {
                 public NoPadding() {
                     super(Padding.NOPADDING);
                 }
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class PKCS5Padding extends AES.ECB {
                 public PKCS5Padding() {
                     super(Padding.PKCS5PADDING);
@@ -156,34 +138,26 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class AES_128 extends OpenSSLEvpCipherAES {
         AES_128(Mode mode, Padding padding) {
             super(mode, padding);
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class CBC extends AES_128 {
             CBC(Padding padding) {
                 super(Mode.CBC, padding);
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class NoPadding extends AES_128.CBC {
                 public NoPadding() {
                     super(Padding.NOPADDING);
                 }
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class PKCS5Padding extends AES_128.CBC {
                 public PKCS5Padding() {
                     super(Padding.PKCS5PADDING);
@@ -191,35 +165,27 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class CTR extends AES_128 {
             public CTR() {
                 super(Mode.CTR, Padding.NOPADDING);
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class ECB extends AES_128 {
             ECB(Padding padding) {
                 super(Mode.ECB, padding);
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class NoPadding extends AES_128.ECB {
                 public NoPadding() {
                     super(Padding.NOPADDING);
                 }
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class PKCS5Padding extends AES_128.ECB {
                 public PKCS5Padding() {
                     super(Padding.PKCS5PADDING);
@@ -235,34 +201,26 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class AES_256 extends OpenSSLEvpCipherAES {
         AES_256(Mode mode, Padding padding) {
             super(mode, padding);
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class CBC extends AES_256 {
             CBC(Padding padding) {
                 super(Mode.CBC, padding);
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class NoPadding extends AES_256.CBC {
                 public NoPadding() {
                     super(Padding.NOPADDING);
                 }
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class PKCS5Padding extends AES_256.CBC {
                 public PKCS5Padding() {
                     super(Padding.PKCS5PADDING);
@@ -270,35 +228,27 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class CTR extends AES_256 {
             public CTR() {
                 super(Mode.CTR, Padding.NOPADDING);
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class ECB extends AES_256 {
             ECB(Padding padding) {
                 super(Mode.ECB, padding);
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class NoPadding extends AES_256.ECB {
                 public NoPadding() {
                     super(Padding.NOPADDING);
                 }
             }
 
-            /**
-             * @hide This class is not part of the Android public SDK API
-             */
+            @android.annotation.Hide // This class is not part of the Android public SDK API
             public static class PKCS5Padding extends AES_256.ECB {
                 public PKCS5Padding() {
                     super(Padding.PKCS5PADDING);

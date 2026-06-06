@@ -24,8 +24,8 @@ import java.security.PublicKey;
 
 /**
  * A set of certificates that are blacklisted from trust.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface CertBlocklist {
     /**

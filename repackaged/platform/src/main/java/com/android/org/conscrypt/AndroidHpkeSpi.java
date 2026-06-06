@@ -28,8 +28,8 @@ import java.security.PublicKey;
 /**
  * Delegating wrapper for HpkeImpl that inherits the Android platform's SPI
  * as well as Conscrypt's own.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("NewApi")
 public class AndroidHpkeSpi
         implements android.crypto.hpke.HpkeSpi, com.android.org.conscrypt.HpkeSpi {
@@ -90,108 +90,84 @@ public class AndroidHpkeSpi
         return delegate.getEncapsulated();
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class X25519_AES_128 extends AndroidHpkeSpi {
         public X25519_AES_128() {
             super(new HpkeImpl.X25519_AES_128());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class X25519_AES_256 extends AndroidHpkeSpi {
         public X25519_AES_256() {
             super(new HpkeImpl.X25519_AES_256());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class X25519_CHACHA20 extends AndroidHpkeSpi {
         public X25519_CHACHA20() {
             super(new HpkeImpl.X25519_CHACHA20());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class XwingHkdfSha256Aes128Gcm extends AndroidHpkeSpi {
         public XwingHkdfSha256Aes128Gcm() {
             super(new HpkeImpl.XwingHkdfSha256Aes128Gcm());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class XwingHkdfSha256Aes256Gcm extends AndroidHpkeSpi {
         public XwingHkdfSha256Aes256Gcm() {
             super(new HpkeImpl.XwingHkdfSha256Aes256Gcm());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class XwingHkdfSha256ChaCha20Poly1305 extends AndroidHpkeSpi {
         public XwingHkdfSha256ChaCha20Poly1305() {
             super(new HpkeImpl.XwingHkdfSha256ChaCha20Poly1305());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256Aes128Gcm extends AndroidHpkeSpi {
         public MlKem768HkdfSha256Aes128Gcm() {
             super(new HpkeImpl.MlKem768HkdfSha256Aes128Gcm());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256Aes256Gcm extends AndroidHpkeSpi {
         public MlKem768HkdfSha256Aes256Gcm() {
             super(new HpkeImpl.MlKem768HkdfSha256Aes256Gcm());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256ChaCha20Poly1305 extends AndroidHpkeSpi {
         public MlKem768HkdfSha256ChaCha20Poly1305() {
             super(new HpkeImpl.MlKem768HkdfSha256ChaCha20Poly1305());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024HkdfSha256Aes128Gcm extends AndroidHpkeSpi {
         public MlKem1024HkdfSha256Aes128Gcm() {
             super(new HpkeImpl.MlKem1024HkdfSha256Aes128Gcm());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024HkdfSha256Aes256Gcm extends AndroidHpkeSpi {
         public MlKem1024HkdfSha256Aes256Gcm() {
             super(new HpkeImpl.MlKem1024HkdfSha256Aes256Gcm());
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024HkdfSha256ChaCha20Poly1305 extends AndroidHpkeSpi {
         public MlKem1024HkdfSha256ChaCha20Poly1305() {
             super(new HpkeImpl.MlKem1024HkdfSha256ChaCha20Poly1305());

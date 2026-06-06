@@ -32,8 +32,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Generic base classe for Diffie-Hellman style key agreement backed by the OpenSSL engine.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSSLBaseDHKeyAgreement<T> extends KeyAgreementSpi {
     /** OpenSSL handle of the private key. Only available after the engine has been initialized. */

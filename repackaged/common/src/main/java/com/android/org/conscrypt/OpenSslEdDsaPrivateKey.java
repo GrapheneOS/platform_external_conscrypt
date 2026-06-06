@@ -27,10 +27,8 @@ import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
 
-/**
- * An OpenSSL EdDSA private key.
- * @hide This class is not part of the Android public SDK API
- */
+/** An OpenSSL EdDSA private key. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class OpenSslEdDsaPrivateKey implements PrivateKey, OpenSSLKeyHolder {
     private static final long serialVersionUID = -3136201500221850916L;
 

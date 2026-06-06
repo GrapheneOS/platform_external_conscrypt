@@ -48,8 +48,8 @@ import javax.net.ssl.TrustManagerFactorySpi;
  * TrustManagerFactory service provider interface implementation.
  *
  * @see javax.net.ssl.TrustManagerFactorySpi
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class TrustManagerFactoryImpl extends TrustManagerFactorySpi {
     private KeyStore keyStore;

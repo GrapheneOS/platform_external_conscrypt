@@ -83,9 +83,9 @@ import javax.security.auth.x500.X500Principal;
  * ensures that its owner and group are the system uid and system
  * gid and that it is world readable but only writable by the system
  * user.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class TrustedCertificateStore implements ConscryptCertStore {
     private static String PREFIX_SYSTEM = "system:";

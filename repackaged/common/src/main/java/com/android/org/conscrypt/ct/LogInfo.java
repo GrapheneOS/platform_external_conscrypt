@@ -32,8 +32,8 @@ import java.util.Objects;
  * Properties about a Certificate Transparency Log.
  * This object stores information about a CT log, its public key and URL.
  * It allows verification of SCTs against the log's public key.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class LogInfo {
     public static final int STATE_UNKNOWN = 0;
@@ -71,9 +71,7 @@ public class LogInfo {
         this.type = builder.type;
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Builder {
         private byte[] logId;
         private PublicKey publicKey;

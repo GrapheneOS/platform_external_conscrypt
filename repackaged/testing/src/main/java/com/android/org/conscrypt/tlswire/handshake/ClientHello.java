@@ -30,8 +30,8 @@ import java.util.List;
 
 /**
  * {@link ClientHello} {@link HandshakeMessage} from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class ClientHello extends HandshakeMessage {
     public TlsProtocolVersion clientVersion;
     public byte[] random;

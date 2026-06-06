@@ -31,10 +31,8 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 
-/**
- * An implementation of a {@link KeyFactorySpi} for MLDSA keys based on BoringSSL.
- * @hide This class is not part of the Android public SDK API
- */
+/** An implementation of a {@link KeyFactorySpi} for MLDSA keys based on BoringSSL. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSslMlDsaKeyFactory extends KeyFactorySpi {
     private final MlDsaAlgorithm defaultAlgorithm;
@@ -45,10 +43,8 @@ public abstract class OpenSslMlDsaKeyFactory extends KeyFactorySpi {
 
     abstract boolean supportsAlgorithm(MlDsaAlgorithm algorithm);
 
-    /**
-     * ML-DSA
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa extends OpenSslMlDsaKeyFactory {
         public MlDsa() {
             super(MlDsaAlgorithm.ML_DSA_65);
@@ -60,10 +56,8 @@ public abstract class OpenSslMlDsaKeyFactory extends KeyFactorySpi {
         }
     }
 
-    /**
-     * ML-DSA-65
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA-65 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa65 extends OpenSslMlDsaKeyFactory {
         public MlDsa65() {
             super(MlDsaAlgorithm.ML_DSA_65);
@@ -74,10 +68,8 @@ public abstract class OpenSslMlDsaKeyFactory extends KeyFactorySpi {
         }
     }
 
-    /**
-     * ML-DSA-87
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA-87 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa87 extends OpenSslMlDsaKeyFactory {
         public MlDsa87() {
             super(MlDsaAlgorithm.ML_DSA_87);

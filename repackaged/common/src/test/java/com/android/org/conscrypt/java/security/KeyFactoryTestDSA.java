@@ -23,9 +23,7 @@ import java.security.KeyPair;
 import java.security.spec.DSAPrivateKeySpec;
 import java.security.spec.DSAPublicKeySpec;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class KeyFactoryTestDSA extends AbstractKeyFactoryTest<DSAPublicKeySpec, DSAPrivateKeySpec> {
     public KeyFactoryTestDSA() {

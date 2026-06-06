@@ -17,8 +17,8 @@
 
 package com.android.org.conscrypt;
 
-/** ML-KEM algorithm. 
- * @hide This class is not part of the Android public SDK API*/
+/** ML-KEM algorithm. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public enum MlKemAlgorithm {
     // Values from https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf, table 3.
     ML_KEM_768("ML-KEM-768", 1184),

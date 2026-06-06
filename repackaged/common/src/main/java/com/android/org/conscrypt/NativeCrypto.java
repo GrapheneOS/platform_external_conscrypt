@@ -60,8 +60,8 @@ import javax.security.auth.x500.X500Principal;
  * <a
  * href="https://github.com/google/error-prone/blob/master/docs/bugpattern/UnsafeFinalization.md">this</a>
  * for more details.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class NativeCrypto {
     // --- OpenSSL library initialization --------------------------------------

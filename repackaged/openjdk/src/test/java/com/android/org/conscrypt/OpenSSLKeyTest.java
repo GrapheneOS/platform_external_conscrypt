@@ -27,9 +27,7 @@ import java.io.ByteArrayInputStream;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class OpenSSLKeyTest {
     static final String RSA_PUBLIC_KEY = "-----BEGIN PUBLIC KEY-----\n"

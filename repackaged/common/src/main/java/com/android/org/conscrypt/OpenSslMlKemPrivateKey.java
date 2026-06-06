@@ -23,8 +23,8 @@ import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.util.Arrays;
 
-/** An ML-KEM private key.
- * @hide This class is not part of the Android public SDK API*/
+/** An ML-KEM private key. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class OpenSslMlKemPrivateKey implements PrivateKey {
     private static final long serialVersionUID = 1L;
 

@@ -32,8 +32,8 @@ import javax.crypto.spec.IvParameterSpec;
 
 /**
  * Implementation of the ChaCha20 stream cipher.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSSLCipherChaCha20 extends OpenSSLCipher {
     private static final int BLOCK_SIZE_BYTES = 64;

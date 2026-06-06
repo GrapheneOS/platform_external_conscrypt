@@ -52,9 +52,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class EdDsaTest {
     private final Provider conscryptProvider = TestUtils.getConscryptProvider();
@@ -64,10 +62,8 @@ public class EdDsaTest {
         TestUtils.assumeAllowsUnsignedCrypto();
     }
 
-    /**
-     * Implements a KeySpec that contains the raw bytes of a key.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implements a KeySpec that contains the raw bytes of a key. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class RawKeySpec extends EncodedKeySpec {
         public RawKeySpec(byte[] encoded) {
             super(encoded);

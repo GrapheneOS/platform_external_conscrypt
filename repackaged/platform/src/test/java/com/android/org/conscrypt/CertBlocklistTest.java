@@ -40,9 +40,7 @@ import java.util.Collection;
 
 import javax.net.ssl.X509TrustManager;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class CertBlocklistTest {
     private static final String BLOCKLIST_CA = "test_blocklist_ca.pem";

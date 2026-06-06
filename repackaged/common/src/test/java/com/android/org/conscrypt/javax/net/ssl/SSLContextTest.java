@@ -75,9 +75,7 @@ import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.TrustManagerFactorySpi;
 import javax.net.ssl.X509KeyManager;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class SSLContextTest {
     @Test
@@ -446,9 +444,7 @@ public class SSLContextTest {
         });
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class ThrowExceptionKeyAndTrustManagerFactoryProvider extends Provider {
         public ThrowExceptionKeyAndTrustManagerFactoryProvider() {
             super("ThrowExceptionKeyAndTrustManagerProvider", 1.0,
@@ -464,9 +460,7 @@ public class SSLContextTest {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class ThrowExceptionTrustManagagerFactorySpi extends TrustManagerFactorySpi {
         @Override
         protected void engineInit(KeyStore ks) throws KeyStoreException {
@@ -485,9 +479,7 @@ public class SSLContextTest {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class ThrowExceptionKeyManagagerFactorySpi extends KeyManagerFactorySpi {
         @Override
         protected void engineInit(KeyStore ks, char[] password)

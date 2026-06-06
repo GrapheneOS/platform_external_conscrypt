@@ -22,8 +22,8 @@ import com.android.org.conscrypt.Internal;
  * Protocols to metric mapping for metrics instrumentation.
  *
  * Must be in sync with frameworks/base/cmds/statsd/src/atoms.proto
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public enum Protocol {
     UNKNOWN_PROTO(0),

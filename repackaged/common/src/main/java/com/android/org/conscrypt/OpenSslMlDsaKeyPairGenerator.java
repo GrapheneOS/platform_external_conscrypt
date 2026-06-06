@@ -25,18 +25,16 @@ import java.security.KeyPairGenerator;
  * An implementation of {@link KeyPairGenerator} for ML-DSA keys which uses BoringSSL to perform all
  * the operations. It supports algorithms "ML-DSA", "ML-DSA-65" and "ML-DSA-87". "ML-DSA" uses
  * ML-DSA-65.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSslMlDsaKeyPairGenerator extends KeyPairGenerator {
     private OpenSslMlDsaKeyPairGenerator(String algorithm) {
         super(algorithm);
     }
 
-    /**
-     * ML-DSA-65
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA-65 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa65 extends OpenSslMlDsaKeyPairGenerator {
         public MlDsa65() {
             super("ML-DSA-65");
@@ -57,20 +55,16 @@ public class OpenSslMlDsaKeyPairGenerator extends KeyPairGenerator {
         }
     }
 
-    /**
-     * ML-DSA uses ML-DSA-65.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA uses ML-DSA-65. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa extends MlDsa65 {
         public MlDsa() {
             super("ML-DSA");
         }
     }
 
-    /**
-     * ML-DSA-87
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** ML-DSA-87 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class MlDsa87 extends OpenSslMlDsaKeyPairGenerator {
         public MlDsa87() {
             super("ML-DSA-87");

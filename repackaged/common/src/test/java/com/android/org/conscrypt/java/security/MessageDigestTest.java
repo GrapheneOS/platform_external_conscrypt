@@ -38,9 +38,7 @@ import java.util.Map;
 
 import tests.util.ServiceTester;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public final class MessageDigestTest {
     // BEGIN Android-Added: Allow access to deprecated BC algorithms.

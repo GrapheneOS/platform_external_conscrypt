@@ -27,8 +27,8 @@ import com.android.org.conscrypt.Internal;
  * Data Sources to metric mapping for metrics instrumentation.
  *
  * Must be in sync with frameworks/base/cmds/statsd/src/atoms.proto
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public enum Source {
     SOURCE_UNKNOWN(TLS_HANDSHAKE_REPORTED__SOURCE__SOURCE_UNKNOWN),

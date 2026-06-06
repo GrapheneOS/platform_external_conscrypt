@@ -27,8 +27,8 @@ import com.android.org.conscrypt.Internal;
 
 /**
  * Certificate Transparency Verification Reason.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public enum CertificateTransparencyVerificationReason {
     UNKNOWN(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__REASON__REASON_UNKNOWN),

@@ -24,8 +24,8 @@ import javax.net.SocketFactory;
 /**
  * {@link SocketFactory} which delegates all invocations to the provided delegate
  * {@code SocketFactory}.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class DelegatingSocketFactory extends SocketFactory {
     private final SocketFactory mDelegate;
     public DelegatingSocketFactory(SocketFactory delegate) {

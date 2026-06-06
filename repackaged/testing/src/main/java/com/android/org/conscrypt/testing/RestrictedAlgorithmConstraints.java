@@ -7,9 +7,7 @@ import java.security.CryptoPrimitive;
 import java.security.Key;
 import java.util.Set;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class RestrictedAlgorithmConstraints implements AlgorithmConstraints {
     @Override
     public boolean permits(Set<CryptoPrimitive> primitives, String algorithm,

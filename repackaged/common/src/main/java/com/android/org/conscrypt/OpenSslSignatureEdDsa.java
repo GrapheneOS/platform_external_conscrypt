@@ -26,8 +26,8 @@ import java.security.SignatureSpi;
 /**
  * Implements the JDK Signature interface needed for EdDSA signature generation and verification
  * using BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSslSignatureEdDsa extends SignatureSpi {
     private NativeRef.EVP_MD_CTX ctx;

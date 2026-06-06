@@ -23,14 +23,17 @@ import java.util.Objects;
 
 /**
  * Verification result for a single SCT.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class VerifiedSCT {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
-    public enum Status { VALID, INVALID_SIGNATURE, UNKNOWN_LOG, INVALID_SCT }
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public enum Status {
+        VALID,
+        INVALID_SIGNATURE,
+        UNKNOWN_LOG,
+        INVALID_SCT
+    }
 
     private final SignedCertificateTimestamp sct;
     private final Status status;
@@ -64,9 +67,7 @@ public final class VerifiedSCT {
         return logInfo;
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Builder {
         private SignedCertificateTimestamp sct;
         private Status status;

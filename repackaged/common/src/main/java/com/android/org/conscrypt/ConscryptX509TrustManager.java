@@ -29,11 +29,11 @@ import java.util.List;
  *
  * These methods can be called by the Android framework. Extend
  * X509TrustManagerExtensions if these need to be visible to apps.
- * @hide This class is not part of the Android public SDK API
  */
 @android.annotation.
 FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface ConscryptX509TrustManager {
     /**

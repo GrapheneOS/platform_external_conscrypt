@@ -21,9 +21,7 @@ import java.security.KeyPair;
 
 import javax.crypto.Cipher;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class CipherAsymmetricCryptHelper extends CipherHelper<KeyPair> {
     private static final String plainData = "some data to encrypt and decrypt test";
 

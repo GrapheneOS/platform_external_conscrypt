@@ -24,8 +24,8 @@ import java.security.KeyPairGenerator;
 /**
  * An implementation of {@link KeyPairGenerator} for SLH-DSA keys which uses BoringSSL to perform
  * all the operations. It only supports SLHDSA_SHA2_128S.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSslSlhDsaKeyPairGenerator extends KeyPairGenerator {
     private static final String ALGORITHM = "SLH-DSA-SHA2-128S";

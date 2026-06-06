@@ -34,8 +34,8 @@ import javax.net.ssl.X509TrustManager;
  * TestTrustManager is a simple proxy class that wraps an existing
  * X509ExtendedTrustManager to provide debug logging and recording of
  * values.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public abstract class TestTrustManager {
     private static final boolean LOG = false;
     private static final PrintStream out = LOG ? System.out : new NullPrintStream();

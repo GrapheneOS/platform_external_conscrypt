@@ -21,9 +21,8 @@ import javax.net.ssl.TrustManager;
 
 /**
  * Noop TrustManager for Spake2Plus
- * @hide This class is not part of the Android public SDK API
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class Spake2PlusTrustManager implements TrustManager {
     Spake2PlusTrustManager() {}

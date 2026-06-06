@@ -79,8 +79,8 @@ import javax.net.ssl.SSLSocketFactory;
 
 /**
  * Utility methods to support testing.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class TestUtils {
     public static final Charset UTF_8 = StandardCharsets.UTF_8;
     private static final String PROTOCOL_TLS_V1_3 = "TLSv1.3";
@@ -96,9 +96,7 @@ public final class TestUtils {
 
     static final String TEST_CIPHER = "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256";
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum BufferType {
         HEAP {
             @Override
@@ -926,9 +924,7 @@ public final class TestUtils {
     }
 
     // Just a Runnable which can throw exceptions.
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     @FunctionalInterface
     public interface ThrowingRunnable {
         void run() throws Exception;

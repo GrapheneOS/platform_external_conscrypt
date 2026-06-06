@@ -57,8 +57,8 @@ import javax.security.auth.x500.X500Principal;
 
 /**
  * An implementation of {@link X509Certificate} based on BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLX509Certificate extends X509Certificate {
     private static final long serialVersionUID = 1992239142393372128L;

@@ -36,8 +36,8 @@ import java.security.spec.PSSParameterSpec;
 /**
  * Implements the subset of the JDK Signature interface needed for
  * signature verification using OpenSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSSLSignature extends SignatureSpi {
     private enum EngineType {
@@ -287,90 +287,68 @@ public class OpenSSLSignature extends SignatureSpi {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class MD5RSA extends RSAPKCS1Padding {
         public MD5RSA() {
             super(EvpMdRef.MD5.EVP_MD);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA1RSA extends RSAPKCS1Padding {
         public SHA1RSA() {
             super(EvpMdRef.SHA1.EVP_MD);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA224RSA extends RSAPKCS1Padding {
         public SHA224RSA() {
             super(EvpMdRef.SHA224.EVP_MD);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA256RSA extends RSAPKCS1Padding {
         public SHA256RSA() {
             super(EvpMdRef.SHA256.EVP_MD);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA384RSA extends RSAPKCS1Padding {
         public SHA384RSA() {
             super(EvpMdRef.SHA384.EVP_MD);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA512RSA extends RSAPKCS1Padding {
         public SHA512RSA() {
             super(EvpMdRef.SHA512.EVP_MD);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA1ECDSA extends OpenSSLSignature {
         public SHA1ECDSA() {
             super(EvpMdRef.SHA1.EVP_MD, EngineType.EC);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA224ECDSA extends OpenSSLSignature {
         public SHA224ECDSA() {
             super(EvpMdRef.SHA224.EVP_MD, EngineType.EC);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA256ECDSA extends OpenSSLSignature {
         public SHA256ECDSA() {
             super(EvpMdRef.SHA256.EVP_MD, EngineType.EC);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA384ECDSA extends OpenSSLSignature {
         public SHA384ECDSA() {
             super(EvpMdRef.SHA384.EVP_MD, EngineType.EC);
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA512ECDSA extends OpenSSLSignature {
         public SHA512ECDSA() {
             super(EvpMdRef.SHA512.EVP_MD, EngineType.EC);
@@ -493,45 +471,35 @@ public class OpenSSLSignature extends SignatureSpi {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA1RSAPSS extends RSAPSSPadding {
         public SHA1RSAPSS() {
             super(EvpMdRef.SHA1.EVP_MD, EvpMdRef.SHA1.JCA_NAME, EvpMdRef.SHA1.SIZE_BYTES);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA224RSAPSS extends RSAPSSPadding {
         public SHA224RSAPSS() {
             super(EvpMdRef.SHA224.EVP_MD, EvpMdRef.SHA224.JCA_NAME, EvpMdRef.SHA224.SIZE_BYTES);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA256RSAPSS extends RSAPSSPadding {
         public SHA256RSAPSS() {
             super(EvpMdRef.SHA256.EVP_MD, EvpMdRef.SHA256.JCA_NAME, EvpMdRef.SHA256.SIZE_BYTES);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA384RSAPSS extends RSAPSSPadding {
         public SHA384RSAPSS() {
             super(EvpMdRef.SHA384.EVP_MD, EvpMdRef.SHA384.JCA_NAME, EvpMdRef.SHA384.SIZE_BYTES);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class SHA512RSAPSS extends RSAPSSPadding {
         public SHA512RSAPSS() {
             super(EvpMdRef.SHA512.EVP_MD, EvpMdRef.SHA512.JCA_NAME, EvpMdRef.SHA512.SIZE_BYTES);

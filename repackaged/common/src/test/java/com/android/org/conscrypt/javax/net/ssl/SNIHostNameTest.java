@@ -30,9 +30,7 @@ import java.util.Arrays;
 import javax.net.ssl.SNIHostName;
 import javax.net.ssl.StandardConstants;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class SNIHostNameTest {
     @Test

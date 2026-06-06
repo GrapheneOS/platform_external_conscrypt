@@ -23,8 +23,8 @@ import java.io.IOException;
 
 /**
  * TLS Record Protocol record from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class TlsRecord {
     public int type;
     public TlsProtocolVersion version;

@@ -39,9 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class HpkeTestVectorsTest {
     private static final String TEST_DATA_ENCRYPTION = "hpke/hpke-encryption.csv";

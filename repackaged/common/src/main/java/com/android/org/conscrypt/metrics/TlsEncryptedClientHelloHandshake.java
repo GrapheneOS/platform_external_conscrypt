@@ -24,8 +24,8 @@ import com.android.org.conscrypt.NetworkSecurityPolicy;
 
 /**
  * A TLS handshake with Encrypted Client Hello attempted, for the purpose of reporting.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class TlsEncryptedClientHelloHandshake {
     enum Result {
@@ -101,9 +101,7 @@ public class TlsEncryptedClientHelloHandshake {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum FailureReason {
         UNKNOWN(
             ConscryptStatsLog.TLS_ENCRYPTED_CLIENT_HELLO_HANDSHAKE_REPORTED__FAILURE_REASON__ECH_FAILURE_REASON_UNKNOWN),
@@ -142,9 +140,7 @@ public class TlsEncryptedClientHelloHandshake {
         this.handshakeDurationMillis = handshakeDurationMillis;
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class Builder {
         private Result result = Result.UNKNOWN;
         private EchOptions opts;

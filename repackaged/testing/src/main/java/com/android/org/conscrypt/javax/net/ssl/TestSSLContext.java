@@ -51,8 +51,8 @@ import javax.net.ssl.X509TrustManager;
  * TestSSLContext is a convenience class for other tests that
  * want a canned SSLContext and related state for testing so they
  * don't have to duplicate the logic.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class TestSSLContext {
     /**
      * The Android SSLSocket and SSLServerSocket implementations are
@@ -204,9 +204,7 @@ public final class TestSSLContext {
         return new Builder();
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class Builder {
         private TestKeyStore client;
         private char[] clientStorePassword;

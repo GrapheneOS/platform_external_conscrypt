@@ -58,8 +58,8 @@ import javax.net.ssl.SSLSocketFactory;
  * This tests that server-initiated cipher renegotiation works properly with a Conscrypt client.
  * BoringSSL does not support user-initiated renegotiation, so we use the JDK implementation for
  * the server.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public class RenegotiationTest {
     private static final ByteBuffer EMPTY_BUFFER = ByteBuffer.allocateDirect(0);
@@ -68,9 +68,7 @@ public class RenegotiationTest {
             ByteBuffer.wrap(MESSAGE_BYTES).asReadOnlyBuffer();
     private static final int MESSAGE_LENGTH = MESSAGE_BYTES.length;
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum SocketType {
         FILE_DESCRIPTOR {
             @Override

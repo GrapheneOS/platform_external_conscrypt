@@ -27,8 +27,8 @@ import java.util.Arrays;
 /**
  * An implementation of {@link KeyPairGenerator} for XDH keys which uses BoringSSL to perform all
  * the operations. This only supports EdDSA keys.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSslEdDsaKeyPairGenerator extends KeyPairGenerator {
     private static final String ALGORITHM = "EdDSA";

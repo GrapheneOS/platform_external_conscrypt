@@ -29,8 +29,8 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 
-/** An implementation of a {@link KeyFactorySpi} for ML-KEM keys based on BoringSSL. 
- * @hide This class is not part of the Android public SDK API*/
+/** An implementation of a {@link KeyFactorySpi} for ML-KEM keys based on BoringSSL. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSslMlKemKeyFactory extends KeyFactorySpi {
     // X.509 format preamble for ML-KEM-768 from RFC 9935.
@@ -69,8 +69,8 @@ public abstract class OpenSslMlKemKeyFactory extends KeyFactorySpi {
 
     abstract boolean supportsAlgorithm(MlKemAlgorithm algorithm);
 
-    /** ML-KEM 
-     * @hide This class is not part of the Android public SDK API*/
+    /** ML-KEM */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem extends OpenSslMlKemKeyFactory {
         public MlKem() {
             super(MlKemAlgorithm.ML_KEM_768);
@@ -83,8 +83,8 @@ public abstract class OpenSslMlKemKeyFactory extends KeyFactorySpi {
         }
     }
 
-    /** ML-KEM-768 
-     * @hide This class is not part of the Android public SDK API*/
+    /** ML-KEM-768 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768 extends OpenSslMlKemKeyFactory {
         public MlKem768() {
             super(MlKemAlgorithm.ML_KEM_768);
@@ -96,8 +96,8 @@ public abstract class OpenSslMlKemKeyFactory extends KeyFactorySpi {
         }
     }
 
-    /** ML-KEM-1024 
-     * @hide This class is not part of the Android public SDK API*/
+    /** ML-KEM-1024 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024 extends OpenSslMlKemKeyFactory {
         public MlKem1024() {
             super(MlKemAlgorithm.ML_KEM_1024);

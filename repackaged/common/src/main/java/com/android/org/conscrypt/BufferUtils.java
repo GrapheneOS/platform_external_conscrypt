@@ -25,10 +25,8 @@ import java.nio.ByteBuffer;
 
 /**
  * Utility methods for dealing with arrays of ByteBuffers.
- *
- * @hide This class is not part of the Android public SDK API
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class BufferUtils {
     private BufferUtils() {}
 

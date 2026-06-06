@@ -37,8 +37,8 @@ import javax.crypto.BadPaddingException;
 /**
  * Implementation of {@link HpkeSpi}.  Should not be used directly, but rather by one
  * of the subclasses of {@link HpkeContext}.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class HpkeImpl implements HpkeSpi {
     private final HpkeSuite hpkeSuite;
@@ -203,30 +203,24 @@ public abstract class HpkeImpl implements HpkeSpi {
         }
     }
 
-    /**
-     * Implementation of X25519/HKDF_SHA256/AES_128_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of X25519/HKDF_SHA256/AES_128_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class X25519_AES_128 extends HpkeX25519Impl {
         public X25519_AES_128() {
             super(new HpkeSuite(KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
         }
     }
 
-    /**
-     * Implementation of X25519/HKDF_SHA256/AES_256_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of X25519/HKDF_SHA256/AES_256_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class X25519_AES_256 extends HpkeX25519Impl {
         public X25519_AES_256() {
             super(new HpkeSuite(KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
         }
     }
 
-    /**
-     * Implementation of X25519/HKDF_SHA256/CHACHA20_POLY1305.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of X25519/HKDF_SHA256/CHACHA20_POLY1305. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class X25519_CHACHA20 extends HpkeX25519Impl {
         public X25519_CHACHA20() {
             super(new HpkeSuite(KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256,
@@ -260,30 +254,24 @@ public abstract class HpkeImpl implements HpkeSpi {
         }
     }
 
-    /**
-     * Implementation of XWING/HKDF_SHA256/AES_128_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of XWING/HKDF_SHA256/AES_128_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class XwingHkdfSha256Aes128Gcm extends HpkeXwingImpl {
         public XwingHkdfSha256Aes128Gcm() {
             super(new HpkeSuite(KEM_XWING, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
         }
     }
 
-    /**
-     * Implementation of XWING/HKDF_SHA256/AES_256_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of XWING/HKDF_SHA256/AES_256_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class XwingHkdfSha256Aes256Gcm extends HpkeXwingImpl {
         public XwingHkdfSha256Aes256Gcm() {
             super(new HpkeSuite(KEM_XWING, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
         }
     }
 
-    /**
-     * Implementation of XWING/HKDF_SHA256/CHACHA20_POLY1305.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of XWING/HKDF_SHA256/CHACHA20_POLY1305. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class XwingHkdfSha256ChaCha20Poly1305 extends HpkeXwingImpl {
         public XwingHkdfSha256ChaCha20Poly1305() {
             super(new HpkeSuite(KEM_XWING, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));
@@ -314,60 +302,48 @@ public abstract class HpkeImpl implements HpkeSpi {
         }
     }
 
-    /**
-     * Implementation of MLKEM_768/HKDF_SHA256/AES_128_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of MLKEM_768/HKDF_SHA256/AES_128_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256Aes128Gcm extends HpkeMlKemImpl {
         public MlKem768HkdfSha256Aes128Gcm() {
             super(new HpkeSuite(KEM_MLKEM_768, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
         }
     }
 
-    /**
-     * Implementation of MLKEM_768/HKDF_SHA256/AES_256_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of MLKEM_768/HKDF_SHA256/AES_256_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256Aes256Gcm extends HpkeMlKemImpl {
         public MlKem768HkdfSha256Aes256Gcm() {
             super(new HpkeSuite(KEM_MLKEM_768, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
         }
     }
 
-    /**
-     * Implementation of MLKEM_768/HKDF_SHA256/CHACHA20_POLY1305.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of MLKEM_768/HKDF_SHA256/CHACHA20_POLY1305. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256ChaCha20Poly1305 extends HpkeMlKemImpl {
         public MlKem768HkdfSha256ChaCha20Poly1305() {
             super(new HpkeSuite(KEM_MLKEM_768, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));
         }
     }
 
-    /**
-     * Implementation of MLKEM_1024/HKDF_SHA256/AES_128_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of MLKEM_1024/HKDF_SHA256/AES_128_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024HkdfSha256Aes128Gcm extends HpkeMlKemImpl {
         public MlKem1024HkdfSha256Aes128Gcm() {
             super(new HpkeSuite(KEM_MLKEM_1024, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
         }
     }
 
-    /**
-     * Implementation of MLKEM_1024/HKDF_SHA256/AES_256_GCM.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of MLKEM_1024/HKDF_SHA256/AES_256_GCM. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024HkdfSha256Aes256Gcm extends HpkeMlKemImpl {
         public MlKem1024HkdfSha256Aes256Gcm() {
             super(new HpkeSuite(KEM_MLKEM_1024, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
         }
     }
 
-    /**
-     * Implementation of MLKEM_1024/HKDF_SHA256/CHACHA20_POLY1305.
-     * @hide This class is not part of the Android public SDK API
-     */
+    /** Implementation of MLKEM_1024/HKDF_SHA256/CHACHA20_POLY1305. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem1024HkdfSha256ChaCha20Poly1305 extends HpkeMlKemImpl {
         public MlKem1024HkdfSha256ChaCha20Poly1305() {
             super(new HpkeSuite(KEM_MLKEM_1024, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));

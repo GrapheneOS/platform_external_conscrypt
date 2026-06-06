@@ -22,9 +22,7 @@ import com.android.org.conscrypt.ct.LogStore;
 import com.android.org.conscrypt.ct.PolicyCompliance;
 import com.android.org.conscrypt.ct.VerificationResult;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface StatsLog {
     public void countTlsHandshake(boolean success, String protocol, String cipherSuite,

@@ -87,8 +87,8 @@ import javax.net.ssl.X509TrustManager;
 /**
  * Tests for SSLSocket classes that ensure the TLS 1.2 and TLS 1.3 implementations
  * are compatible.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public class SSLEngineVersionCompatibilityTest {
     @Parameterized.Parameters(name = "{index}: {0} client, {1} server")

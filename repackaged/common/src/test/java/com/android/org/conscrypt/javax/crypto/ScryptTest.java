@@ -44,9 +44,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.SecretKeySpec;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public final class ScryptTest {
     @Parameters(name = "{0}")
@@ -161,9 +159,7 @@ public final class ScryptTest {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MyPrivateKeySpec implements KeySpec {
         private final char[] password;
         private final byte[] salt;

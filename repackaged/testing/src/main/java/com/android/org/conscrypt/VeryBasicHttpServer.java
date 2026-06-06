@@ -40,8 +40,8 @@ import javax.net.ssl.SSLSocket;
 /**
  * Very basic http server. Literally just enough to do some HTTP 1.1 in order
  * to test URL connection functionality with the ability to inject faults.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class VeryBasicHttpServer {
     private final TestSSLContext context = TestSSLContext.create();
     private final ServerSocket tlsSocket = context.serverSocket;
@@ -158,9 +158,7 @@ public class VeryBasicHttpServer {
         return (HttpURLConnection) url.openConnection();
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Op {
         private final Map<String, String> content;
         private final long postAcceptDelay;
@@ -187,9 +185,7 @@ public class VeryBasicHttpServer {
             return closeBeforeRead;
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class Builder {
             private final Map<String, String> content = new HashMap<>();
             private long postAcceptDelay = 0;

@@ -30,9 +30,7 @@ import java.util.List;
 
 import javax.crypto.Mac;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class HkdfTest {
     private final String SHA256 = "HmacSHA256";

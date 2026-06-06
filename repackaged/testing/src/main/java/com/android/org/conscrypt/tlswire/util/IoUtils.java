@@ -17,9 +17,7 @@
 package com.android.org.conscrypt.tlswire.util;
 import java.io.DataInput;
 import java.io.IOException;
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class IoUtils {
     public static int readUnsignedInt24(DataInput in) throws IOException {
         return (in.readUnsignedByte() << 16) | in.readUnsignedShort();
