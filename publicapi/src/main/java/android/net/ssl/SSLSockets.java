@@ -16,11 +16,15 @@
 
 package android.net.ssl;
 
+import android.annotation.FlaggedApi;
+
 import com.android.org.conscrypt.Conscrypt;
-import javax.net.ssl.SSLException;
-import javax.net.ssl.SSLSocket;
+
 import libcore.util.NonNull;
 import libcore.util.Nullable;
+
+import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLSocket;
 
 /**
  * Static utility methods for accessing additional functionality of supported instances of
@@ -59,6 +63,22 @@ public class SSLSockets {
     }
 
     /**
+     * Sets an EchConfigList to be used to establish ECH on the TLS handshake.
+     *
+     * <p>This function must be called before the handshake is started or it will have no effect.
+     *
+     * @param socket the socket
+     * @param echConfigList the ECH config data to be used in the handshake
+     * @throws IllegalArgumentException if the given socket is not a platform socket
+     */
+    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
+    public static void setEchConfigList(@NonNull SSLSocket socket,
+                                        @NonNull EchConfigList echConfigList) {
+        checkSupported(socket);
+        Conscrypt.setEchConfigList(socket, echConfigList.toBytes());
+    }
+
+    /**
      * Exports a value derived from the TLS master secret as described in RFC 5705.
      *
      * A number of protocols leverage Transport Layer Security (TLS) to perform key
@@ -82,7 +102,8 @@ public class SSLSockets {
      */
     @Nullable
     public static byte[] exportKeyingMaterial(@NonNull SSLSocket socket, @NonNull String label,
-            @Nullable byte[] context, int length) throws SSLException {
+                                              @Nullable byte[] context, int length)
+            throws SSLException {
         checkSupported(socket);
         return Conscrypt.exportKeyingMaterial(socket, label, context, length);
     }

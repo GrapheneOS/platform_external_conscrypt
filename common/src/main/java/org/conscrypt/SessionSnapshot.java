@@ -21,6 +21,7 @@ import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.net.ssl.SSLSessionContext;
 
@@ -41,6 +42,9 @@ final class SessionSnapshot implements ConscryptSession {
     private final String peerHost;
     private final String applicationProtocol;
     private final int peerPort;
+    private X509Certificate[] peerCertificates;
+    private final String[] peerSupportedSignatureAlgorithms;
+    private final String[] localSupportedSignatureAlgorithms;
 
     SessionSnapshot(ConscryptSession session) {
         sessionContext = session.getSessionContext();
@@ -55,6 +59,13 @@ final class SessionSnapshot implements ConscryptSession {
         peerHost = session.getPeerHost();
         peerPort = session.getPeerPort();
         applicationProtocol = session.getApplicationProtocol();
+        try {
+            peerCertificates = session.getPeerCertificates();
+        } catch (SSLPeerUnverifiedException e) {
+            peerCertificates = null;
+        }
+        peerSupportedSignatureAlgorithms = session.getPeerSupportedSignatureAlgorithms();
+        localSupportedSignatureAlgorithms = session.getLocalSupportedSignatureAlgorithms();
     }
 
     @Override
@@ -132,7 +143,8 @@ final class SessionSnapshot implements ConscryptSession {
 
     @Override
     public X509Certificate[] getPeerCertificates() throws SSLPeerUnverifiedException {
-        throw new SSLPeerUnverifiedException("No peer certificates");
+        checkPeerCertificatesPresent();
+        return peerCertificates.clone();
     }
 
     @Override
@@ -143,7 +155,7 @@ final class SessionSnapshot implements ConscryptSession {
     @Override
     @SuppressWarnings("deprecation") // Public API
     public javax.security.cert.X509Certificate[] getPeerCertificateChain()
-        throws SSLPeerUnverifiedException {
+            throws SSLPeerUnverifiedException {
         if (!Platform.isJavaxCertificateSupported()) {
             throw new UnsupportedOperationException("Use getPeerCertificates() instead");
         }
@@ -153,7 +165,8 @@ final class SessionSnapshot implements ConscryptSession {
 
     @Override
     public Principal getPeerPrincipal() throws SSLPeerUnverifiedException {
-        throw new SSLPeerUnverifiedException("No peer certificates");
+        checkPeerCertificatesPresent();
+        return peerCertificates[0].getSubjectX500Principal();
     }
 
     @Override
@@ -194,5 +207,26 @@ final class SessionSnapshot implements ConscryptSession {
     @Override
     public String getApplicationProtocol() {
         return applicationProtocol;
+    }
+
+    /**
+     * Throw SSLPeerUnverifiedException on null or empty peerCertificates array
+     */
+    private void checkPeerCertificatesPresent() throws SSLPeerUnverifiedException {
+        if (peerCertificates == null || peerCertificates.length == 0) {
+            throw new SSLPeerUnverifiedException("No peer certificates");
+        }
+    }
+
+    @Override
+    public String[] getPeerSupportedSignatureAlgorithms() {
+        return peerSupportedSignatureAlgorithms != null ? peerSupportedSignatureAlgorithms.clone()
+                                                        : new String[0];
+    }
+
+    @Override
+    public String[] getLocalSupportedSignatureAlgorithms() {
+        return localSupportedSignatureAlgorithms != null ? localSupportedSignatureAlgorithms.clone()
+                                                         : new String[0];
     }
 }

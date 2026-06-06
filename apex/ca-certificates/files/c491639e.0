@@ -40,7 +40,7 @@ Certificate:
                 CA:TRUE
             X509v3 Key Usage: critical
                 Digital Signature, Certificate Sign, CRL Sign
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 CB:D0:BD:A9:E1:98:05:51:A1:4D:37:A2:83:79:CE:8D:1D:2A:E4:84
     Signature Algorithm: ecdsa-with-SHA384
          30:64:02:30:25:a4:81:45:02:6b:12:4b:75:74:4f:c8:23:e3:

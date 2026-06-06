@@ -84,10 +84,10 @@ Certificate:
         X509v3 extensions:
             X509v3 Basic Constraints: critical
                 CA:TRUE
-            X509v3 Authority Key Identifier: 
+            X509v3 Authority Key Identifier:
                 keyid:FB:2E:37:EE:E3:84:7A:27:2E:CD:19:35:B1:33:7C:FF:D4:44:42:B9
 
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 FB:2E:37:EE:E3:84:7A:27:2E:CD:19:35:B1:33:7C:FF:D4:44:42:B9
             X509v3 Key Usage: critical
                 Digital Signature, Certificate Sign, CRL Sign

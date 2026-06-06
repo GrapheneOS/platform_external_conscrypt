@@ -1,6 +1,6 @@
 /* GENERATED SOURCE. DO NOT MODIFY. */
 /*
- * Copyright (C) 2023 The Android Open Source Project
+ * Copyright 2023 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,6 +22,16 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.android.org.conscrypt.ArrayUtils;
+import com.android.org.conscrypt.OpenSSLX25519PrivateKey;
+import com.android.org.conscrypt.OpenSSLX25519PublicKey;
+import com.android.org.conscrypt.OpenSSLXDHKeyPairGenerator;
+import com.android.org.conscrypt.XdhKeySpec;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.JUnit4;
+
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
@@ -30,15 +40,8 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
+
 import javax.crypto.KeyAgreement;
-import com.android.org.conscrypt.ArrayUtils;
-import com.android.org.conscrypt.OpenSSLX25519PrivateKey;
-import com.android.org.conscrypt.OpenSSLX25519PublicKey;
-import com.android.org.conscrypt.OpenSSLXDHKeyPairGenerator;
-import com.android.org.conscrypt.XdhKeySpec;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.JUnit4;
 
 /**
  * @hide This class is not part of the Android public SDK API
@@ -49,7 +52,8 @@ public class XdhKeyTest {
     private final KeyPair keyPair = generator.generateKeyPair();
     private final OpenSSLX25519PublicKey publicKey = (OpenSSLX25519PublicKey) keyPair.getPublic();
     private final byte[] publicKeyBytes = publicKey.getU();
-    private final OpenSSLX25519PrivateKey privateKey = (OpenSSLX25519PrivateKey) keyPair.getPrivate();
+    private final OpenSSLX25519PrivateKey privateKey =
+            (OpenSSLX25519PrivateKey) keyPair.getPrivate();
     private final byte[] privateKeyBytes = privateKey.getU();
 
     @Test
@@ -64,9 +68,9 @@ public class XdhKeyTest {
         assertNotSame(publicKey, copy);
         assertKeysWork(copy, privateKey);
         assertThrows(IllegalArgumentException.class,
-                () -> new OpenSSLX25519PublicKey(loseOneByte(publicKeyBytes)));
+                     () -> new OpenSSLX25519PublicKey(loseOneByte(publicKeyBytes)));
         assertThrows(IllegalArgumentException.class,
-                () -> new OpenSSLX25519PublicKey(gainOneByte(publicKeyBytes)));
+                     () -> new OpenSSLX25519PublicKey(gainOneByte(publicKeyBytes)));
     }
 
     @Test
@@ -77,9 +81,9 @@ public class XdhKeyTest {
         assertKeysWork(copy, privateKey);
 
         assertThrows(InvalidKeySpecException.class,
-                () -> new OpenSSLX25519PublicKey(new XdhKeySpec(loseOneByte(publicKeyBytes))));
+                     () -> new OpenSSLX25519PublicKey(new XdhKeySpec(loseOneByte(publicKeyBytes))));
         assertThrows(InvalidKeySpecException.class,
-                () -> new OpenSSLX25519PublicKey(new XdhKeySpec(gainOneByte(publicKeyBytes))));
+                     () -> new OpenSSLX25519PublicKey(new XdhKeySpec(gainOneByte(publicKeyBytes))));
     }
 
     @Test
@@ -93,10 +97,11 @@ public class XdhKeyTest {
         assertKeysWork(copy, privateKey);
 
         assertThrows(InvalidKeySpecException.class,
-                () -> new OpenSSLX25519PublicKey(new X509EncodedKeySpec(privateKeyBytes)));
+                     () -> new OpenSSLX25519PublicKey(new X509EncodedKeySpec(privateKeyBytes)));
         assertThrows(InvalidKeySpecException.class,
-                () -> new OpenSSLX25519PublicKey(new X509EncodedKeySpec(flipBit(x509bytes))));
-        assertThrows(InvalidKeySpecException.class,
+                     () -> new OpenSSLX25519PublicKey(new X509EncodedKeySpec(flipBit(x509bytes))));
+        assertThrows(
+                InvalidKeySpecException.class,
                 () -> new OpenSSLX25519PublicKey(new X509EncodedKeySpec(loseOneByte(x509bytes))));
 
         // Should ignore extra data for better JCA compatibility.
@@ -104,8 +109,6 @@ public class XdhKeyTest {
         assertEquals(publicKey, copy);
         assertNotSame(publicKey, copy);
         assertKeysWork(copy, privateKey);
-
-
     }
 
     @Test
@@ -116,9 +119,9 @@ public class XdhKeyTest {
         assertKeysWork(publicKey, copy);
 
         assertThrows(IllegalArgumentException.class,
-                () -> new OpenSSLX25519PrivateKey(loseOneByte(privateKeyBytes)));
+                     () -> new OpenSSLX25519PrivateKey(loseOneByte(privateKeyBytes)));
         assertThrows(IllegalArgumentException.class,
-                () -> new OpenSSLX25519PrivateKey(gainOneByte(privateKeyBytes)));
+                     () -> new OpenSSLX25519PrivateKey(gainOneByte(privateKeyBytes)));
     }
 
     @Test
@@ -129,9 +132,11 @@ public class XdhKeyTest {
         assertNotSame(privateKey, copy);
         assertKeysWork(publicKey, copy);
 
-        assertThrows(InvalidKeySpecException.class,
+        assertThrows(
+                InvalidKeySpecException.class,
                 () -> new OpenSSLX25519PrivateKey(new XdhKeySpec(loseOneByte(publicKeyBytes))));
-        assertThrows(InvalidKeySpecException.class,
+        assertThrows(
+                InvalidKeySpecException.class,
                 () -> new OpenSSLX25519PrivateKey(new XdhKeySpec(gainOneByte(publicKeyBytes))));
     }
 
@@ -146,12 +151,15 @@ public class XdhKeyTest {
         assertNotSame(privateKey, copy);
         assertKeysWork(publicKey, copy);
 
-        assertThrows(InvalidKeySpecException.class, () ->
-                new OpenSSLX25519PrivateKey(new X509EncodedKeySpec(pkcs8Bytes)));
-        assertThrows(InvalidKeySpecException.class, () ->
-                new OpenSSLX25519PrivateKey(new PKCS8EncodedKeySpec(flipBit(pkcs8Bytes))));
-        assertThrows(InvalidKeySpecException.class, () ->
-                new OpenSSLX25519PrivateKey(new PKCS8EncodedKeySpec(loseOneByte(pkcs8Bytes))));
+        assertThrows(InvalidKeySpecException.class,
+                     () -> new OpenSSLX25519PrivateKey(new X509EncodedKeySpec(pkcs8Bytes)));
+        assertThrows(
+                InvalidKeySpecException.class,
+                () -> new OpenSSLX25519PrivateKey(new PKCS8EncodedKeySpec(flipBit(pkcs8Bytes))));
+        assertThrows(InvalidKeySpecException.class,
+                     ()
+                             -> new OpenSSLX25519PrivateKey(
+                                     new PKCS8EncodedKeySpec(loseOneByte(pkcs8Bytes))));
 
         // EVP_parse_private_key ignores extra data for JCA compatibility.
         copy = new OpenSSLX25519PrivateKey(new PKCS8EncodedKeySpec(gainOneByte(pkcs8Bytes)));
@@ -161,8 +169,10 @@ public class XdhKeyTest {
 
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
         KeyPair keyPair = keyPairGenerator.generateKeyPair();
-        assertThrows(InvalidKeySpecException.class, () -> new OpenSSLX25519PrivateKey(
-                new PKCS8EncodedKeySpec(keyPair.getPrivate().getEncoded())));
+        assertThrows(InvalidKeySpecException.class,
+                     ()
+                             -> new OpenSSLX25519PrivateKey(
+                                     new PKCS8EncodedKeySpec(keyPair.getPrivate().getEncoded())));
     }
 
     @Test

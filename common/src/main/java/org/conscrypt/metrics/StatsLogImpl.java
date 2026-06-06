@@ -36,7 +36,11 @@ import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_TRANSPARENCY_V
 import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_NO_LOG_LIST_AVAILABLE;
 import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_SUCCESS;
 import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_UNKNOWN;
+import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_VALIDATION_FAILURE_REPORTED;
+import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_VALIDATION_FAILURE_REPORTED__REASON__CERTIFICATE_VALIDATION_FAILURE_REASON_NO_TRUST_ANCHOR;
+import static org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_VALIDATION_FAILURE_REPORTED__REASON__CERTIFICATE_VALIDATION_FAILURE_REASON_UNKNOWN;
 import static org.conscrypt.metrics.ConscryptStatsLog.TLS_HANDSHAKE_REPORTED;
+import static org.conscrypt.metrics.ConscryptStatsLog.TLS_ENCRYPTED_CLIENT_HELLO_HANDSHAKE_REPORTED;
 
 import org.conscrypt.CertBlocklistEntry;
 import org.conscrypt.Internal;
@@ -45,22 +49,80 @@ import org.conscrypt.ct.LogStore;
 import org.conscrypt.ct.PolicyCompliance;
 import org.conscrypt.ct.VerificationResult;
 
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
+
+/**
+ * Implements logging for Conscrypt metrics.
+ */
 @Internal
 public final class StatsLogImpl implements StatsLog {
-    private static final StatsLog INSTANCE = new StatsLogImpl();
-    private StatsLogImpl() {}
+    private final BlockingQueue<Runnable> logQueue;
+    private final ExecutorService writerThreadExecutor;
+    private boolean running = false;
+
+    private StatsLogImpl() {
+        this.logQueue = new LinkedBlockingQueue<>(100);
+        this.writerThreadExecutor =
+                Executors.newSingleThreadExecutor(new LowPriorityThreadFactory());
+        startWriterThread();
+    }
     public static StatsLog getInstance() {
-        return INSTANCE;
+        return new StatsLogImpl();
+    }
+
+    public void stop() {
+        running = false;
+        writerThreadExecutor.shutdownNow();
+        try {
+            writerThreadExecutor.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void startWriterThread() {
+        writerThreadExecutor.execute(() -> {
+            while (running) {
+                try {
+                    // Blocks until a log task is available
+                    Runnable logTask = logQueue.take();
+                    logTask.run(); // Execute the specific ConscryptStatsLog.write() call
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    running = false;
+                }
+            }
+            // Process remaining logs
+            while (!logQueue.isEmpty()) {
+                Runnable logTask = logQueue.poll();
+                if (logTask != null) {
+                    logTask.run();
+                }
+            }
+        });
+    }
+
+    private static class LowPriorityThreadFactory implements ThreadFactory {
+        @Override
+        public Thread newThread(Runnable r) {
+            Thread thread = new Thread(r, "ConscryptStatsLogWriter");
+            thread.setPriority(Thread.MIN_PRIORITY);
+            return thread;
+        }
     }
 
     @Override
-    public void countTlsHandshake(
-            boolean success, String protocol, String cipherSuite, long duration) {
+    public void countTlsHandshake(boolean success, String protocol, String cipherSuite,
+                                  long duration) {
         Protocol proto = Protocol.forName(protocol);
         CipherSuite suite = CipherSuite.forName(cipherSuite);
 
         write(TLS_HANDSHAKE_REPORTED, success, proto.getId(), suite.getId(), (int) duration,
-                Platform.getStatsSource().getId(), Platform.getUids());
+              Platform.getStatsSource().getId(), Platform.getUids());
     }
 
     private static int logStoreStateToMetricsState(LogStore.State state) {
@@ -84,19 +146,19 @@ public final class StatsLogImpl implements StatsLog {
     public void updateCTLogListStatusChanged(LogStore logStore) {
         int state = logStoreStateToMetricsState(logStore.getState());
         write(CERTIFICATE_TRANSPARENCY_LOG_LIST_STATE_CHANGED, state, logStore.getCompatVersion(),
-                logStore.getMinCompatVersionAvailable(), logStore.getMajorVersion(),
-                logStore.getMinorVersion());
+              logStore.getMinCompatVersionAvailable(), logStore.getMajorVersion(),
+              logStore.getMinorVersion());
     }
 
-    private static int policyComplianceToMetrics(
-            VerificationResult result, PolicyCompliance compliance) {
+    private static int policyComplianceToMetrics(VerificationResult result,
+                                                 PolicyCompliance compliance) {
         if (compliance == PolicyCompliance.COMPLY) {
             return CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_SUCCESS;
         } else if (result.getValidSCTs().size() == 0) {
             return CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAILURE_NO_SCTS_FOUND;
         } else if (compliance == PolicyCompliance.NOT_ENOUGH_SCTS
-                || compliance == PolicyCompliance.NOT_ENOUGH_DIVERSE_SCTS
-                || compliance == PolicyCompliance.NO_RFC6962_LOG) {
+                   || compliance == PolicyCompliance.NOT_ENOUGH_DIVERSE_SCTS
+                   || compliance == PolicyCompliance.NO_RFC6962_LOG) {
             return CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAILURE_SCTS_NOT_COMPLIANT;
         }
         return CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_UNKNOWN;
@@ -112,21 +174,24 @@ public final class StatsLogImpl implements StatsLog {
 
     @Override
     public void reportCTVerificationResult(LogStore store, VerificationResult result,
-            PolicyCompliance compliance, CertificateTransparencyVerificationReason reason) {
+                                           PolicyCompliance compliance,
+                                           CertificateTransparencyVerificationReason reason) {
         if (store.getState() == LogStore.State.NOT_FOUND
-                || store.getState() == LogStore.State.MALFORMED) {
+            || store.getState() == LogStore.State.MALFORMED) {
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED,
-                    CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_NO_LOG_LIST_AVAILABLE,
-                    reason.getId(), 0, 0, 0, 0, 0, 0, getUid());
+                  CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_NO_LOG_LIST_AVAILABLE,
+                  reason.getId(), store.getCompatVersion(), store.getMajorVersion(),
+                  store.getMinorVersion(), 0, 0, 0, getUid());
         } else if (store.getState() == LogStore.State.NON_COMPLIANT) {
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED,
-                    CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_LOG_LIST_NOT_COMPLIANT,
-                    reason.getId(), 0, 0, 0, 0, 0, 0, getUid());
+                  CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_LOG_LIST_NOT_COMPLIANT,
+                  reason.getId(), store.getCompatVersion(), store.getMajorVersion(),
+                  store.getMinorVersion(), 0, 0, 0, getUid());
         } else if (store.getState() == LogStore.State.COMPLIANT) {
             int comp = policyComplianceToMetrics(result, compliance);
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED, comp, reason.getId(),
-                    store.getCompatVersion(), store.getMajorVersion(), store.getMinorVersion(),
-                    result.numCertSCTs(), result.numOCSPSCTs(), result.numTlsSCTs(), getUid());
+                  store.getCompatVersion(), store.getMajorVersion(), store.getMinorVersion(),
+                  result.numCertSCTs(), result.numOCSPSCTs(), result.numTlsSCTs(), getUid());
         }
     }
 
@@ -151,7 +216,25 @@ public final class StatsLogImpl implements StatsLog {
     @Override
     public void reportBlocklistHit(CertBlocklistEntry entry) {
         write(CERTIFICATE_BLOCKLIST_BLOCK_REPORTED, blocklistOriginToMetrics(entry.getOrigin()),
-                entry.getIndex(), getUid());
+              entry.getIndex(), getUid());
+    }
+
+    @Override
+    public void reportCertificationValidationFailure(CertificateValidationFailureReason reason,
+                                                     int chainLength) {
+        write(CERTIFICATE_VALIDATION_FAILURE_REPORTED, reason.getId(), chainLength, getUid());
+    }
+
+    @Override
+    public void reportTlsEchHandshake(TlsEncryptedClientHelloHandshake handshake) {
+        write(
+            TLS_ENCRYPTED_CLIENT_HELLO_HANDSHAKE_REPORTED,
+            handshake.getResult().getMetricsValue(),
+            handshake.getUsageReason().getMetricsValue(),
+            handshake.getSkipReason().getMetricsValue(),
+            handshake.getFailureReason().getMetricsValue(),
+            handshake.getHandshakeDurationMillis(),
+            getUid());
     }
 
     private static final boolean sdkVersionBiggerThan32;
@@ -162,7 +245,7 @@ public final class StatsLogImpl implements StatsLog {
 
     @SuppressWarnings("NewApi")
     private void write(int atomId, boolean success, int protocol, int cipherSuite, int duration,
-            int source, int[] uids) {
+                       int source, int[] uids) {
         if (!sdkVersionBiggerThan32) {
             final ReflexiveStatsEvent.Builder builder = ReflexiveStatsEvent.newBuilder();
             builder.writeInt(atomId);
@@ -175,25 +258,33 @@ public final class StatsLogImpl implements StatsLog {
             builder.usePooledBuffer();
             ReflexiveStatsLog.write(builder.build());
         } else {
-            ConscryptStatsLog.write(
-                atomId, success, protocol, cipherSuite, duration, source, uids);
+            logQueue.offer(()
+                                   -> ConscryptStatsLog.write(atomId, success, protocol,
+                                                              cipherSuite, duration, source, uids));
         }
     }
 
     private void write(int atomId, int status, int loadedCompatVersion,
-            int minCompatVersionAvailable, int majorVersion, int minorVersion) {
-        ConscryptStatsLog.write(atomId, status, loadedCompatVersion,
-                minCompatVersionAvailable, majorVersion, minorVersion);
+                       int minCompatVersionAvailable, int majorVersion, int minorVersion) {
+        ConscryptStatsLog.write(atomId, status, loadedCompatVersion, minCompatVersionAvailable,
+                                majorVersion, minorVersion);
     }
 
     private void write(int atomId, int verificationResult, int verificationReason,
-            int policyCompatVersion, int majorVersion, int minorVersion, int numEmbeddedScts,
-            int numOcspScts, int numTlsScts, int uid) {
+                       int policyCompatVersion, int majorVersion, int minorVersion,
+                       int numEmbeddedScts, int numOcspScts, int numTlsScts, int uid) {
         ConscryptStatsLog.write(atomId, verificationResult, verificationReason, policyCompatVersion,
-                majorVersion, minorVersion, numEmbeddedScts, numOcspScts, numTlsScts, uid);
+                                majorVersion, minorVersion, numEmbeddedScts, numOcspScts,
+                                numTlsScts, uid);
     }
 
     private void write(int atomId, int origin, int index, int uid) {
         ConscryptStatsLog.write(atomId, origin, index, uid);
+    }
+
+    private void write(int atomId, int result, int usageReason, int skipReason, int failureReason,
+                       int handshakeDurationMillis, int uid) {
+        ConscryptStatsLog.write(atomId, result, usageReason, skipReason, failureReason,
+                                handshakeDurationMillis, uid);
     }
 }

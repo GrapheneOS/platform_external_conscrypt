@@ -19,6 +19,7 @@ package org.conscrypt;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
+
 import javax.crypto.NoSuchPaddingException;
 
 @Internal
@@ -48,8 +49,7 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
             case PKCS5PADDING:
                 return;
             default:
-                throw new NoSuchPaddingException(
-                        "Unsupported padding " + padding.toString());
+                throw new NoSuchPaddingException("Unsupported padding " + padding.toString());
         }
     }
 
@@ -123,8 +123,7 @@ public abstract class OpenSSLEvpCipherAES extends OpenSSLEvpCipher {
                 case 32: // AES 256
                     return;
                 default:
-                    throw new InvalidKeyException("Unsupported key size: " + keyLength
-                        + " bytes");
+                    throw new InvalidKeyException("Unsupported key size: " + keyLength + " bytes");
             }
         }
     }

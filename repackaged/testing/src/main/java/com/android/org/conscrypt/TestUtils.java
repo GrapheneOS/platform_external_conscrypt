@@ -19,6 +19,7 @@ package com.android.org.conscrypt;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import com.android.org.conscrypt.java.security.StandardNames;
@@ -59,6 +60,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
 import javax.net.ssl.SSLContext;
@@ -117,6 +124,14 @@ public final class TestUtils {
             return result;
         }
 
+        public ByteBuffer[] newRandomBufferArray(int arrayLength, int bufferSize) {
+            ByteBuffer[] result = new ByteBuffer[arrayLength];
+            for (int i = 0; i < arrayLength; i++) {
+                result[i] = newRandomBuffer(bufferSize);
+            }
+            return result;
+        }
+
         public ByteBuffer newRandomBuffer(int size) {
             byte[] data = new byte[size];
             random.nextBytes(data);
@@ -142,7 +157,7 @@ public final class TestUtils {
     static Provider getNonConscryptProviderFor(String type, String algorithm) {
         for (Provider p : Security.getProviders()) {
             if (!p.getClass().getPackage().getName().contains("conscrypt")
-                    && (p.getService(type, algorithm) != null)) {
+                && (p.getService(type, algorithm) != null)) {
                 return p;
             }
         }
@@ -165,7 +180,7 @@ public final class TestUtils {
 
     private static void assumeClassAvailable(String classname) {
         Assume.assumeTrue("Skipping test: " + classname + " unavailable",
-                isClassAvailable(classname));
+                          isClassAvailable(classname));
     }
 
     public static void assumeSNIHostnameAvailable() {
@@ -189,7 +204,8 @@ public final class TestUtils {
             // Ignored
         }
         Assume.assumeTrue("Skipping test: "
-                + "SSLParameters.setEndpointIdentificationAlgorithm unavailable", supported);
+                                  + "SSLParameters.setEndpointIdentificationAlgorithm unavailable",
+                          supported);
     }
 
     public static void assumeAEADAvailable() {
@@ -212,8 +228,7 @@ public final class TestUtils {
 
     public static void assumeAllowsUnsignedCrypto() {
         // The Oracle JRE disallows loading crypto providers from unsigned jars
-        Assume.assumeTrue(isAndroid()
-                || !System.getProperty("java.vm.name").contains("HotSpot"));
+        Assume.assumeTrue(isAndroid() || !System.getProperty("java.vm.name").contains("HotSpot"));
     }
 
     public static void assumeSHA2WithDSAAvailable() {
@@ -241,23 +256,22 @@ public final class TestUtils {
         }
     }
 
-    public static Provider getConscryptProvider(boolean isTlsV1Deprecated,
-            boolean isTlsV1Enabled) {
+    public static Provider getConscryptProvider(boolean isTlsV1Deprecated, boolean isTlsV1Enabled) {
         try {
             String defaultName = (String) conscryptClass("Platform")
-                .getDeclaredMethod("getDefaultProviderName")
-                .invoke(null);
+                                         .getDeclaredMethod("getDefaultProviderName")
+                                         .invoke(null);
             Constructor<?> c =
                     conscryptClass("OpenSSLProvider")
-                            .getDeclaredConstructor(String.class, Boolean.TYPE,
-                                String.class, Boolean.TYPE, Boolean.TYPE);
+                            .getDeclaredConstructor(String.class, Boolean.TYPE, String.class,
+                                                    Boolean.TYPE, Boolean.TYPE);
 
             if (!isClassAvailable("javax.net.ssl.X509ExtendedTrustManager")) {
-                return (Provider) c.newInstance(defaultName, false, "TLSv1.3",
-                    isTlsV1Deprecated, isTlsV1Enabled);
+                return (Provider) c.newInstance(defaultName, false, "TLSv1.3", isTlsV1Deprecated,
+                                                isTlsV1Enabled);
             } else {
-                return (Provider) c.newInstance(defaultName, true, "TLSv1.3",
-                    isTlsV1Deprecated, isTlsV1Enabled);
+                return (Provider) c.newInstance(defaultName, true, "TLSv1.3", isTlsV1Deprecated,
+                                                isTlsV1Enabled);
             }
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -303,7 +317,7 @@ public final class TestUtils {
         InputStream stream = openTestFile(resourceName);
         List<String[]> lines = new ArrayList<>();
         try (BufferedReader reader =
-                        new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                     new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.isEmpty() || line.startsWith("#")) {
@@ -320,7 +334,7 @@ public final class TestUtils {
         List<TestVector> result = new ArrayList<>();
         TestVector current = null;
         try (BufferedReader reader =
-                        new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                     new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
             while ((line = reader.readLine()) != null) {
@@ -338,8 +352,8 @@ public final class TestUtils {
                     current = new TestVector();
                     result.add(current);
                 } else if (current == null) {
-                    throw new IllegalStateException(
-                            "Vectors must start with a name: line " + lineNumber);
+                    throw new IllegalStateException("Vectors must start with a name: line "
+                                                    + lineNumber);
                 }
                 current.put(label, value);
             }
@@ -352,7 +366,8 @@ public final class TestUtils {
      */
     public static Class<?> conscryptClass(String simpleName) throws ClassNotFoundException {
         ClassNotFoundException ex = null;
-        for (String packageName : new String[] {"com.android.org.conscrypt", "com.android.com.android.org.conscrypt"}) {
+        for (String packageName :
+             new String[] {"com.android.org.conscrypt", "com.android.com.android.org.conscrypt"}) {
             String name = packageName + "." + simpleName;
             try {
                 return Class.forName(name);
@@ -372,8 +387,8 @@ public final class TestUtils {
         }
     }
 
-    public static SSLSocketFactory setUseEngineSocket(
-            SSLSocketFactory conscryptFactory, boolean useEngineSocket) {
+    public static SSLSocketFactory setUseEngineSocket(SSLSocketFactory conscryptFactory,
+                                                      boolean useEngineSocket) {
         try {
             Class<?> clazz = conscryptClass("Conscrypt");
             Method method =
@@ -385,12 +400,12 @@ public final class TestUtils {
         }
     }
 
-    public static SSLServerSocketFactory setUseEngineSocket(
-            SSLServerSocketFactory conscryptFactory, boolean useEngineSocket) {
+    public static SSLServerSocketFactory setUseEngineSocket(SSLServerSocketFactory conscryptFactory,
+                                                            boolean useEngineSocket) {
         try {
             Class<?> clazz = conscryptClass("Conscrypt");
-            Method method = clazz.getMethod(
-                    "setUseEngineSocket", SSLServerSocketFactory.class, boolean.class);
+            Method method = clazz.getMethod("setUseEngineSocket", SSLServerSocketFactory.class,
+                                            boolean.class);
             method.invoke(null, conscryptFactory, useEngineSocket);
             return conscryptFactory;
         } catch (Exception e) {
@@ -405,7 +420,8 @@ public final class TestUtils {
             boolean ssfDefault =
                     getBooleanField("OpenSSLServerSocketFactoryImpl", "useEngineSocketByDefault");
             if (sfDefault != ssfDefault) {
-                throw new IllegalStateException("Socket factory and server socket factory must\n"
+                throw new IllegalStateException(
+                        "Socket factory and server socket factory must\n"
                         + "use the same default implementation during testing");
             }
             return sfDefault;
@@ -570,8 +586,9 @@ public final class TestUtils {
      * Performs the initial TLS handshake between the two {@link SSLEngine} instances.
      */
     public static void doEngineHandshake(SSLEngine clientEngine, SSLEngine serverEngine,
-        ByteBuffer clientAppBuffer, ByteBuffer clientPacketBuffer, ByteBuffer serverAppBuffer,
-        ByteBuffer serverPacketBuffer, boolean beginHandshake) throws SSLException {
+                                         ByteBuffer clientAppBuffer, ByteBuffer clientPacketBuffer,
+                                         ByteBuffer serverAppBuffer, ByteBuffer serverPacketBuffer,
+                                         boolean beginHandshake) throws SSLException {
         if (beginHandshake) {
             clientEngine.beginHandshake();
             serverEngine.beginHandshake();
@@ -626,9 +643,9 @@ public final class TestUtils {
             assertEquals(serverPacketBuffer.position() - sTOcPos, clientResult.bytesConsumed());
             assertEquals(clientPacketBuffer.position() - cTOsPos, serverResult.bytesConsumed());
             assertEquals(clientAppBuffer.position() - clientAppReadBufferPos,
-                clientResult.bytesProduced());
+                         clientResult.bytesProduced());
             assertEquals(serverAppBuffer.position() - serverAppReadBufferPos,
-                serverResult.bytesProduced());
+                         serverResult.bytesProduced());
 
             clientPacketBuffer.compact();
             serverPacketBuffer.compact();
@@ -692,7 +709,8 @@ public final class TestUtils {
      * <p>
      * Throws an {@code IllegalArgumentException} if the input is malformed.
      */
-    public static byte[] decodeHex(String encoded, boolean allowSingleChar) throws IllegalArgumentException {
+    public static byte[] decodeHex(String encoded, boolean allowSingleChar)
+            throws IllegalArgumentException {
         return decodeHex(encoded.toCharArray(), allowSingleChar);
     }
 
@@ -713,7 +731,8 @@ public final class TestUtils {
      * <p>
      * Throws an {@code IllegalArgumentException} if the input is malformed.
      */
-    public static byte[] decodeHex(char[] encoded, boolean allowSingleChar) throws IllegalArgumentException {
+    public static byte[] decodeHex(char[] encoded, boolean allowSingleChar)
+            throws IllegalArgumentException {
         int resultLengthBytes = (encoded.length + 1) / 2;
         byte[] result = new byte[resultLengthBytes];
 
@@ -721,7 +740,8 @@ public final class TestUtils {
         int i = 0;
         if (allowSingleChar) {
             if ((encoded.length % 2) != 0) {
-                // Odd number of digits -- the first digit is the lower 4 bits of the first result byte.
+                // Odd number of digits -- the first digit is the lower 4 bits of the first result
+                // byte.
                 result[resultOffset++] = (byte) toDigit(encoded, i);
                 i++;
             }
@@ -751,8 +771,7 @@ public final class TestUtils {
             return 10 + (pseudoCodePoint - 'A');
         }
 
-        throw new IllegalArgumentException("Illegal char: " + str[offset] +
-                " at offset " + offset);
+        throw new IllegalArgumentException("Illegal char: " + str[offset] + " at offset " + offset);
     }
 
     private static final char[] HEX_CHARS = "0123456789abcdef".toCharArray();
@@ -780,8 +799,8 @@ public final class TestUtils {
             for (int i = 0; i < data.length; i += 3) {
                 int padding = (i + 2 < data.length) ? 0 : (i + 3 - data.length);
                 byte b1 = data[i];
-                byte b2 = padding >= 2 ? 0 : data[i+1];
-                byte b3 = padding >= 1 ? 0 : data[i+2];
+                byte b2 = padding >= 2 ? 0 : data[i + 1];
+                byte b3 = padding >= 1 ? 0 : data[i + 2];
 
                 char c1 = BASE64_ALPHABET.charAt((b1 & 0xFF) >>> 2);
                 char c2 = BASE64_ALPHABET.charAt(((b1 & 0x03) << 4) | ((b2 & 0xFF) >>> 4));
@@ -814,16 +833,16 @@ public final class TestUtils {
             int outputindex = 0;
             for (int i = 0; i < data.length(); i += 4) {
                 char c1 = data.charAt(i);
-                char c2 = data.charAt(i+1);
-                char c3 = (i+2 < data.length()) ? data.charAt(i+2) : 'A';
-                char c4 = (i+3 < data.length()) ? data.charAt(i+3) : 'A';
+                char c2 = data.charAt(i + 1);
+                char c3 = (i + 2 < data.length()) ? data.charAt(i + 2) : 'A';
+                char c4 = (i + 3 < data.length()) ? data.charAt(i + 3) : 'A';
 
-                byte b1 = (byte)
-                        (BASE64_ALPHABET.indexOf(c1) << 2 | BASE64_ALPHABET.indexOf(c2) >>> 4);
-                byte b2 = (byte)
-                        ((BASE64_ALPHABET.indexOf(c2) & 0x0F) << 4 | BASE64_ALPHABET.indexOf(c3) >>> 2);
-                byte b3 = (byte)
-                        ((BASE64_ALPHABET.indexOf(c3) & 0x03) << 6 | BASE64_ALPHABET.indexOf(c4));
+                byte b1 = (byte) (BASE64_ALPHABET.indexOf(c1) << 2
+                                  | BASE64_ALPHABET.indexOf(c2) >>> 4);
+                byte b2 = (byte) ((BASE64_ALPHABET.indexOf(c2) & 0x0F) << 4
+                                  | BASE64_ALPHABET.indexOf(c3) >>> 2);
+                byte b3 = (byte) ((BASE64_ALPHABET.indexOf(c3) & 0x03) << 6
+                                  | BASE64_ALPHABET.indexOf(c4));
 
                 output[outputindex++] = b1;
                 if (outputindex < output.length) {
@@ -903,6 +922,78 @@ public final class TestUtils {
             return defaultValue;
         } catch (ClassNotFoundException | IllegalAccessException | InvocationTargetException e) {
             throw new IllegalStateException("Reflection failure", e);
+        }
+    }
+
+    // Just a Runnable which can throw exceptions.
+    /**
+     * @hide This class is not part of the Android public SDK API
+     */
+    @FunctionalInterface
+    public interface ThrowingRunnable {
+        void run() throws Exception;
+    }
+
+    // Stress test a throwing Runnable with default counts and allowing exceptions,
+    // e.g. to ensure abuse of non-thread-safe code doesn't cause native crashes.
+    public static void stressTestAllowingExceptions(int threadCount, int iterationCount,
+                                                    ThrowingRunnable runnable) throws Exception {
+        stressTest(threadCount, iterationCount, true, runnable);
+    }
+
+    // Stress test a throwing Runnable with default counts, rethrowing any exceptions encountered.
+    public static void stressTest(int threadCount, int iterationCount, ThrowingRunnable runnable)
+            throws Exception {
+        stressTest(threadCount, iterationCount, false, runnable);
+    }
+
+    /**
+     * Stress test a throwing {@code Runnable} by running it multiple times in multiple threads.
+     * <p>
+     * Optionally allow exceptions - this is to allow for stress tests which abuse non-thread-safe
+     * classes where we are aware that the answers will be wrong and the code may throw but we
+     * wish to ensure that such misuse doesn't provoke any native crashes.
+     * <p>
+     * The test will time out after one minute.
+     * <p>
+     * TODO(prb): Now that we plan to use this more widely, it needs tests.
+     *
+     * @param threadCount     the number of concurrent threads to use
+     * @param iterationCount  number of iterations on each thread
+     * @param allowExceptions whether to allow exceptions
+     * @param runnable        a {@link ThrowingRunnable} containing the code to test
+     */
+    private static void stressTest(int threadCount, int iterationCount, boolean allowExceptions,
+                                   ThrowingRunnable runnable) throws Exception {
+        ExecutorService es = Executors.newFixedThreadPool(threadCount);
+
+        final CountDownLatch latch = new CountDownLatch(threadCount);
+        List<Future<Void>> futures = new ArrayList<>();
+
+        for (int i = 0; i < threadCount; i++) {
+            futures.add(es.submit(() -> {
+                // Try to make sure all the threads are ready first.
+                latch.countDown();
+                latch.await();
+
+                for (int j = 0; j < iterationCount; j++) {
+                    runnable.run();
+                }
+
+                return null;
+            }));
+        }
+        es.shutdown();
+        assertTrue("Timed out during stress test", es.awaitTermination(1, TimeUnit.MINUTES));
+
+        for (Future<Void> f : futures) {
+            try {
+                f.get();
+            } catch (ExecutionException exception) {
+                if (!allowExceptions) {
+                    throw exception;
+                }
+            }
         }
     }
 }

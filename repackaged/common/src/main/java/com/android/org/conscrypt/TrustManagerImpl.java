@@ -35,6 +35,8 @@
 
 package com.android.org.conscrypt;
 
+import com.android.org.conscrypt.metrics.CertificateValidationFailureReason;
+
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.Socket;
@@ -62,6 +64,7 @@ import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -72,18 +75,26 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.X509ExtendedTrustManager;
 
 /**
- *
  * TrustManager implementation. The implementation is based on CertPathValidator
- * PKIX and CertificateFactory X509 implementations. This implementations should
+ * PKIX and CertificateFactory X509 implementations. These implementations should
  * be provided by some certification provider.
  *
  * @see javax.net.ssl.X509ExtendedTrustManager
+ * @see com.android.org.conscrypt.ConscryptX509TrustManager
  * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.
+FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @Internal
-public final class TrustManagerImpl extends X509ExtendedTrustManager {
+@SuppressWarnings("CustomX509TrustManager")
+public final class TrustManagerImpl
+        extends X509ExtendedTrustManager implements ConscryptX509TrustManager {
     private static final Logger logger = Logger.getLogger(TrustManagerImpl.class.getName());
+    /** RFC 5280 recommends maxPathLength defaults; 10 untrusted + anchors is generous. */
+    private static final int MAX_UNTRUSTED_CHAIN_LENGTH = 20;
+    /** Hard cap on DFS node visits across all backtracking branches. */
+    private static final int MAX_PATH_BUILD_ITERATIONS = 2048;
 
     /**
      * Comparator used for ordering trust anchors during certificate path building.
@@ -104,6 +115,15 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * The CertPinManager, which validates the chain against a host-to-pin mapping
      */
     private final CertPinManager pinManager;
+
+    /**
+     * The ConscryptNetworkSecurityPolicy associated with this TrustManager.
+     *
+     * The policy is used to decide if various mechanisms should be enabled,
+     * mostly based on the process configuration and the hostname queried. The
+     * policy is aligned with Android's libcore NetworkSecurityPolicy.
+     */
+    private ConscryptNetworkSecurityPolicy policy;
 
     /**
      * The backing store for the AndroidCAStore if non-null. This will
@@ -157,14 +177,8 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
     }
 
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
-    public TrustManagerImpl(
-            KeyStore keyStore, CertPinManager manager, ConscryptCertStore certStore) {
-        this(keyStore, manager, certStore, null, null);
-    }
-
-    private TrustManagerImpl(KeyStore keyStore, CertPinManager manager,
-            ConscryptCertStore certStore, CertBlocklist blocklist,
-            com.android.org.conscrypt.ct.CertificateTransparency ct) {
+    public TrustManagerImpl(KeyStore keyStore, CertPinManager manager,
+                            ConscryptCertStore certStore) {
         CertPathValidator validatorLocal = null;
         CertificateFactory factoryLocal = null;
         KeyStore rootKeyStoreLocal = null;
@@ -178,7 +192,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
 
             // if we have an AndroidCAStore, we will lazily load CAs
             if ("AndroidCAStore".equals(keyStore.getType())
-                    && Platform.supportsConscryptCertStore()) {
+                && Platform.supportsConscryptCertStore()) {
                 rootKeyStoreLocal = keyStore;
                 trustedCertificateStoreLocal =
                         (certStore != null) ? certStore : Platform.newDefaultCertStore();
@@ -186,19 +200,12 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
             } else {
                 trustedCertificateStoreLocal = certStore;
                 acceptedIssuersLocal = acceptedIssuers(keyStore);
-                trustedCertificateIndexLocal
-                        = new TrustedCertificateIndex(trustAnchors(acceptedIssuersLocal));
+                trustedCertificateIndexLocal =
+                        new TrustedCertificateIndex(trustAnchors(acceptedIssuersLocal));
             }
 
         } catch (Exception e) {
             errLocal = e;
-        }
-
-        if (ct == null) {
-            ct = Platform.newDefaultCertificateTransparency();
-        }
-        if (blocklist == null) {
-            blocklist = Platform.newDefaultBlocklist();
         }
 
         this.pinManager = manager;
@@ -210,8 +217,32 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
         this.intermediateIndex = new TrustedCertificateIndex();
         this.acceptedIssuers = acceptedIssuersLocal;
         this.err = errLocal;
-        this.blocklist = blocklist;
-        this.ct = ct;
+        this.policy = ConscryptNetworkSecurityPolicy.getDefault();
+        this.blocklist = Platform.newDefaultBlocklist();
+        this.ct = Platform.newDefaultCertificateTransparency(new Supplier<NetworkSecurityPolicy>() {
+            @Override
+            public NetworkSecurityPolicy get() {
+                return policy;
+            }
+        });
+    }
+
+    @android.annotation.FlaggedApi(
+            com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED)
+    @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+    @Override
+    public void
+    setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
+        this.policy = policy;
+    }
+
+    @android.annotation.FlaggedApi(
+            com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED)
+    @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+    @Override
+    public ConscryptNetworkSecurityPolicy
+    getNetworkSecurityPolicy() {
+        return policy;
     }
 
     @SuppressWarnings("JdkObsolete") // KeyStore#aliases is the only API available
@@ -259,9 +290,9 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * For backward compatibility with older Android API that used String for the hostname only.
      */
     public List<X509Certificate> checkClientTrusted(X509Certificate[] chain, String authType,
-            String hostname) throws CertificateException {
+                                                    String hostname) throws CertificateException {
         return checkTrusted(chain, null /* ocspData */, null /* tlsSctData */, authType, hostname,
-                true);
+                            true);
     }
 
     private static SSLSession getHandshakeSessionOrThrow(SSLSocket sslSocket)
@@ -309,10 +340,11 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      */
     @android.compat.annotation.UnsupportedAppUsage
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
-    public List<X509Certificate> checkServerTrusted(
-            X509Certificate[] chain, String authType, String hostname) throws CertificateException {
+    @Override
+    public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, String authType,
+                                                    String hostname) throws CertificateException {
         return checkTrusted(chain, null /* ocspData */, null /* tlsSctData */, authType, hostname,
-                false);
+                            false);
     }
 
     /**
@@ -320,11 +352,12 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * Socket (e.g., Cronet).
      */
     @android.annotation.FlaggedApi(com.android.org.conscrypt.flags.Flags
-                    .FLAG_CERTIFICATE_TRANSPARENCY_CHECKSERVERTRUSTED_API)
+                                           .FLAG_CERTIFICATE_TRANSPARENCY_CHECKSERVERTRUSTED_API)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+    @Override
     public List<X509Certificate>
     checkServerTrusted(X509Certificate[] chain, byte[] ocspData, byte[] tlsSctData, String authType,
-            String hostname) throws CertificateException {
+                       String hostname) throws CertificateException {
         return checkTrusted(chain, ocspData, tlsSctData, authType, hostname, false);
     }
 
@@ -334,8 +367,9 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * Throws {@link CertificateException} when no trusted chain can be found from {@code certs}.
      */
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
-    public List<X509Certificate> getTrustedChainForServer(
-            X509Certificate[] certs, String authType, Socket socket) throws CertificateException {
+    public List<X509Certificate> getTrustedChainForServer(X509Certificate[] certs, String authType,
+                                                          Socket socket)
+            throws CertificateException {
         SSLSession session = null;
         SSLParameters parameters = null;
         if (socket instanceof SSLSocket) {
@@ -353,13 +387,14 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      */
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> getTrustedChainForServer(X509Certificate[] certs, String authType,
-            SSLEngine engine) throws CertificateException {
+                                                          SSLEngine engine)
+            throws CertificateException {
         SSLSession session = engine.getHandshakeSession();
         if (session == null) {
             throw new CertificateException("Not in handshake; no session available");
         }
         return checkTrusted(certs, authType, session, engine.getSSLParameters(),
-                false /* client auth */);
+                            false /* client auth */);
     }
 
     @Override
@@ -381,7 +416,8 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * the certificates used for making the trust decision.
      */
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, String authType,
-            SSLSession session) throws CertificateException {
+                                                    SSLSession session)
+            throws CertificateException {
         return checkTrusted(chain, authType, session, null, false /* client auth */);
     }
 
@@ -395,8 +431,8 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
     }
 
     private List<X509Certificate> checkTrusted(X509Certificate[] certs, String authType,
-            SSLSession session, SSLParameters parameters, boolean clientAuth)
-                    throws CertificateException {
+                                               SSLSession session, SSLParameters parameters,
+                                               boolean clientAuth) throws CertificateException {
         byte[] ocspData = null;
         byte[] tlsSctData = null;
         String hostname = null;
@@ -434,7 +470,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
                     ocspResponses = (List<byte[]>) rawResponses;
                 }
             } catch (NoSuchMethodException | SecurityException | IllegalAccessException
-                    | IllegalArgumentException ignored) {
+                     | IllegalArgumentException ignored) {
                 // Method not available, fall through and return null
             } catch (InvocationTargetException e) {
                 throw new RuntimeException(e.getCause());
@@ -456,14 +492,15 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
 
         byte[] data = null;
         try {
-            Method m_getTlsSctData = session.getClass().getDeclaredMethod("getPeerSignedCertificateTimestamp");
+            Method m_getTlsSctData =
+                    session.getClass().getDeclaredMethod("getPeerSignedCertificateTimestamp");
             m_getTlsSctData.setAccessible(true);
             Object rawData = m_getTlsSctData.invoke(session);
             if (rawData instanceof byte[]) {
                 data = (byte[]) rawData;
             }
         } catch (NoSuchMethodException | SecurityException | IllegalAccessException
-                | IllegalArgumentException ignored) {
+                 | IllegalArgumentException ignored) {
             // Method not available, fall through and return null
         } catch (InvocationTargetException e) {
             throw new RuntimeException(e.getCause());
@@ -472,8 +509,8 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
     }
 
     private List<X509Certificate> checkTrusted(X509Certificate[] certs, byte[] ocspData,
-            byte[] tlsSctData, String authType, String host, boolean clientAuth)
-            throws CertificateException {
+                                               byte[] tlsSctData, String authType, String host,
+                                               boolean clientAuth) throws CertificateException {
         if (certs == null || certs.length == 0 || authType == null || authType.isEmpty()) {
             throw new IllegalArgumentException("null or zero-length parameter");
         }
@@ -495,8 +532,9 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
             untrustedChain.add(leaf);
         }
         used.add(leaf);
+        int[] budget = { MAX_PATH_BUILD_ITERATIONS };
         return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                untrustedChain, trustedChain, used);
+                untrustedChain, trustedChain, used, budget);
     }
 
     /**
@@ -523,9 +561,20 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * for trust decisions (e.g. showing the user a click through page based on the specific error).
      */
     private List<X509Certificate> checkTrustedRecursive(X509Certificate[] certs, byte[] ocspData,
-            byte[] tlsSctData, String host, boolean clientAuth,
-            List<X509Certificate> untrustedChain, List<TrustAnchor> trustAnchorChain,
-            Set<X509Certificate> used) throws CertificateException {
+                                                        byte[] tlsSctData, String host,
+                                                        boolean clientAuth,
+                                                        List<X509Certificate> untrustedChain,
+                                                        List<TrustAnchor> trustAnchorChain,
+                                                        Set<X509Certificate> used,
+                                                        int[] budget)
+            throws CertificateException {
+        if (--budget[0] < 0) {
+            throw new CertificateException("Path-building iteration limit exceeded");
+        }
+        if (untrustedChain.size() > MAX_UNTRUSTED_CHAIN_LENGTH) {
+            throw new CertificateException("Certificate chain too long");
+        }
+
         CertificateException lastException = null;
         X509Certificate current;
         if (trustAnchorChain.isEmpty()) {
@@ -540,7 +589,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
         // 1. If the current certificate in the chain is self-signed verify the chain as is.
         if (current.getIssuerDN().equals(current.getSubjectDN())) {
             return verifyChain(untrustedChain, trustAnchorChain, host, clientAuth, ocspData,
-                    tlsSctData);
+                               tlsSctData);
         }
 
         // 2. Try building a chain via any trust anchors that issued the current certificate.
@@ -561,7 +610,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
             trustAnchorChain.add(anchor);
             try {
                 return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                        untrustedChain, trustAnchorChain, used);
+                                             untrustedChain, trustAnchorChain, used, budget);
             } catch (CertificateException ex) {
                 lastException = ex;
             }
@@ -576,7 +625,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
         if (!trustAnchorChain.isEmpty()) {
             if (!seenIssuer) {
                 return verifyChain(untrustedChain, trustAnchorChain, host, clientAuth, ocspData,
-                        tlsSctData);
+                                   tlsSctData);
             }
 
             // Otherwise all chains based on the current trust anchor were rejected, fail.
@@ -598,15 +647,17 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
                     candidateIssuer.checkValidity();
                     ChainStrengthAnalyzer.checkCert(candidateIssuer);
                 } catch (CertificateException ex) {
-                    lastException = new CertificateException("Unacceptable certificate: "
-                            + candidateIssuer.getSubjectX500Principal(), ex);
+                    lastException = new CertificateException(
+                            "Unacceptable certificate: "
+                                    + candidateIssuer.getSubjectX500Principal(),
+                            ex);
                     continue;
                 }
                 used.add(candidateIssuer);
                 untrustedChain.add(candidateIssuer);
                 try {
                     return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                            untrustedChain, trustAnchorChain, used);
+                                                 untrustedChain, trustAnchorChain, used, budget);
                 } catch (CertificateException ex) {
                     lastException = ex;
                 }
@@ -629,7 +680,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
             untrustedChain.add(intermediateCert);
             try {
                 return checkTrustedRecursive(certs, ocspData, tlsSctData, host, clientAuth,
-                        untrustedChain, trustAnchorChain, used);
+                                             untrustedChain, trustAnchorChain, used, budget);
             } catch (CertificateException ex) {
                 lastException = ex;
             }
@@ -646,18 +697,20 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
         // 7. If no errors were encountered above then verifyChain was never called because it was
         // not possible to build a valid chain to a trusted certificate.
         CertPath certPath = factory.generateCertPath(untrustedChain);
+        Platform.getStatsLog().reportCertificationValidationFailure(
+                CertificateValidationFailureReason.NO_TRUST_ANCHOR, certs.length);
         throw new CertificateException(new CertPathValidatorException(
                 "Trust anchor for certification path not found.", null, certPath, -1));
     }
 
     private List<X509Certificate> verifyChain(List<X509Certificate> untrustedChain,
-            List<TrustAnchor> trustAnchorChain, String host, boolean clientAuth, byte[] ocspData,
-            byte[] tlsSctData)
-            throws CertificateException {
+                                              List<TrustAnchor> trustAnchorChain, String host,
+                                              boolean clientAuth, byte[] ocspData,
+                                              byte[] tlsSctData) throws CertificateException {
         try {
             // build the cert path from the list of certs sans trust anchors
-            // TODO: check whether this is slow and should be replaced by a minimalistic CertPath impl
-            // since we already have built the path.
+            // TODO: check whether this is slow and should be replaced by a minimalistic CertPath
+            // impl since we already have built the path.
             CertPath certPath = factory.generateCertPath(untrustedChain);
 
             // Check that there are at least some trust anchors
@@ -680,7 +733,8 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
             }
 
             // Check Certificate Transparency (if required).
-            if (!clientAuth && host != null && ct != null && ct.isCTVerificationRequired(host)) {
+            if (!clientAuth && host != null && ct != null
+                && policy.isCertificateTransparencyVerificationRequired(host)) {
                 ct.checkCT(wholeChain, ocspData, tlsSctData, host);
             }
 
@@ -782,7 +836,6 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
         return sortedAnchors;
     }
 
-
     /**
      * Comparator for sorting {@link TrustAnchor}s using a {@link CertificatePriorityComparator}.
      */
@@ -812,7 +865,6 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * clients, this includes anyExtendedKeyUsage and clientAuth.
      */
     private static class ExtendedKeyUsagePKIXCertPathChecker extends PKIXCertPathChecker {
-
         private static final String EKU_OID = "2.5.29.37";
 
         private static final String EKU_anyExtendedKeyUsage = "2.5.29.37.0";
@@ -910,8 +962,7 @@ public final class TrustManagerImpl extends X509ExtendedTrustManager {
      * Find all possible issuing trust anchors of {@code cert}.
      */
     private Set<TrustAnchor> findAllTrustAnchorsByIssuerAndSignature(X509Certificate cert) {
-        Set<TrustAnchor> indexedAnchors =
-                trustedCertificateIndex.findAllByIssuerAndSignature(cert);
+        Set<TrustAnchor> indexedAnchors = trustedCertificateIndex.findAllByIssuerAndSignature(cert);
         if (!indexedAnchors.isEmpty() || trustedCertificateStore == null) {
             return indexedAnchors;
         }

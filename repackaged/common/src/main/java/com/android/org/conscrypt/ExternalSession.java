@@ -21,6 +21,7 @@ import java.security.Principal;
 import java.security.cert.Certificate;
 import java.util.HashMap;
 import java.util.List;
+
 import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.SSLSessionBindingEvent;
@@ -209,6 +210,16 @@ final class ExternalSession implements ConscryptSession {
             SSLSessionBindingListener listener = (SSLSessionBindingListener) old;
             listener.valueUnbound(new SSLSessionBindingEvent(session, name));
         }
+    }
+
+    @Override
+    public String[] getPeerSupportedSignatureAlgorithms() {
+        return provider.provideSession().getPeerSupportedSignatureAlgorithms();
+    }
+
+    @Override
+    public String[] getLocalSupportedSignatureAlgorithms() {
+        return provider.provideSession().getLocalSupportedSignatureAlgorithms();
     }
 
     /**

@@ -16,8 +16,9 @@
 
 package org.conscrypt;
 
-import static java.lang.Math.min;
 import static org.conscrypt.Preconditions.checkArgument;
+
+import static java.lang.Math.min;
 
 import java.nio.ByteBuffer;
 

@@ -21,6 +21,9 @@ import static com.android.org.conscrypt.HpkeSuite.AEAD_AES_256_GCM;
 import static com.android.org.conscrypt.HpkeSuite.AEAD_CHACHA20POLY1305;
 import static com.android.org.conscrypt.HpkeSuite.KDF_HKDF_SHA256;
 import static com.android.org.conscrypt.HpkeSuite.KEM_DHKEM_X25519_HKDF_SHA256;
+import static com.android.org.conscrypt.HpkeSuite.KEM_MLKEM_1024;
+import static com.android.org.conscrypt.HpkeSuite.KEM_MLKEM_768;
+import static com.android.org.conscrypt.HpkeSuite.KEM_XWING;
 
 import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
@@ -37,7 +40,7 @@ import javax.crypto.BadPaddingException;
  * @hide This class is not part of the Android public SDK API
  */
 @Internal
-public class HpkeImpl implements HpkeSpi {
+public abstract class HpkeImpl implements HpkeSpi {
     private final HpkeSuite hpkeSuite;
 
     private NativeRef.EVP_HPKE_CTX ctx;
@@ -47,19 +50,17 @@ public class HpkeImpl implements HpkeSpi {
         this.hpkeSuite = hpkeSuite;
     }
 
+    abstract byte[] getRecipientPublicKeyBytes(PublicKey recipientKey) throws InvalidKeyException;
+
     @Override
     public void engineInitSender(PublicKey recipientKey, byte[] info, PrivateKey senderKey,
-            byte[] psk, byte[] psk_id) throws InvalidKeyException {
+                                 byte[] psk, byte[] psk_id) throws InvalidKeyException {
         checkNotInitialised();
         checkArgumentsForBaseModeOnly(senderKey, psk, psk_id);
         if (recipientKey == null) {
             throw new InvalidKeyException("null recipient key");
-        } else if (!(recipientKey instanceof OpenSSLX25519PublicKey)) {
-            throw new InvalidKeyException(
-                    "Unsupported recipient key class: " + recipientKey.getClass());
         }
-        final byte[] recipientKeyBytes = ((OpenSSLX25519PublicKey) recipientKey).getU();
-
+        final byte[] recipientKeyBytes = getRecipientPublicKeyBytes(recipientKey);
         final Object[] result = NativeCrypto.EVP_HPKE_CTX_setup_base_mode_sender(
                 hpkeSuite, recipientKeyBytes, info);
         ctx = (NativeRef.EVP_HPKE_CTX) result[0];
@@ -68,19 +69,15 @@ public class HpkeImpl implements HpkeSpi {
 
     @Override
     public void engineInitSenderForTesting(PublicKey recipientKey, byte[] info,
-            PrivateKey senderKey, byte[] psk, byte[] psk_id, byte[] sKe)
-            throws InvalidKeyException {
+                                           PrivateKey senderKey, byte[] psk, byte[] psk_id,
+                                           byte[] sKe) throws InvalidKeyException {
         checkNotInitialised();
         Objects.requireNonNull(sKe);
         checkArgumentsForBaseModeOnly(senderKey, psk, psk_id);
         if (recipientKey == null) {
             throw new InvalidKeyException("null recipient key");
-        } else if (!(recipientKey instanceof OpenSSLX25519PublicKey)) {
-            throw new InvalidKeyException(
-                    "Unsupported recipient key class: " + recipientKey.getClass());
         }
-        final byte[] recipientKeyBytes = ((OpenSSLX25519PublicKey) recipientKey).getU();
-
+        final byte[] recipientKeyBytes = getRecipientPublicKeyBytes(recipientKey);
         final Object[] result =
                 NativeCrypto.EVP_HPKE_CTX_setup_base_mode_sender_with_seed_for_testing(
                         hpkeSuite, recipientKeyBytes, info, sKe);
@@ -88,9 +85,12 @@ public class HpkeImpl implements HpkeSpi {
         encapsulated = (byte[]) result[1];
     }
 
+    abstract byte[] getPrivateRecipientKeyBytes(PrivateKey recipientKey) throws InvalidKeyException;
+
     @Override
     public void engineInitRecipient(byte[] encapsulated, PrivateKey recipientKey, byte[] info,
-            PublicKey senderKey, byte[] psk, byte[] psk_id) throws InvalidKeyException {
+                                    PublicKey senderKey, byte[] psk, byte[] psk_id)
+            throws InvalidKeyException {
         checkNotInitialised();
         checkArgumentsForBaseModeOnly(senderKey, psk, psk_id);
         Preconditions.checkNotNull(encapsulated, "null encapsulated data");
@@ -100,12 +100,8 @@ public class HpkeImpl implements HpkeSpi {
 
         if (recipientKey == null) {
             throw new InvalidKeyException("null recipient key");
-        } else if (!(recipientKey instanceof OpenSSLX25519PrivateKey)) {
-            throw new InvalidKeyException(
-                    "Unsupported recipient key class: " + recipientKey.getClass());
         }
-        final byte[] recipientKeyBytes = ((OpenSSLX25519PrivateKey) recipientKey).getU();
-
+        final byte[] recipientKeyBytes = getPrivateRecipientKeyBytes(recipientKey);
         ctx = (NativeRef.EVP_HPKE_CTX) NativeCrypto.EVP_HPKE_CTX_setup_base_mode_recipient(
                 hpkeSuite, recipientKeyBytes, encapsulated, info);
     }
@@ -134,8 +130,8 @@ public class HpkeImpl implements HpkeSpi {
         checkInitialised();
         long maxLength = hpkeSuite.getKdf().maxExportLength();
         if (length < 0 || length > maxLength) {
-            throw new IllegalArgumentException(
-                    "Export length must be between 0 and " + maxLength + ", but was " + length);
+            throw new IllegalArgumentException("Export length must be between 0 and " + maxLength
+                                               + ", but was " + length);
         }
         return NativeCrypto.EVP_HPKE_CTX_export(ctx, exporterContext, length);
     }
@@ -183,31 +179,198 @@ public class HpkeImpl implements HpkeSpi {
         return encapsulated;
     }
 
+    private static class HpkeX25519Impl extends HpkeImpl {
+        private HpkeX25519Impl(HpkeSuite hpkeSuite) {
+            super(hpkeSuite);
+        }
+
+        @Override
+        byte[] getRecipientPublicKeyBytes(PublicKey recipientKey) throws InvalidKeyException {
+            if (!(recipientKey instanceof OpenSSLX25519PublicKey)) {
+                throw new InvalidKeyException("Unsupported recipient key class: "
+                                              + recipientKey.getClass());
+            }
+            return ((OpenSSLX25519PublicKey) recipientKey).getU();
+        }
+
+        @Override
+        byte[] getPrivateRecipientKeyBytes(PrivateKey recipientKey) throws InvalidKeyException {
+            if (!(recipientKey instanceof OpenSSLX25519PrivateKey)) {
+                throw new InvalidKeyException("Unsupported recipient private key class: "
+                                              + recipientKey.getClass());
+            }
+            return ((OpenSSLX25519PrivateKey) recipientKey).getU();
+        }
+    }
+
     /**
+     * Implementation of X25519/HKDF_SHA256/AES_128_GCM.
      * @hide This class is not part of the Android public SDK API
      */
-    public static class X25519_AES_128 extends HpkeImpl {
+    public static class X25519_AES_128 extends HpkeX25519Impl {
         public X25519_AES_128() {
             super(new HpkeSuite(KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
         }
     }
 
     /**
+     * Implementation of X25519/HKDF_SHA256/AES_256_GCM.
      * @hide This class is not part of the Android public SDK API
      */
-    public static class X25519_AES_256 extends HpkeImpl {
+    public static class X25519_AES_256 extends HpkeX25519Impl {
         public X25519_AES_256() {
             super(new HpkeSuite(KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
         }
     }
 
     /**
+     * Implementation of X25519/HKDF_SHA256/CHACHA20_POLY1305.
      * @hide This class is not part of the Android public SDK API
      */
-    public static class X25519_CHACHA20 extends HpkeImpl {
+    public static class X25519_CHACHA20 extends HpkeX25519Impl {
         public X25519_CHACHA20() {
-            super(new HpkeSuite(
-                    KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));
+            super(new HpkeSuite(KEM_DHKEM_X25519_HKDF_SHA256, KDF_HKDF_SHA256,
+                                AEAD_CHACHA20POLY1305));
+        }
+    }
+
+    private static final OpenSslXwingKeyFactory xwingKeyFactory = new OpenSslXwingKeyFactory();
+
+    private static class HpkeXwingImpl extends HpkeImpl {
+        HpkeXwingImpl(HpkeSuite hpkeSuite) {
+            super(hpkeSuite);
+        }
+
+        @Override
+        byte[] getRecipientPublicKeyBytes(PublicKey publicKey) throws InvalidKeyException {
+            Key translatedKey = xwingKeyFactory.engineTranslateKey(publicKey);
+            if (!(translatedKey instanceof OpenSslXwingPublicKey)) {
+                throw new IllegalStateException("Unexpected public key class");
+            }
+            return ((OpenSslXwingPublicKey) translatedKey).getRaw();
+        }
+
+        @Override
+        byte[] getPrivateRecipientKeyBytes(PrivateKey recipientKey) throws InvalidKeyException {
+            Key translatedKey = xwingKeyFactory.engineTranslateKey(recipientKey);
+            if (!(translatedKey instanceof OpenSslXwingPrivateKey)) {
+                throw new IllegalStateException("Unexpected private key class");
+            }
+            return ((OpenSslXwingPrivateKey) translatedKey).getRaw();
+        }
+    }
+
+    /**
+     * Implementation of XWING/HKDF_SHA256/AES_128_GCM.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class XwingHkdfSha256Aes128Gcm extends HpkeXwingImpl {
+        public XwingHkdfSha256Aes128Gcm() {
+            super(new HpkeSuite(KEM_XWING, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
+        }
+    }
+
+    /**
+     * Implementation of XWING/HKDF_SHA256/AES_256_GCM.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class XwingHkdfSha256Aes256Gcm extends HpkeXwingImpl {
+        public XwingHkdfSha256Aes256Gcm() {
+            super(new HpkeSuite(KEM_XWING, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
+        }
+    }
+
+    /**
+     * Implementation of XWING/HKDF_SHA256/CHACHA20_POLY1305.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class XwingHkdfSha256ChaCha20Poly1305 extends HpkeXwingImpl {
+        public XwingHkdfSha256ChaCha20Poly1305() {
+            super(new HpkeSuite(KEM_XWING, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));
+        }
+    }
+
+    private static class HpkeMlKemImpl extends HpkeImpl {
+        HpkeMlKemImpl(HpkeSuite hpkeSuite) {
+            super(hpkeSuite);
+        }
+
+        @Override
+        byte[] getRecipientPublicKeyBytes(PublicKey publicKey) throws InvalidKeyException {
+            if (!(publicKey instanceof OpenSslMlKemPublicKey)) {
+                throw new InvalidKeyException("Unsupported recipient key class: "
+                                              + publicKey.getClass());
+            }
+            return ((OpenSslMlKemPublicKey) publicKey).getRaw();
+        }
+
+        @Override
+        byte[] getPrivateRecipientKeyBytes(PrivateKey recipientKey) throws InvalidKeyException {
+            if (!(recipientKey instanceof OpenSslMlKemPrivateKey)) {
+                throw new InvalidKeyException("Unsupported recipient private key class: "
+                                              + recipientKey.getClass());
+            }
+            return ((OpenSslMlKemPrivateKey) recipientKey).getSeed();
+        }
+    }
+
+    /**
+     * Implementation of MLKEM_768/HKDF_SHA256/AES_128_GCM.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class MlKem768HkdfSha256Aes128Gcm extends HpkeMlKemImpl {
+        public MlKem768HkdfSha256Aes128Gcm() {
+            super(new HpkeSuite(KEM_MLKEM_768, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
+        }
+    }
+
+    /**
+     * Implementation of MLKEM_768/HKDF_SHA256/AES_256_GCM.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class MlKem768HkdfSha256Aes256Gcm extends HpkeMlKemImpl {
+        public MlKem768HkdfSha256Aes256Gcm() {
+            super(new HpkeSuite(KEM_MLKEM_768, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
+        }
+    }
+
+    /**
+     * Implementation of MLKEM_768/HKDF_SHA256/CHACHA20_POLY1305.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class MlKem768HkdfSha256ChaCha20Poly1305 extends HpkeMlKemImpl {
+        public MlKem768HkdfSha256ChaCha20Poly1305() {
+            super(new HpkeSuite(KEM_MLKEM_768, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));
+        }
+    }
+
+    /**
+     * Implementation of MLKEM_1024/HKDF_SHA256/AES_128_GCM.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class MlKem1024HkdfSha256Aes128Gcm extends HpkeMlKemImpl {
+        public MlKem1024HkdfSha256Aes128Gcm() {
+            super(new HpkeSuite(KEM_MLKEM_1024, KDF_HKDF_SHA256, AEAD_AES_128_GCM));
+        }
+    }
+
+    /**
+     * Implementation of MLKEM_1024/HKDF_SHA256/AES_256_GCM.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class MlKem1024HkdfSha256Aes256Gcm extends HpkeMlKemImpl {
+        public MlKem1024HkdfSha256Aes256Gcm() {
+            super(new HpkeSuite(KEM_MLKEM_1024, KDF_HKDF_SHA256, AEAD_AES_256_GCM));
+        }
+    }
+
+    /**
+     * Implementation of MLKEM_1024/HKDF_SHA256/CHACHA20_POLY1305.
+     * @hide This class is not part of the Android public SDK API
+     */
+    public static class MlKem1024HkdfSha256ChaCha20Poly1305 extends HpkeMlKemImpl {
+        public MlKem1024HkdfSha256ChaCha20Poly1305() {
+            super(new HpkeSuite(KEM_MLKEM_1024, KDF_HKDF_SHA256, AEAD_CHACHA20POLY1305));
         }
     }
 }

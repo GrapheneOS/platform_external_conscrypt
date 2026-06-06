@@ -23,6 +23,7 @@ import com.android.org.conscrypt.ct.PolicyCompliance;
 import com.android.org.conscrypt.ct.VerificationResult;
 
 /**
+ * Noop class for stats logging
  * @hide This class is not part of the Android public SDK API
  */
 @Internal
@@ -32,13 +33,19 @@ public class NoopStatsLog implements StatsLog {
         return INSTANCE;
     }
 
-    public void countTlsHandshake(
-            boolean success, String protocol, String cipherSuite, long duration) {}
+    public void countTlsHandshake(boolean success, String protocol, String cipherSuite,
+                                  long duration) {}
 
     public void updateCTLogListStatusChanged(LogStore logStore) {}
 
     public void reportCTVerificationResult(LogStore logStore, VerificationResult result,
-            PolicyCompliance compliance, CertificateTransparencyVerificationReason reason) {}
+                                           PolicyCompliance compliance,
+                                           CertificateTransparencyVerificationReason reason) {}
 
     public void reportBlocklistHit(CertBlocklistEntry entry) {}
+
+    public void reportCertificationValidationFailure(CertificateValidationFailureReason reason,
+                                                     int chainLength) {}
+
+    public void reportTlsEchHandshake(TlsEncryptedClientHelloHandshake handshake) {}
 }

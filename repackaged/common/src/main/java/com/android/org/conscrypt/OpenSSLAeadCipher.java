@@ -25,7 +25,7 @@ import java.security.InvalidKeyException;
 import java.security.SecureRandom;
 import java.security.spec.AlgorithmParameterSpec;
 import java.util.Arrays;
-import java.util.logging.Logger;
+
 import javax.crypto.BadPaddingException;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
@@ -37,8 +37,6 @@ import javax.crypto.spec.IvParameterSpec;
  */
 @Internal
 public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
-    private static final Logger logger = Logger.getLogger(OpenSSLAeadCipher.class.getName());
-
     /**
      * Controls whether no-copy optimizations for direct ByteBuffers are enabled.
      */
@@ -49,11 +47,6 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
      * full-length tags (128-bits or 16 octets).
      */
     static final int DEFAULT_TAG_SIZE_BITS = 16 * 8;
-
-    /**
-     * Keeps track of the last used block size.
-     */
-    private static int lastGlobalMessageSize = 32;
 
     /**
      * The previously used key to prevent key + nonce (IV) reuse.
@@ -72,9 +65,10 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
     private boolean mustInitialize;
 
     /**
-     * The byte array containing the bytes written.
+     * The byte array containing the bytes written. It is initialized to null because it is only
+     * needed when update is called. So we don't want to allocate it until it is needed.
      */
-    byte[] buf;
+    private ExposedByteArrayOutputStream buf = null;
 
     /**
      * The number of bytes written.
@@ -87,9 +81,9 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
     long evpAead;
 
     /**
-     * Additional authenticated data.
+     * Additional authenticated data. It is initialized when needed.
      */
-    private byte[] aad;
+    private ExposedByteArrayOutputStream aadBuf = null;
 
     /**
      * The length of the AEAD cipher tag in bytes.
@@ -107,8 +101,10 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         }
     }
 
-    /** Constant-time array comparison.  Since we are using this to compare keys, we want to
-     * ensure there's no opportunity for a timing attack. */
+    /**
+     * Constant-time array comparison.  Since we are using this to compare keys, we want to
+     * ensure there's no opportunity for a timing attack.
+     */
     private boolean arraysAreEqual(byte[] a, byte[] b) {
         if (a.length != b.length) {
             return false;
@@ -121,35 +117,27 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         return diff == 0;
     }
 
-    private void expand(int i) {
-        /* Can the buffer handle i more bytes, if not expand it */
-        if (bufCount + i <= buf.length) {
+    private void reset() {
+        aadBuf = null;
+        if (buf == null) {
+            bufCount = 0;
             return;
         }
-
-        byte[] newbuf = new byte[(bufCount + i) * 2];
-        System.arraycopy(buf, 0, newbuf, 0, bufCount);
-        buf = newbuf;
-    }
-
-    private void reset() {
-        aad = null;
-        final int lastBufSize = lastGlobalMessageSize;
-        if (buf == null) {
-            buf = new byte[lastBufSize];
-        } else if (bufCount > 0 && bufCount != lastBufSize) {
-            lastGlobalMessageSize = bufCount;
-            if (buf.length != bufCount) {
-                buf = new byte[bufCount];
-            }
+        int bufMemSize = buf.array().length;
+        if (bufMemSize > 1024 && bufCount < bufMemSize / 8) {
+            // The memory usage of the buffer much larger than what was used.
+            // We prefer to release it to avoid keeping too much memory.
+            buf = null;
+        } else {
+            // Keep using the same buffer, to save on memory allocation.
+            buf.reset();
         }
         bufCount = 0;
     }
 
     @Override
-    void engineInitInternal(byte[] encodedKey, AlgorithmParameterSpec params,
-            SecureRandom random) throws InvalidKeyException,
-        InvalidAlgorithmParameterException {
+    void engineInitInternal(byte[] encodedKey, AlgorithmParameterSpec params, SecureRandom random)
+            throws InvalidKeyException, InvalidAlgorithmParameterException {
         byte[] iv;
         final int tagLenBits;
         if (params == null) {
@@ -182,7 +170,7 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         if (iv == null && expectedIvLength != 0) {
             if (!encrypting) {
                 throw new InvalidAlgorithmParameterException("IV must be specified in " + mode
-                        + " mode");
+                                                             + " mode");
             }
 
             iv = new byte[expectedIvLength];
@@ -194,14 +182,13 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         } else if (expectedIvLength == 0 && iv != null) {
             throw new InvalidAlgorithmParameterException("IV not used in " + mode + " mode");
         } else if (iv != null && iv.length != expectedIvLength) {
-            throw new InvalidAlgorithmParameterException("Expected IV length of "
-                    + expectedIvLength + " but was " + iv.length);
+            throw new InvalidAlgorithmParameterException("Expected IV length of " + expectedIvLength
+                                                         + " but was " + iv.length);
         }
 
         if (isEncrypting() && iv != null && !allowsNonceReuse()) {
-            if (previousKey != null && previousIv != null
-                    && arraysAreEqual(previousKey, encodedKey)
-                    && arraysAreEqual(previousIv, iv)) {
+            if (previousKey != null && previousIv != null && arraysAreEqual(previousKey, encodedKey)
+                && arraysAreEqual(previousIv, iv)) {
                 mustInitialize = true;
                 throw new InvalidAlgorithmParameterException(
                         "When using AEAD key and IV must not be re-used");
@@ -212,14 +199,17 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         }
         mustInitialize = false;
         this.iv = iv;
-        reset();
+        aadBuf = null;
+        if (buf != null) {
+            buf.reset();
+        }
+        bufCount = 0;
     }
 
-    void checkSupportedTagLength(int tagLenBits)
-            throws InvalidAlgorithmParameterException {
+    void checkSupportedTagLength(int tagLenBits) throws InvalidAlgorithmParameterException {
         if (tagLenBits % 8 != 0) {
-            throw new InvalidAlgorithmParameterException(
-                    "Tag length must be a multiple of 8; was " + tagLenBits);
+            throw new InvalidAlgorithmParameterException("Tag length must be a multiple of 8; was "
+                                                         + tagLenBits);
         }
     }
 
@@ -299,8 +289,8 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
     }
 
     @Override
-    protected int engineDoFinal(
-            byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset)
+    protected int engineDoFinal(byte[] input, int inputOffset, int inputLen, byte[] output,
+                                int outputOffset)
             throws ShortBufferException, IllegalBlockSizeException, BadPaddingException {
         if (output == null) {
             throw new NullPointerException("output == null");
@@ -312,21 +302,17 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
     }
 
     void appendToBuf(byte[] input, int inputOffset, int inputLen) {
-        if (buf == null) {
-            throw new IllegalStateException("Cipher not initialized");
-        }
-
         ArrayUtils.checkOffsetAndCount(input.length, inputOffset, inputLen);
-        if (inputLen > 0) {
-            expand(inputLen);
-            System.arraycopy(input, inputOffset, buf, this.bufCount, inputLen);
-            this.bufCount += inputLen;
+        if (buf == null) {
+            buf = new ExposedByteArrayOutputStream(inputLen);
         }
+        buf.write(input, inputOffset, inputLen);
+        this.bufCount += inputLen;
     }
 
     @Override
     int updateInternal(byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset,
-            int maximumLen) throws ShortBufferException {
+                       int maximumLen) throws ShortBufferException {
         checkInitialization();
         appendToBuf(input, inputOffset, inputLen);
         return 0;
@@ -337,8 +323,8 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
             throws BadPaddingException {
         Constructor<?> aeadBadTagConstructor;
         try {
-            aeadBadTagConstructor = Class.forName("javax.crypto.AEADBadTagException")
-                                            .getConstructor(String.class);
+            aeadBadTagConstructor =
+                    Class.forName("javax.crypto.AEADBadTagException").getConstructor(String.class);
         } catch (Exception ignored) {
             return;
         }
@@ -352,17 +338,28 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         } catch (InstantiationException e2) {
             // Fall through
         } catch (InvocationTargetException e2) {
-            throw(BadPaddingException) new BadPaddingException().initCause(
-                    e2.getTargetException());
+            throw(BadPaddingException) new BadPaddingException().initCause(e2.getTargetException());
         }
         if (badTagException != null) {
             throw badTagException;
         }
     }
 
+    private byte[] getAad() {
+        if (aadBuf == null) {
+            return EmptyArray.BYTE;
+        }
+        if (aadBuf.array().length == aadBuf.size()) {
+            // no need to copy.
+            return aadBuf.array();
+        }
+        return aadBuf.toByteArray();
+    }
+
     int doFinalInternal(ByteBuffer input, ByteBuffer output)
             throws ShortBufferException, IllegalBlockSizeException, BadPaddingException {
         checkInitialization();
+        byte[] aad = getAad();
         final int bytesWritten;
         try {
             if (isEncrypting()) {
@@ -382,8 +379,8 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
         return bytesWritten;
     }
 
-    int doFinalInternal(
-            byte[] input, int inputOffset, int inputLen, byte[] output, int outputOffset)
+    int doFinalInternal(byte[] input, int inputOffset, int inputLen, byte[] output,
+                        int outputOffset)
             throws ShortBufferException, IllegalBlockSizeException, BadPaddingException {
         checkInitialization();
 
@@ -394,15 +391,17 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
             if (inputLen > 0) {
                 appendToBuf(input, inputOffset, inputLen);
             }
-            in = buf;
+            in = buf.array();
             inOffset = 0;
             inLen = bufCount;
         } else {
             if (inputLen == 0 && input == null) {
                 in = EmptyArray.BYTE; // input can be null when inputLen == 0
                 inOffset = inputOffset;
-            } else if (input == output && ((inputOffset + inputLen > outputOffset && inputOffset <= outputOffset)
-                           || (inputOffset >= outputOffset && outputOffset + inputLen + tagLengthInBytes > inputOffset))) {
+            } else if (input == output
+                       && ((inputOffset + inputLen > outputOffset && inputOffset <= outputOffset)
+                           || (inputOffset >= outputOffset
+                               && outputOffset + inputLen + tagLengthInBytes > inputOffset))) {
                 // BoringSSL requires that input and output do not overlap. To be on the safe side,
                 // we copy the input to a new array.
                 in = Arrays.copyOfRange(input, inputOffset, inputOffset + inputLen);
@@ -414,14 +413,17 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
             inLen = inputLen;
         }
 
+        byte[] aad = getAad();
         final int bytesWritten;
         try {
             if (isEncrypting()) {
                 bytesWritten = NativeCrypto.EVP_AEAD_CTX_seal(evpAead, encodedKey, tagLengthInBytes,
-                        output, outputOffset, iv, in, inOffset, inLen, aad);
+                                                              output, outputOffset, iv, in,
+                                                              inOffset, inLen, aad);
             } else {
                 bytesWritten = NativeCrypto.EVP_AEAD_CTX_open(evpAead, encodedKey, tagLengthInBytes,
-                        output, outputOffset, iv, in, inOffset, inLen, aad);
+                                                              output, outputOffset, iv, in,
+                                                              inOffset, inLen, aad);
             }
         } catch (BadPaddingException e) {
             throwAEADBadTagExceptionIfAvailable(e.getMessage(), e.getCause());
@@ -453,31 +455,27 @@ public abstract class OpenSSLAeadCipher extends OpenSSLCipher {
     @SuppressWarnings("MissingOverride")
     protected void engineUpdateAAD(byte[] input, int inputOffset, int inputLen) {
         checkInitialization();
-        if (aad == null) {
-            aad = Arrays.copyOfRange(input, inputOffset, inputOffset + inputLen);
-        } else {
-            int newSize = aad.length + inputLen;
-            byte[] newaad = new byte[newSize];
-            System.arraycopy(aad, 0, newaad, 0, aad.length);
-            System.arraycopy(input, inputOffset, newaad, aad.length, inputLen);
-            aad = newaad;
+        if (aadBuf == null) {
+            aadBuf = new ExposedByteArrayOutputStream(inputLen);
         }
+        aadBuf.write(input, inputOffset, inputLen);
     }
 
     // Intentionally missing Override to compile on old versions of Android
     @SuppressWarnings("MissingOverride")
     protected void engineUpdateAAD(ByteBuffer buf) {
         checkInitialization();
-        if (aad == null) {
-            aad = new byte[buf.remaining()];
-            buf.get(aad);
-        } else {
-            int newSize = aad.length + buf.remaining();
-            byte[] newaad = new byte[newSize];
-            System.arraycopy(aad, 0, newaad, 0, aad.length);
-            buf.get(newaad, aad.length, buf.remaining());
-            aad = newaad;
+        int inputLen = buf.remaining();
+        if (aadBuf == null) {
+            aadBuf = new ExposedByteArrayOutputStream(inputLen);
+            // Directly write the content of buf to aadBuf.array()
+            buf.get(aadBuf.array(), 0, inputLen);
+            aadBuf.setCountManually(inputLen);
+            return;
         }
+        byte[] input = new byte[inputLen];
+        buf.get(input);
+        aadBuf.write(input, 0, inputLen);
     }
 
     abstract long getEVP_AEAD(int keyLength) throws InvalidKeyException;

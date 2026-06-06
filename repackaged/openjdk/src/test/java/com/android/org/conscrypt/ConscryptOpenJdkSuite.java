@@ -76,6 +76,7 @@ import com.android.org.conscrypt.javax.net.ssl.X509KeyManagerTest;
 import com.android.org.conscrypt.metrics.CipherSuiteTest;
 import com.android.org.conscrypt.metrics.OptionalMethodTest;
 import com.android.org.conscrypt.metrics.ProtocolTest;
+
 import org.junit.BeforeClass;
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
@@ -96,6 +97,8 @@ import org.junit.runners.Suite;
         ConscryptTest.class,
         DuckTypedHpkeSpiTest.class,
         DuckTypedPSKKeyManagerTest.class,
+        EdDsaTest.class,
+        ExposedByteArrayOutputStreamTest.class,
         FileClientSessionCacheTest.class,
         HostnameVerifierTest.class,
         HpkeContextTest.class,
@@ -103,8 +106,12 @@ import org.junit.runners.Suite;
         HpkeContextSenderTest.class,
         HpkeSuiteTest.class,
         HpkeTestVectorsTest.class,
+        KeySpecUtilTest.class,
+        MlDsaTest.class,
+        MlKemTest.class,
         NativeCryptoArgTest.class,
         NativeCryptoTest.class,
+        NativeSslTest.class,
         NativeRefTest.class,
         NativeSslSessionTest.class,
         OpenSSLKeyTest.class,
@@ -112,8 +119,11 @@ import org.junit.runners.Suite;
         PlatformTest.class,
         SSLUtilsTest.class,
         ServerSessionContextTest.class,
+        SlhDsaTest.class,
         TestSessionBuilderTest.class,
         TrustManagerImplTest.class,
+        X25519Test.class,
+        XwingTest.class,
         // org.conscrypt.ct tests
         VerifierTest.class,
         SerializationTest.class,

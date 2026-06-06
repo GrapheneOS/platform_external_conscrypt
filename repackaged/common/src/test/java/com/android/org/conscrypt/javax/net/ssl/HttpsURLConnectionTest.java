@@ -22,6 +22,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.junit.Assume.assumeFalse;
 
 import com.android.org.conscrypt.TestUtils;
 import com.android.org.conscrypt.VeryBasicHttpServer;
@@ -32,11 +33,13 @@ import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.URL;
+// g3-add: import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -121,6 +124,7 @@ public class HttpsURLConnectionTest {
         Future<Void> future = executor.submit(server.run(op));
 
         HttpsURLConnection connection = server.tlsConnection("/file");
+        // g3-add: broken HTTPS hostname verification
         int response = connection.getResponseCode();
         assertEquals(404, response);
 
@@ -133,6 +137,7 @@ public class HttpsURLConnectionTest {
         Future<Void> future = executor.submit(server.run(op));
 
         HttpsURLConnection connection = server.tlsConnection("/file");
+        // g3-add: broken HTTPS hostname verification
         int response = connection.getResponseCode();
         assertEquals(200, response);
 
@@ -174,16 +179,23 @@ public class HttpsURLConnectionTest {
         connection.setConnectTimeout(timeoutMillis);
         connection.setReadTimeout(0);
 
-        Future<Void> future = executor.submit(() -> {
+        Future<Throwable> future = executor.submit(() -> {
             try {
                 connection.getResponseCode();
-                fail("Unexpected connection to unroutable address");
-            } catch (SocketTimeoutException e) {
-                // Expected
+                return null;
+            } catch (Throwable t) {
+                return t;
             }
-            return null;
         });
-        future.get(2 * timeoutMillis, TimeUnit.MILLISECONDS);
+
+        Throwable result = future.get(2 * timeoutMillis, TimeUnit.MILLISECONDS);
+        assertNotNull("Unexpected connection to unroutable address", result);
+        // ConnectException gets thrown if there is no connectivity available. In that case the
+        // attempt will fail straight away, rather than at the timeout, so skip this test because we
+        // cannot control network availability.
+        assumeFalse("Skipping test. Connection not available", result instanceof ConnectException);
+        assertTrue("Connection failure other than timeout received",
+                   result instanceof SocketTimeoutException);
     }
 
     @Test
@@ -245,8 +257,8 @@ public class HttpsURLConnectionTest {
         }
 
         @Override
-        public Socket createSocket(
-                InetAddress address, int port, InetAddress localAddress, int localPort) {
+        public Socket createSocket(InetAddress address, int port, InetAddress localAddress,
+                                   int localPort) {
             throw new UnsupportedOperationException();
         }
 

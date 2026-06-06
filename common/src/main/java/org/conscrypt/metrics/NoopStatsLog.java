@@ -21,6 +21,9 @@ import org.conscrypt.ct.LogStore;
 import org.conscrypt.ct.PolicyCompliance;
 import org.conscrypt.ct.VerificationResult;
 
+/**
+ * Noop class for stats logging
+ */
 @Internal
 public class NoopStatsLog implements StatsLog {
     private static final StatsLog INSTANCE = new NoopStatsLog();
@@ -28,13 +31,19 @@ public class NoopStatsLog implements StatsLog {
         return INSTANCE;
     }
 
-    public void countTlsHandshake(
-            boolean success, String protocol, String cipherSuite, long duration) {}
+    public void countTlsHandshake(boolean success, String protocol, String cipherSuite,
+                                  long duration) {}
 
     public void updateCTLogListStatusChanged(LogStore logStore) {}
 
     public void reportCTVerificationResult(LogStore logStore, VerificationResult result,
-            PolicyCompliance compliance, CertificateTransparencyVerificationReason reason) {}
+                                           PolicyCompliance compliance,
+                                           CertificateTransparencyVerificationReason reason) {}
 
     public void reportBlocklistHit(CertBlocklistEntry entry) {}
+
+    public void reportCertificationValidationFailure(CertificateValidationFailureReason reason,
+                                                     int chainLength) {}
+
+    public void reportTlsEchHandshake(TlsEncryptedClientHelloHandshake handshake) {}
 }

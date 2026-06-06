@@ -39,7 +39,7 @@ Certificate:
                 Certificate Sign, CRL Sign
             X509v3 Basic Constraints: critical
                 CA:TRUE
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 3D:E6:29:48:9B:EA:07:CA:21:44:4A:26:DE:6E:DE:D2:83:D0:9F:59
     Signature Algorithm: ecdsa-with-SHA384
          30:65:02:31:00:e5:69:12:c9:6e:db:c6:31:ba:09:41:e1:97:

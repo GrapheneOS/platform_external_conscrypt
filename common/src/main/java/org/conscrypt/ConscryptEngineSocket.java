@@ -27,6 +27,7 @@ import static javax.net.ssl.SSLEngineResult.Status.CLOSED;
 import static javax.net.ssl.SSLEngineResult.Status.OK;
 
 import org.conscrypt.metrics.StatsLog;
+import org.conscrypt.metrics.TlsEncryptedClientHelloHandshake;
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -90,36 +91,36 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
     }
 
     ConscryptEngineSocket(String hostname, int port, InetAddress clientAddress, int clientPort,
-            SSLParametersImpl sslParameters) throws IOException {
+                          SSLParametersImpl sslParameters) throws IOException {
         super(hostname, port, clientAddress, clientPort);
         engine = newEngine(sslParameters, this);
     }
 
     ConscryptEngineSocket(InetAddress address, int port, InetAddress clientAddress, int clientPort,
-            SSLParametersImpl sslParameters) throws IOException {
+                          SSLParametersImpl sslParameters) throws IOException {
         super(address, port, clientAddress, clientPort);
         engine = newEngine(sslParameters, this);
     }
 
     ConscryptEngineSocket(Socket socket, String hostname, int port, boolean autoClose,
-            SSLParametersImpl sslParameters) throws IOException {
+                          SSLParametersImpl sslParameters) throws IOException {
         super(socket, hostname, port, autoClose);
         engine = newEngine(sslParameters, this);
     }
 
-    private static ConscryptEngine newEngine(
-            SSLParametersImpl sslParameters, final ConscryptEngineSocket socket) {
+    private static ConscryptEngine newEngine(SSLParametersImpl sslParameters,
+                                             final ConscryptEngineSocket socket) {
         SSLParametersImpl modifiedParams;
         if (sslParameters.isSpake()) {
             modifiedParams = sslParameters.cloneWithSpake();
         } else if (Platform.supportsX509ExtendedTrustManager()) {
             modifiedParams = sslParameters.cloneWithTrustManager(
-                getDelegatingTrustManager(sslParameters.getX509TrustManager(), socket));
+                    getDelegatingTrustManager(sslParameters.getX509TrustManager(), socket));
         } else {
             modifiedParams = sslParameters;
         }
         ConscryptEngine engine =
-            new ConscryptEngine(modifiedParams, socket.peerInfoProvider(), socket);
+                new ConscryptEngine(modifiedParams, socket.peerInfoProvider(), socket);
 
         // When the handshake completes, notify any listeners.
         engine.setHandshakeListener(new HandshakeListener() {
@@ -142,36 +143,44 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
     // references to the given ConscryptEngineSocket.  Our internal engine will call
     // the SSLEngine-receiving methods, but our callers expect the SSLSocket-receiving
     // methods to get called.
+    @SuppressWarnings("CustomX509TrustManager")
     private static X509TrustManager getDelegatingTrustManager(final X509TrustManager delegate,
-        final ConscryptEngineSocket socket) {
+                                                              final ConscryptEngineSocket socket) {
         if (delegate instanceof X509ExtendedTrustManager) {
             final X509ExtendedTrustManager extendedDelegate = (X509ExtendedTrustManager) delegate;
             return new X509ExtendedTrustManager() {
-                @Override public void checkClientTrusted(X509Certificate[] x509Certificates,
-                    String s, Socket socket) throws CertificateException {
+                @Override
+                public void checkClientTrusted(X509Certificate[] x509Certificates, String s,
+                                               Socket socket) throws CertificateException {
                     throw new AssertionError("Should not be called");
                 }
-                @Override public void checkServerTrusted(X509Certificate[] x509Certificates,
-                    String s, Socket socket) throws CertificateException {
+                @Override
+                public void checkServerTrusted(X509Certificate[] x509Certificates, String s,
+                                               Socket socket) throws CertificateException {
                     throw new AssertionError("Should not be called");
                 }
-                @Override public void checkClientTrusted(X509Certificate[] x509Certificates,
-                    String s, SSLEngine sslEngine) throws CertificateException {
+                @Override
+                public void checkClientTrusted(X509Certificate[] x509Certificates, String s,
+                                               SSLEngine sslEngine) throws CertificateException {
                     extendedDelegate.checkClientTrusted(x509Certificates, s, socket);
                 }
-                @Override public void checkServerTrusted(X509Certificate[] x509Certificates,
-                    String s, SSLEngine sslEngine) throws CertificateException {
+                @Override
+                public void checkServerTrusted(X509Certificate[] x509Certificates, String s,
+                                               SSLEngine sslEngine) throws CertificateException {
                     extendedDelegate.checkServerTrusted(x509Certificates, s, socket);
                 }
-                @Override public void checkClientTrusted(X509Certificate[] x509Certificates,
-                    String s) throws CertificateException {
+                @Override
+                public void checkClientTrusted(X509Certificate[] x509Certificates, String s)
+                        throws CertificateException {
                     extendedDelegate.checkClientTrusted(x509Certificates, s);
                 }
-                @Override public void checkServerTrusted(X509Certificate[] x509Certificates,
-                    String s) throws CertificateException {
+                @Override
+                public void checkServerTrusted(X509Certificate[] x509Certificates, String s)
+                        throws CertificateException {
                     extendedDelegate.checkServerTrusted(x509Certificates, s);
                 }
-                @Override public X509Certificate[] getAcceptedIssuers() {
+                @Override
+                public X509Certificate[] getAcceptedIssuers() {
                     return extendedDelegate.getAcceptedIssuers();
                 }
             };
@@ -256,8 +265,8 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                         break;
                     }
                     default: {
-                        throw new IllegalStateException(
-                            "Unknown handshake status: " + engine.getHandshakeStatus());
+                        throw new IllegalStateException("Unknown handshake status: "
+                                                        + engine.getHandshakeStatus());
                     }
                 }
             }
@@ -304,9 +313,19 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                 case STATE_READY_HANDSHAKE_CUT_THROUGH:
                     if (handshakeStartedMillis > 0) {
                         StatsLog statsLog = Platform.getStatsLog();
-                        statsLog.countTlsHandshake(true, engine.getSession().getProtocol(),
-                                engine.getSession().getCipherSuite(),
-                                Platform.getMillisSinceBoot() - handshakeStartedMillis);
+                        long duration =
+                                Platform.getMillisSinceBoot() - handshakeStartedMillis;
+                        statsLog.countTlsHandshake(
+                                true, engine.getSession().getProtocol(),
+                                engine.getSession().getCipherSuite(), duration);
+                        if (getUseClientMode()) {
+                            TlsEncryptedClientHelloHandshake echHandshake =
+                                    engine.getEchHandshakeForMetrics(
+                                    /* handshakeSuccess= */ true, (int) duration);
+                            if (echHandshake.shouldReportEchHandshake()) {
+                                statsLog.reportTlsEchHandshake(echHandshake);
+                            }
+                        }
                         handshakeStartedMillis = 0;
                     }
                     notify = true;
@@ -319,9 +338,19 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                 case STATE_CLOSED:
                     if (handshakeStartedMillis > 0) {
                         StatsLog statsLog = Platform.getStatsLog();
+                        long duration =
+                                Platform.getMillisSinceBoot() - handshakeStartedMillis;
                         // Handshake was in progress and so must have failed.
-                        statsLog.countTlsHandshake(false, "TLS_PROTO_FAILED", "TLS_CIPHER_FAILED",
-                                Platform.getMillisSinceBoot() - handshakeStartedMillis);
+                        statsLog.countTlsHandshake(
+                                false, "TLS_PROTO_FAILED", "TLS_CIPHER_FAILED", duration);
+                        if (getUseClientMode()) {
+                            TlsEncryptedClientHelloHandshake echHandshake =
+                                    engine.getEchHandshakeForMetrics(
+                                    /* handshakeSuccess= */ false, (int) duration);
+                            if (echHandshake.shouldReportEchHandshake()) {
+                                statsLog.reportTlsEchHandshake(echHandshake);
+                            }
+                        }
                         handshakeStartedMillis = 0;
                     }
                     notify = true;
@@ -431,6 +460,11 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
         engine.setEnabledProtocols(protocols);
     }
 
+    @Override
+    public final String getCurveNameForTesting() {
+        return engine.getCurveNameForTesting();
+    }
+
     /**
      * This method enables Server Name Indication.  If the hostname is not a valid SNI hostname,
      * the SNI extension will be omitted from the handshake.
@@ -449,19 +483,12 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
     }
 
     @Override
-    public final void setChannelIdEnabled(boolean enabled) {
-        engine.setChannelIdEnabled(enabled);
+    public final void setEchConfigList(byte[] echConfigList) {
+        engine.setEchConfigList(echConfigList);
     }
 
     @Override
-    public final byte[] getChannelId() throws SSLException {
-        return engine.getChannelId();
-    }
-
-    @Override
-    public final void setChannelIdPrivateKey(PrivateKey privateKey) {
-        engine.setChannelIdPrivateKey(privateKey);
-    }
+    public final void setChannelIdPrivateKey(PrivateKey privateKey) {}
 
     @Override
     byte[] getTlsUnique() {
@@ -521,7 +548,6 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
             // Close the engine.
             engine.closeInbound();
             engine.closeOutbound();
-
             // Closing the outbound direction of a connected engine will trigger a TLS close
             // notify, which we should try and send.
             // If we don't, then closeOutbound won't be able to free resources because there are
@@ -602,9 +628,8 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
 
         synchronized (stateLock) {
             while (state != STATE_READY
-                    // Waiting threads are allowed to compete with handshake listeners for access.
-                    && state != STATE_READY_HANDSHAKE_CUT_THROUGH
-                    && state != STATE_CLOSED) {
+                   // Waiting threads are allowed to compete with handshake listeners for access.
+                   && state != STATE_READY_HANDSHAKE_CUT_THROUGH && state != STATE_CLOSED) {
                 try {
                     stateLock.wait();
                 } catch (InterruptedException e) {
@@ -710,7 +735,8 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                 }
                 if (target.position() != engineResult.bytesProduced()) {
                     throw new SSLException("Engine bytesProduced " + engineResult.bytesProduced()
-                            + " does not match bytes written " + target.position());
+                                           + " does not match bytes written "
+                                           + target.position());
                 }
                 len -= engineResult.bytesConsumed();
                 if (len != buffer.remaining()) {
@@ -775,7 +801,8 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                 fromEngine = allocatedBuffer.nioBuffer();
             } else {
                 allocatedBuffer = null;
-                fromEngine = ByteBuffer.allocateDirect(engine.getSession().getApplicationBufferSize());
+                fromEngine =
+                        ByteBuffer.allocateDirect(engine.getSession().getApplicationBufferSize());
             }
             // Initially fromEngine.remaining() == 0.
             fromEngine.flip();
@@ -842,7 +869,7 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
         }
 
         private boolean isHandshaking(HandshakeStatus status) {
-            switch(status) {
+            switch (status) {
                 case NEED_TASK:
                 case NEED_WRAP:
                 case NEED_UNWRAP:
@@ -928,8 +955,8 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                     }
                     default: {
                         // Anything else is an error.
-                        throw new SSLException(
-                                "Unexpected engine result " + engineResult.getStatus());
+                        throw new SSLException("Unexpected engine result "
+                                               + engineResult.getStatus());
                     }
                 }
 
@@ -976,8 +1003,8 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
                 // appropriate.
                 int pos = fromSocket.position();
                 int lim = fromSocket.limit();
-                int read = socketInputStream.read(
-                    fromSocket.array(), fromSocketArrayOffset + pos, lim - pos);
+                int read = socketInputStream.read(fromSocket.array(), fromSocketArrayOffset + pos,
+                                                  lim - pos);
 
                 if (read > 0) {
                     fromSocket.position(pos + read);

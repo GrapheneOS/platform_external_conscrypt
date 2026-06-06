@@ -36,7 +36,7 @@ Certificate:
                     a4:87:90:92:94:f4:09:d0:cf:7f:c8:80:0b:c1:97:
                     b3:bb:35:27:c9:c2:1b
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 E3:72:CC:6E:95:99:47:B1:E6:B3:61:4C:D1:CB:AB:E3:BA:CD:DE:9F
             X509v3 Basic Constraints: critical
                 CA:TRUE

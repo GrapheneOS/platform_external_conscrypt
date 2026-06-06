@@ -60,12 +60,12 @@ Certificate:
                 CA:TRUE
             X509v3 Key Usage: critical
                 Certificate Sign, CRL Sign
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 CB:0F:C6:DF:42:43:CC:3D:CB:B5:48:23:A1:1A:7A:A6:2A:BB:34:68
-            X509v3 Authority Key Identifier: 
+            X509v3 Authority Key Identifier:
                 keyid:CB:0F:C6:DF:42:43:CC:3D:CB:B5:48:23:A1:1A:7A:A6:2A:BB:34:68
 
-            X509v3 Subject Alternative Name: 
+            X509v3 Subject Alternative Name:
                 email:info@e-szigno.hu
     Signature Algorithm: sha256WithRSAEncryption
          c9:d1:0e:5e:2e:d5:cc:b3:7c:3e:cb:fc:3d:ff:0d:28:95:93:

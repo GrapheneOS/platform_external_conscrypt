@@ -45,6 +45,35 @@ public final class OpenSSLProvider extends Provider {
     private static final String STANDARD_RSA_PUBLIC_KEY_INTERFACE_CLASS_NAME =
             "java.security.interfaces.RSAPublicKey";
 
+    private static final String OPENSSL_CONTEXT_IMPL_CLASS_NAME = PREFIX + "OpenSSLContextImpl";
+    private static final String TLS1_SSL_CONTEXT_SUFFIX = "$TLSv1";
+    private static final String TLS11_SSL_CONTEXT_SUFFIX = "$TLSv11";
+    private static final String TLS12_SSL_CONTEXT_SUFFIX = "$TLSv12";
+    private static final String TLS13_SSL_CONTEXT_SUFFIX = "$TLSv13";
+
+    private static final String KEY_HOLDER_CLASS_NAME = PREFIX + "OpenSSLKeyHolder";
+
+    private static final String RSA_KEY_CLASSES = PREFIX + "OpenSSLRSAPrivateKey"
+            + "|" + STANDARD_RSA_PRIVATE_KEY_INTERFACE_CLASS_NAME + "|" + PREFIX
+            + "OpenSSLRSAPublicKey"
+            + "|" + STANDARD_RSA_PUBLIC_KEY_INTERFACE_CLASS_NAME;
+
+    private static final String SIGNATURE_KEY_CLASSES = KEY_HOLDER_CLASS_NAME + "|"
+            + STANDARD_RSA_PRIVATE_KEY_INTERFACE_CLASS_NAME + "|"
+            + STANDARD_EC_PRIVATE_KEY_INTERFACE_CLASS_NAME + "|"
+            + STANDARD_RSA_PUBLIC_KEY_INTERFACE_CLASS_NAME;
+
+    private static final String ECDH_KEY_CLASSES =
+            KEY_HOLDER_CLASS_NAME + "|" + STANDARD_EC_PRIVATE_KEY_INTERFACE_CLASS_NAME;
+
+    private static final String XDH_KEY_CLASSES = KEY_HOLDER_CLASS_NAME + "|"
+            + STANDARD_XEC_PRIVATE_KEY_INTERFACE_CLASS_NAME + "|" + PREFIX
+            + "OpenSSLX25519PrivateKey";
+
+    private static final String RAW_FORMAT = "RAW";
+    private static final String PKCS8_FORMAT = "PKCS#8";
+    private static final String SIGNATURE_KEY_FORMATS = "PKCS#8|X.509";
+
     public OpenSSLProvider() {
         this(Platform.getDefaultProviderName());
     }
@@ -52,18 +81,16 @@ public final class OpenSSLProvider extends Provider {
     @SuppressWarnings("deprecation")
     public OpenSSLProvider(String providerName) {
         this(providerName, Platform.provideTrustManagerByDefault(), "TLSv1.3",
-            Platform.DEPRECATED_TLS_V1, Platform.ENABLED_TLS_V1);
+             Platform.isTlsV1Deprecated(), Platform.isTlsV1Supported());
     }
 
-    OpenSSLProvider(String providerName, boolean includeTrustManager,
-            String defaultTlsProtocol) {
-        this(providerName, includeTrustManager, defaultTlsProtocol,
-            Platform.DEPRECATED_TLS_V1, Platform.ENABLED_TLS_V1);
+    OpenSSLProvider(String providerName, boolean includeTrustManager, String defaultTlsProtocol) {
+        this(providerName, includeTrustManager, defaultTlsProtocol, Platform.isTlsV1Deprecated(),
+             Platform.isTlsV1Supported());
     }
 
-    OpenSSLProvider(String providerName, boolean includeTrustManager,
-            String defaultTlsProtocol, boolean deprecatedTlsV1,
-            boolean enabledTlsV1) {
+    OpenSSLProvider(String providerName, boolean includeTrustManager, String defaultTlsProtocol,
+                    boolean deprecatedTlsV1, boolean enabledTlsV1) {
         super(providerName, 1.0, "Android's OpenSSL-backed security provider");
 
         // Ensure that the native library has been loaded.
@@ -76,28 +103,26 @@ public final class OpenSSLProvider extends Provider {
         Platform.setup(deprecatedTlsV1, enabledTlsV1);
 
         /* === SSL Contexts === */
-        String classOpenSSLContextImpl = PREFIX + "OpenSSLContextImpl";
-        String tls12SSLContextSuffix = "$TLSv12";
-        String tls13SSLContextSuffix = "$TLSv13";
         String defaultSSLContextSuffix;
         switch (defaultTlsProtocol) {
             case "TLSv1.2":
-                defaultSSLContextSuffix = tls12SSLContextSuffix;
+                defaultSSLContextSuffix = TLS12_SSL_CONTEXT_SUFFIX;
                 break;
             case "TLSv1.3":
-                defaultSSLContextSuffix = tls13SSLContextSuffix;
+                defaultSSLContextSuffix = TLS13_SSL_CONTEXT_SUFFIX;
                 break;
             default:
-                throw new IllegalArgumentException(
-                    "Choice of default protocol is unsupported: " + defaultTlsProtocol);
+                throw new IllegalArgumentException("Choice of default protocol is unsupported: "
+                                                   + defaultTlsProtocol);
         }
         // Keep SSL as an alias to TLS
-        put("SSLContext.SSL", classOpenSSLContextImpl + defaultSSLContextSuffix);
-        put("SSLContext.TLS", classOpenSSLContextImpl + defaultSSLContextSuffix);
-        put("SSLContext.TLSv1", classOpenSSLContextImpl + "$TLSv1");
-        put("SSLContext.TLSv1.1", classOpenSSLContextImpl + "$TLSv11");
-        put("SSLContext.TLSv1.2", classOpenSSLContextImpl + tls12SSLContextSuffix);
-        put("SSLContext.TLSv1.3", classOpenSSLContextImpl + tls13SSLContextSuffix);
+        String defaultSslContext = OPENSSL_CONTEXT_IMPL_CLASS_NAME + defaultSSLContextSuffix;
+        put("SSLContext.SSL", defaultSslContext);
+        put("SSLContext.TLS", defaultSslContext);
+        put("SSLContext.TLSv1", OPENSSL_CONTEXT_IMPL_CLASS_NAME + TLS1_SSL_CONTEXT_SUFFIX);
+        put("SSLContext.TLSv1.1", OPENSSL_CONTEXT_IMPL_CLASS_NAME + TLS11_SSL_CONTEXT_SUFFIX);
+        put("SSLContext.TLSv1.2", OPENSSL_CONTEXT_IMPL_CLASS_NAME + TLS12_SSL_CONTEXT_SUFFIX);
+        put("SSLContext.TLSv1.3", OPENSSL_CONTEXT_IMPL_CLASS_NAME + TLS13_SSL_CONTEXT_SUFFIX);
         put("SSLContext.Default", PREFIX + "DefaultSSLContextImpl" + defaultSSLContextSuffix);
 
         if (includeTrustManager) {
@@ -212,6 +237,27 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.KeyPairGenerator.1.3.101.110", "XDH");
         put("Alg.Alias.KeyPairGenerator.X25519", "XDH");
 
+        put("KeyPairGenerator.EdDSA", PREFIX + "OpenSslEdDsaKeyPairGenerator");
+        put("Alg.Alias.KeyPairGenerator.1.3.101.112", "EdDSA");
+        put("Alg.Alias.KeyPairGenerator.Ed25519", "EdDSA");
+
+        put("KeyPairGenerator.ML-DSA", PREFIX + "OpenSslMlDsaKeyPairGenerator$MlDsa");
+        put("KeyPairGenerator.ML-DSA-65", PREFIX + "OpenSslMlDsaKeyPairGenerator$MlDsa65");
+        put("Alg.Alias.KeyPairGenerator.2.16.840.1.101.3.4.3.18", "ML-DSA-65");
+        put("Alg.Alias.KeyPairGenerator.OID.2.16.840.1.101.3.4.3.18", "ML-DSA-65");
+        put("KeyPairGenerator.ML-DSA-87", PREFIX + "OpenSslMlDsaKeyPairGenerator$MlDsa87");
+        put("Alg.Alias.KeyPairGenerator.2.16.840.1.101.3.4.3.19", "ML-DSA-87");
+        put("Alg.Alias.KeyPairGenerator.OID.2.16.840.1.101.3.4.3.19", "ML-DSA-87");
+
+        // We don't support SLH-DSA, because it's not clear which algorithm to use.
+        put("KeyPairGenerator.SLH-DSA-SHA2-128S", PREFIX + "OpenSslSlhDsaKeyPairGenerator");
+
+        put("KeyPairGenerator.ML-KEM", PREFIX + "OpenSslMlKemKeyPairGenerator$MlKem");
+        put("KeyPairGenerator.ML-KEM-768", PREFIX + "OpenSslMlKemKeyPairGenerator$MlKem768");
+        put("KeyPairGenerator.ML-KEM-1024", PREFIX + "OpenSslMlKemKeyPairGenerator$MlKem1024");
+
+        put("KeyPairGenerator.XWING", PREFIX + "OpenSslXwingKeyPairGenerator");
+
         /* == KeyFactory == */
         put("KeyFactory.RSA", PREFIX + "OpenSSLRSAKeyFactory");
         put("Alg.Alias.KeyFactory.1.2.840.113549.1.1.1", "RSA");
@@ -225,6 +271,27 @@ public final class OpenSSLProvider extends Provider {
         put("KeyFactory.XDH", PREFIX + "OpenSSLXDHKeyFactory");
         put("Alg.Alias.KeyFactory.1.3.101.110", "XDH");
         put("Alg.Alias.KeyFactory.X25519", "XDH");
+
+        put("KeyFactory.EdDSA", PREFIX + "OpenSslEdDsaKeyFactory");
+        put("Alg.Alias.KeyFactory.1.3.101.112", "EdDSA");
+        put("Alg.Alias.KeyFactory.Ed25519", "EdDSA");
+
+        put("KeyFactory.ML-DSA", PREFIX + "OpenSslMlDsaKeyFactory$MlDsa");
+        put("KeyFactory.ML-DSA-65", PREFIX + "OpenSslMlDsaKeyFactory$MlDsa65");
+        put("Alg.Alias.KeyFactory.2.16.840.1.101.3.4.3.18", "ML-DSA-65");
+        put("Alg.Alias.KeyFactory.OID.2.16.840.1.101.3.4.3.18", "ML-DSA-65");
+        put("KeyFactory.ML-DSA-87", PREFIX + "OpenSslMlDsaKeyFactory$MlDsa87");
+        put("Alg.Alias.KeyFactory.2.16.840.1.101.3.4.3.19", "ML-DSA-87");
+        put("Alg.Alias.KeyFactory.OID.2.16.840.1.101.3.4.3.19", "ML-DSA-87");
+
+        // We don't support SLH-DSA, because it's not clear which algorithm to use.
+        put("KeyFactory.SLH-DSA-SHA2-128S", PREFIX + "OpenSslSlhDsaKeyFactory");
+
+        put("KeyFactory.ML-KEM", PREFIX + "OpenSslMlKemKeyFactory$MlKem");
+        put("KeyFactory.ML-KEM-768", PREFIX + "OpenSslMlKemKeyFactory$MlKem768");
+        put("KeyFactory.ML-KEM-1024", PREFIX + "OpenSslMlKemKeyFactory$MlKem1024");
+
+        put("KeyFactory.XWING", PREFIX + "OpenSslXwingKeyFactory");
 
         /* == SecretKeyFactory == */
         put("SecretKeyFactory.DESEDE", PREFIX + "DESEDESecretKeyFactory");
@@ -261,36 +328,30 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.Signature.SHA224/RSA", "SHA224withRSA");
         put("Alg.Alias.Signature.1.2.840.113549.1.1.14", "SHA224withRSA");
         put("Alg.Alias.Signature.OID.1.2.840.113549.1.1.14", "SHA224withRSA");
-        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.4with1.2.840.113549.1.1.1",
-                "SHA224withRSA");
-        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.4with1.2.840.113549.1.1.14",
-                "SHA224withRSA");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.4with1.2.840.113549.1.1.1", "SHA224withRSA");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.4with1.2.840.113549.1.1.14", "SHA224withRSA");
 
         putSignatureImplClass("SHA256withRSA", "OpenSSLSignature$SHA256RSA");
         put("Alg.Alias.Signature.SHA256withRSAEncryption", "SHA256withRSA");
         put("Alg.Alias.Signature.SHA256/RSA", "SHA256withRSA");
         put("Alg.Alias.Signature.1.2.840.113549.1.1.11", "SHA256withRSA");
         put("Alg.Alias.Signature.OID.1.2.840.113549.1.1.11", "SHA256withRSA");
-        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.1with1.2.840.113549.1.1.1",
-                "SHA256withRSA");
-        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.1with1.2.840.113549.1.1.11",
-                "SHA256withRSA");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.1with1.2.840.113549.1.1.1", "SHA256withRSA");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.1with1.2.840.113549.1.1.11", "SHA256withRSA");
 
         putSignatureImplClass("SHA384withRSA", "OpenSSLSignature$SHA384RSA");
         put("Alg.Alias.Signature.SHA384withRSAEncryption", "SHA384withRSA");
         put("Alg.Alias.Signature.SHA384/RSA", "SHA384withRSA");
         put("Alg.Alias.Signature.1.2.840.113549.1.1.12", "SHA384withRSA");
         put("Alg.Alias.Signature.OID.1.2.840.113549.1.1.12", "SHA384withRSA");
-        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.2with1.2.840.113549.1.1.1",
-                "SHA384withRSA");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.2with1.2.840.113549.1.1.1", "SHA384withRSA");
 
         putSignatureImplClass("SHA512withRSA", "OpenSSLSignature$SHA512RSA");
         put("Alg.Alias.Signature.SHA512withRSAEncryption", "SHA512withRSA");
         put("Alg.Alias.Signature.SHA512/RSA", "SHA512withRSA");
         put("Alg.Alias.Signature.1.2.840.113549.1.1.13", "SHA512withRSA");
         put("Alg.Alias.Signature.OID.1.2.840.113549.1.1.13", "SHA512withRSA");
-        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.3with1.2.840.113549.1.1.1",
-                "SHA512withRSA");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.2.3with1.2.840.113549.1.1.1", "SHA512withRSA");
 
         putRAWRSASignatureImplClass("OpenSSLSignatureRawRSA");
 
@@ -348,6 +409,21 @@ public final class OpenSSLProvider extends Provider {
         putSignatureImplClass("SHA512withRSA/PSS", "OpenSSLSignature$SHA512RSAPSS");
         put("Alg.Alias.Signature.SHA512withRSAandMGF1", "SHA512withRSA/PSS");
 
+        putSignatureImplClass("EdDSA", "OpenSslSignatureEdDsa");
+        put("Alg.Alias.Signature.1.3.101.112", "EdDSA");
+        put("Alg.Alias.Signature.Ed25519", "EdDSA");
+
+        putSignatureImplClass("ML-DSA", "OpenSslSignatureMlDsa$MlDsa");
+        putSignatureImplClass("ML-DSA-65", "OpenSslSignatureMlDsa$MlDsa65");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.3.18", "ML-DSA-65");
+        put("Alg.Alias.Signature.OID.2.16.840.1.101.3.4.3.18", "ML-DSA-65");
+        putSignatureImplClass("ML-DSA-87", "OpenSslSignatureMlDsa$MlDsa87");
+        put("Alg.Alias.Signature.2.16.840.1.101.3.4.3.19", "ML-DSA-87");
+        put("Alg.Alias.Signature.OID.2.16.840.1.101.3.4.3.19", "ML-DSA-87");
+
+        // We don't support SLH-DSA, because it's not clear which algorithm to use.
+        putSignatureImplClass("SLH-DSA-SHA2-128S", "OpenSslSignatureSlhDsa");
+
         /* === SecureRandom === */
         /*
          * We have to specify SHA1PRNG because various documentation mentions
@@ -367,23 +443,23 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.Cipher.RSA/None/OAEPPadding", "RSA/ECB/OAEPPadding");
         putRSACipherImplClass("RSA/ECB/OAEPWithSHA-1AndMGF1Padding", "OpenSSLCipherRSA$OAEP$SHA1");
         put("Alg.Alias.Cipher.RSA/None/OAEPWithSHA-1AndMGF1Padding",
-                "RSA/ECB/OAEPWithSHA-1AndMGF1Padding");
-        putRSACipherImplClass(
-                "RSA/ECB/OAEPWithSHA-224AndMGF1Padding", "OpenSSLCipherRSA$OAEP$SHA224");
+            "RSA/ECB/OAEPWithSHA-1AndMGF1Padding");
+        putRSACipherImplClass("RSA/ECB/OAEPWithSHA-224AndMGF1Padding",
+                              "OpenSSLCipherRSA$OAEP$SHA224");
         put("Alg.Alias.Cipher.RSA/None/OAEPWithSHA-224AndMGF1Padding",
-                "RSA/ECB/OAEPWithSHA-224AndMGF1Padding");
-        putRSACipherImplClass(
-                "RSA/ECB/OAEPWithSHA-256AndMGF1Padding", "OpenSSLCipherRSA$OAEP$SHA256");
+            "RSA/ECB/OAEPWithSHA-224AndMGF1Padding");
+        putRSACipherImplClass("RSA/ECB/OAEPWithSHA-256AndMGF1Padding",
+                              "OpenSSLCipherRSA$OAEP$SHA256");
         put("Alg.Alias.Cipher.RSA/None/OAEPWithSHA-256AndMGF1Padding",
-                "RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
-        putRSACipherImplClass(
-                "RSA/ECB/OAEPWithSHA-384AndMGF1Padding", "OpenSSLCipherRSA$OAEP$SHA384");
+            "RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        putRSACipherImplClass("RSA/ECB/OAEPWithSHA-384AndMGF1Padding",
+                              "OpenSSLCipherRSA$OAEP$SHA384");
         put("Alg.Alias.Cipher.RSA/None/OAEPWithSHA-384AndMGF1Padding",
-                "RSA/ECB/OAEPWithSHA-384AndMGF1Padding");
-        putRSACipherImplClass(
-                "RSA/ECB/OAEPWithSHA-512AndMGF1Padding", "OpenSSLCipherRSA$OAEP$SHA512");
+            "RSA/ECB/OAEPWithSHA-384AndMGF1Padding");
+        putRSACipherImplClass("RSA/ECB/OAEPWithSHA-512AndMGF1Padding",
+                              "OpenSSLCipherRSA$OAEP$SHA512");
         put("Alg.Alias.Cipher.RSA/None/OAEPWithSHA-512AndMGF1Padding",
-                "RSA/ECB/OAEPWithSHA-512AndMGF1Padding");
+            "RSA/ECB/OAEPWithSHA-512AndMGF1Padding");
 
         /*
          * OpenSSL only supports a subset of modes, so we'll name them
@@ -398,27 +474,25 @@ public final class OpenSSLProvider extends Provider {
          * than 64 bits. We solve this confusion by making PKCS7Padding an
          * alias for PKCS5Padding.
          */
-        putSymmetricCipherImplClass("AES/ECB/NoPadding",
-                "OpenSSLEvpCipherAES$AES$ECB$NoPadding");
+        putSymmetricCipherImplClass("AES/ECB/NoPadding", "OpenSSLEvpCipherAES$AES$ECB$NoPadding");
         putSymmetricCipherImplClass("AES/ECB/PKCS5Padding",
-                "OpenSSLEvpCipherAES$AES$ECB$PKCS5Padding");
+                                    "OpenSSLEvpCipherAES$AES$ECB$PKCS5Padding");
         put("Alg.Alias.Cipher.AES/ECB/PKCS7Padding", "AES/ECB/PKCS5Padding");
-        putSymmetricCipherImplClass("AES/CBC/NoPadding",
-                "OpenSSLEvpCipherAES$AES$CBC$NoPadding");
+        putSymmetricCipherImplClass("AES/CBC/NoPadding", "OpenSSLEvpCipherAES$AES$CBC$NoPadding");
         putSymmetricCipherImplClass("AES/CBC/PKCS5Padding",
-                "OpenSSLEvpCipherAES$AES$CBC$PKCS5Padding");
+                                    "OpenSSLEvpCipherAES$AES$CBC$PKCS5Padding");
         put("Alg.Alias.Cipher.AES/CBC/PKCS7Padding", "AES/CBC/PKCS5Padding");
         putSymmetricCipherImplClass("AES/CTR/NoPadding", "OpenSSLEvpCipherAES$AES$CTR");
 
-        putSymmetricCipherImplClass(
-                "AES_128/ECB/NoPadding", "OpenSSLEvpCipherAES$AES_128$ECB$NoPadding");
-        putSymmetricCipherImplClass(
-                "AES_128/ECB/PKCS5Padding", "OpenSSLEvpCipherAES$AES_128$ECB$PKCS5Padding");
+        putSymmetricCipherImplClass("AES_128/ECB/NoPadding",
+                                    "OpenSSLEvpCipherAES$AES_128$ECB$NoPadding");
+        putSymmetricCipherImplClass("AES_128/ECB/PKCS5Padding",
+                                    "OpenSSLEvpCipherAES$AES_128$ECB$PKCS5Padding");
         put("Alg.Alias.Cipher.AES_128/ECB/PKCS7Padding", "AES_128/ECB/PKCS5Padding");
-        putSymmetricCipherImplClass(
-                "AES_128/CBC/NoPadding", "OpenSSLEvpCipherAES$AES_128$CBC$NoPadding");
-        putSymmetricCipherImplClass(
-                "AES_128/CBC/PKCS5Padding", "OpenSSLEvpCipherAES$AES_128$CBC$PKCS5Padding");
+        putSymmetricCipherImplClass("AES_128/CBC/NoPadding",
+                                    "OpenSSLEvpCipherAES$AES_128$CBC$NoPadding");
+        putSymmetricCipherImplClass("AES_128/CBC/PKCS5Padding",
+                                    "OpenSSLEvpCipherAES$AES_128$CBC$PKCS5Padding");
         put("Alg.Alias.Cipher.AES_128/CBC/PKCS7Padding", "AES_128/CBC/PKCS5Padding");
 
         put("Alg.Alias.Cipher.PBEWithHmacSHA1AndAES_128", "AES_128/CBC/PKCS5PADDING");
@@ -427,15 +501,15 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.Cipher.PBEWithHmacSHA384AndAES_128", "AES_128/CBC/PKCS5PADDING");
         put("Alg.Alias.Cipher.PBEWithHmacSHA512AndAES_128", "AES_128/CBC/PKCS5PADDING");
 
-        putSymmetricCipherImplClass(
-                "AES_256/ECB/NoPadding", "OpenSSLEvpCipherAES$AES_256$ECB$NoPadding");
-        putSymmetricCipherImplClass(
-                "AES_256/ECB/PKCS5Padding", "OpenSSLEvpCipherAES$AES_256$ECB$PKCS5Padding");
+        putSymmetricCipherImplClass("AES_256/ECB/NoPadding",
+                                    "OpenSSLEvpCipherAES$AES_256$ECB$NoPadding");
+        putSymmetricCipherImplClass("AES_256/ECB/PKCS5Padding",
+                                    "OpenSSLEvpCipherAES$AES_256$ECB$PKCS5Padding");
         put("Alg.Alias.Cipher.AES_256/ECB/PKCS7Padding", "AES_256/ECB/PKCS5Padding");
-        putSymmetricCipherImplClass(
-                "AES_256/CBC/NoPadding", "OpenSSLEvpCipherAES$AES_256$CBC$NoPadding");
-        putSymmetricCipherImplClass(
-                "AES_256/CBC/PKCS5Padding", "OpenSSLEvpCipherAES$AES_256$CBC$PKCS5Padding");
+        putSymmetricCipherImplClass("AES_256/CBC/NoPadding",
+                                    "OpenSSLEvpCipherAES$AES_256$CBC$NoPadding");
+        putSymmetricCipherImplClass("AES_256/CBC/PKCS5Padding",
+                                    "OpenSSLEvpCipherAES$AES_256$CBC$PKCS5Padding");
         put("Alg.Alias.Cipher.AES_256/CBC/PKCS7Padding", "AES_256/CBC/PKCS5Padding");
 
         put("Alg.Alias.Cipher.PBEWithHmacSHA1AndAES_256", "AES_256/CBC/PKCS5PADDING");
@@ -444,10 +518,9 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.Cipher.PBEWithHmacSHA384AndAES_256", "AES_256/CBC/PKCS5PADDING");
         put("Alg.Alias.Cipher.PBEWithHmacSHA512AndAES_256", "AES_256/CBC/PKCS5PADDING");
 
-        putSymmetricCipherImplClass("DESEDE/CBC/NoPadding",
-                "OpenSSLEvpCipherDESEDE$CBC$NoPadding");
+        putSymmetricCipherImplClass("DESEDE/CBC/NoPadding", "OpenSSLEvpCipherDESEDE$CBC$NoPadding");
         putSymmetricCipherImplClass("DESEDE/CBC/PKCS5Padding",
-                "OpenSSLEvpCipherDESEDE$CBC$PKCS5Padding");
+                                    "OpenSSLEvpCipherDESEDE$CBC$PKCS5Padding");
         put("Alg.Alias.Cipher.DESEDE/CBC/PKCS7Padding", "DESEDE/CBC/PKCS5Padding");
 
         putSymmetricCipherImplClass("ARC4", "OpenSSLEvpCipherARC4");
@@ -461,21 +534,17 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.Cipher.2.16.840.1.101.3.4.1.6", "AES/GCM/NoPadding");
         put("Alg.Alias.Cipher.2.16.840.1.101.3.4.1.26", "AES/GCM/NoPadding");
         put("Alg.Alias.Cipher.2.16.840.1.101.3.4.1.46", "AES/GCM/NoPadding");
-        putSymmetricCipherImplClass(
-                "AES_128/GCM/NoPadding", "OpenSSLAeadCipherAES$GCM$AES_128");
-        putSymmetricCipherImplClass(
-                "AES_256/GCM/NoPadding", "OpenSSLAeadCipherAES$GCM$AES_256");
+        putSymmetricCipherImplClass("AES_128/GCM/NoPadding", "OpenSSLAeadCipherAES$GCM$AES_128");
+        putSymmetricCipherImplClass("AES_256/GCM/NoPadding", "OpenSSLAeadCipherAES$GCM$AES_256");
 
         putSymmetricCipherImplClass("AES/GCM-SIV/NoPadding", "OpenSSLAeadCipherAES$GCM_SIV");
-        putSymmetricCipherImplClass(
-            "AES_128/GCM-SIV/NoPadding", "OpenSSLAeadCipherAES$GCM_SIV$AES_128");
-        putSymmetricCipherImplClass(
-            "AES_256/GCM-SIV/NoPadding", "OpenSSLAeadCipherAES$GCM_SIV$AES_256");
+        putSymmetricCipherImplClass("AES_128/GCM-SIV/NoPadding",
+                                    "OpenSSLAeadCipherAES$GCM_SIV$AES_128");
+        putSymmetricCipherImplClass("AES_256/GCM-SIV/NoPadding",
+                                    "OpenSSLAeadCipherAES$GCM_SIV$AES_256");
 
-        putSymmetricCipherImplClass("ChaCha20",
-                "OpenSSLCipherChaCha20");
-        putSymmetricCipherImplClass("ChaCha20/Poly1305/NoPadding",
-                "OpenSSLAeadCipherChaCha20");
+        putSymmetricCipherImplClass("ChaCha20", "OpenSSLCipherChaCha20");
+        putSymmetricCipherImplClass("ChaCha20/Poly1305/NoPadding", "OpenSSLAeadCipherChaCha20");
         put("Alg.Alias.Cipher.ChaCha20-Poly1305", "ChaCha20/Poly1305/NoPadding");
 
         /* === Mac === */
@@ -536,17 +605,35 @@ public final class OpenSSLProvider extends Provider {
                 : PREFIX + "HpkeImpl";
 
         put("ConscryptHpke.DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_128_GCM",
-                baseClass + "$X25519_AES_128");
+            baseClass + "$X25519_AES_128");
         put("Alg.Alias.ConscryptHpke.DHKEM_X25519_HKDF_SHA256_HKDF_SHA256_AES_128_GCM",
-                "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_128_GCM");
+            "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_128_GCM");
         put("ConscryptHpke.DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_256_GCM",
-                baseClass + "$X25519_AES_256");
+            baseClass + "$X25519_AES_256");
         put("Alg.Alias.ConscryptHpke.DHKEM_X25519_HKDF_SHA256_HKDF_SHA256_AES_256_GCM",
-                "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_256_GCM");
+            "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_256_GCM");
         put("ConscryptHpke.DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/CHACHA20POLY1305",
-                baseClass + "$X25519_CHACHA20");
+            baseClass + "$X25519_CHACHA20");
         put("Alg.Alias.ConscryptHpke.DHKEM_X25519_HKDF_SHA256_HKDF_SHA256_GhpkeCHACHA20POLY1305",
-                "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/CHACHA20POLY1305");
+            "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/CHACHA20POLY1305");
+
+        put("ConscryptHpke.MLKEM_768/HKDF_SHA256/AES_128_GCM",
+            baseClass + "$MlKem768HkdfSha256Aes128Gcm");
+        put("ConscryptHpke.MLKEM_768/HKDF_SHA256/AES_256_GCM",
+            baseClass + "$MlKem768HkdfSha256Aes256Gcm");
+        put("ConscryptHpke.MLKEM_768/HKDF_SHA256/CHACHA20POLY1305",
+            baseClass + "$MlKem768HkdfSha256ChaCha20Poly1305");
+        put("ConscryptHpke.MLKEM_1024/HKDF_SHA256/AES_128_GCM",
+            baseClass + "$MlKem1024HkdfSha256Aes128Gcm");
+        put("ConscryptHpke.MLKEM_1024/HKDF_SHA256/AES_256_GCM",
+            baseClass + "$MlKem1024HkdfSha256Aes256Gcm");
+        put("ConscryptHpke.MLKEM_1024/HKDF_SHA256/CHACHA20POLY1305",
+            baseClass + "$MlKem1024HkdfSha256ChaCha20Poly1305");
+
+        put("ConscryptHpke.XWING/HKDF_SHA256/AES_128_GCM", baseClass + "$XwingHkdfSha256Aes128Gcm");
+        put("ConscryptHpke.XWING/HKDF_SHA256/AES_256_GCM", baseClass + "$XwingHkdfSha256Aes256Gcm");
+        put("ConscryptHpke.XWING/HKDF_SHA256/CHACHA20POLY1305",
+            baseClass + "$XwingHkdfSha256ChaCha20Poly1305");
 
         /* === PAKE === */
         if (Platform.isPakeSupported()) {
@@ -568,41 +655,25 @@ public final class OpenSSLProvider extends Provider {
         // Accept only keys for which any of the following is true:
         // * the key is from this provider (subclass of OpenSSLKeyHolder),
         // * the key provides its key material in "RAW" encoding via Key.getEncoded.
-        String supportedKeyClasses = PREFIX + "OpenSSLKeyHolder";
-        String supportedKeyFormats = "RAW";
-        putImplClassWithKeyConstraints(
-                "Mac." + algorithm,
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("Mac." + algorithm, PREFIX + className,
+                                       KEY_HOLDER_CLASS_NAME, RAW_FORMAT);
     }
 
     private void putSymmetricCipherImplClass(String transformation, String className) {
         // Accept only keys for which any of the following is true:
         // * the key provides its key material in "RAW" encoding via Key.getEncoded.
         String supportedKeyClasses = null; // ignored -- filtered based on encoding format only
-        String supportedKeyFormats = "RAW";
-        putImplClassWithKeyConstraints(
-                "Cipher." + transformation,
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("Cipher." + transformation, PREFIX + className,
+                                       supportedKeyClasses, RAW_FORMAT);
     }
 
     private void putRSACipherImplClass(String transformation, String className) {
         // Accept only keys for which any of the following is true:
         // * the key is instance of OpenSSLRSAPrivateKey, RSAPrivateKey, OpenSSLRSAPublicKey, or
         //   RSAPublicKey.
-        String supportedKeyClasses = PREFIX + "OpenSSLRSAPrivateKey"
-                + "|" + STANDARD_RSA_PRIVATE_KEY_INTERFACE_CLASS_NAME
-                + "|" + PREFIX + "OpenSSLRSAPublicKey"
-                + "|" + STANDARD_RSA_PUBLIC_KEY_INTERFACE_CLASS_NAME;
         String supportedKeyFormats = null; // ignored -- filtered based on class only
-        putImplClassWithKeyConstraints(
-                "Cipher." + transformation,
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("Cipher." + transformation, PREFIX + className,
+                                       RSA_KEY_CLASSES, supportedKeyFormats);
     }
 
     private void putSignatureImplClass(String algorithm, String className) {
@@ -613,32 +684,17 @@ public final class OpenSSLProvider extends Provider {
         //   some reason this provider's Signature implementation does not unconditionally accept
         //   transparent public keys -- it only accepts them if they provide their key material in
         //   encoded form (see above).
-        String supportedKeyClasses = PREFIX + "OpenSSLKeyHolder"
-                + "|" + STANDARD_RSA_PRIVATE_KEY_INTERFACE_CLASS_NAME
-                + "|" + STANDARD_EC_PRIVATE_KEY_INTERFACE_CLASS_NAME
-                + "|" + STANDARD_RSA_PUBLIC_KEY_INTERFACE_CLASS_NAME;
-        String supportedKeyFormats = "PKCS#8|X.509";
-        putImplClassWithKeyConstraints(
-                "Signature." + algorithm,
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("Signature." + algorithm, PREFIX + className,
+                                       SIGNATURE_KEY_CLASSES, SIGNATURE_KEY_FORMATS);
     }
 
     private void putRAWRSASignatureImplClass(String className) {
         // Accept only keys for which any of the following is true:
         // * the key is instance of OpenSSLRSAPrivateKey, RSAPrivateKey, OpenSSLRSAPublicKey, or
         //   RSAPublicKey.
-        String supportedKeyClasses = PREFIX + "OpenSSLRSAPrivateKey"
-                + "|" + STANDARD_RSA_PRIVATE_KEY_INTERFACE_CLASS_NAME
-                + "|" + PREFIX + "OpenSSLRSAPublicKey"
-                + "|" + STANDARD_RSA_PUBLIC_KEY_INTERFACE_CLASS_NAME;
         String supportedKeyFormats = null; // ignored -- filtered based on class only
-        putImplClassWithKeyConstraints(
-                "Signature.NONEwithRSA",
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("Signature.NONEwithRSA", PREFIX + className, RSA_KEY_CLASSES,
+                                       supportedKeyFormats);
     }
 
     private void putECDHKeyAgreementImplClass(String className) {
@@ -646,14 +702,8 @@ public final class OpenSSLProvider extends Provider {
         // * the key is from this provider (subclass of OpenSSLKeyHolder),
         // * the key provides its key material in "PKCS#8" encoding via Key.getEncoded.
         // * the key is a transparent EC private key (subclass of ECPrivateKey).
-        String supportedKeyClasses = PREFIX + "OpenSSLKeyHolder"
-                + "|" + STANDARD_EC_PRIVATE_KEY_INTERFACE_CLASS_NAME;
-        String supportedKeyFormats = "PKCS#8";
-        putImplClassWithKeyConstraints(
-                "KeyAgreement.ECDH",
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("KeyAgreement.ECDH", PREFIX + className, ECDH_KEY_CLASSES,
+                                       PKCS8_FORMAT);
     }
 
     private void putXDHKeyAgreementImplClass(String className) {
@@ -661,23 +711,16 @@ public final class OpenSSLProvider extends Provider {
         // * the key is from this provider (subclass of OpenSSLKeyHolder),
         // * the key provides its key material in "PKCS#8" encoding via Key.getEncoded.
         // * the key is a transparent XEC private key (subclass of XECPrivateKey).
-        String supportedKeyClasses = PREFIX + "OpenSSLKeyHolder"
-                + "|" + STANDARD_XEC_PRIVATE_KEY_INTERFACE_CLASS_NAME
-                + "|" + PREFIX + "OpenSSLX25519PrivateKey";
-        String supportedKeyFormats = "PKCS#8";
-        putImplClassWithKeyConstraints(
-                "KeyAgreement.XDH",
-                PREFIX + className,
-                supportedKeyClasses,
-                supportedKeyFormats);
+        putImplClassWithKeyConstraints("KeyAgreement.XDH", PREFIX + className, XDH_KEY_CLASSES,
+                                       PKCS8_FORMAT);
 
         put("Alg.Alias.KeyAgreement.X25519", "XDH");
     }
 
     private void putImplClassWithKeyConstraints(String typeAndAlgName,
-            String fullyQualifiedClassName,
-            String supportedKeyClasses,
-            String supportedKeyFormats) {
+                                                String fullyQualifiedClassName,
+                                                String supportedKeyClasses,
+                                                String supportedKeyFormats) {
         put(typeAndAlgName, fullyQualifiedClassName);
         if (supportedKeyClasses != null) {
             put(typeAndAlgName + " SupportedKeyClasses", supportedKeyClasses);

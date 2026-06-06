@@ -39,8 +39,8 @@ import java.security.spec.X509EncodedKeySpec;
 public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
     private static final Class<?> javaXecPublicKeySpec = getJavaXECPublicKeySpec();
     private static final Class<?> javaXecPrivateKeySpec = getJavaXECPrivateKeySpec();
-    private static final AlgorithmParameterSpec javaX25519AlgorithmSpec
-            = getJavaX25519ParameterSpec();
+    private static final AlgorithmParameterSpec javaX25519AlgorithmSpec =
+            getJavaX25519ParameterSpec();
 
     public OpenSSLXDHKeyFactory() {}
 
@@ -80,7 +80,7 @@ public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
             throw new InvalidKeySpecException("keySpec == null");
         }
         // Support XDH or X25519 algorithm names per JEP 324
-        if (!"XDH".equals(key.getAlgorithm()) && !"X25519".equals(key.getAlgorithm()) ) {
+        if (!"XDH".equals(key.getAlgorithm()) && !"X25519".equals(key.getAlgorithm())) {
             throw new InvalidKeySpecException("Key must be an XDH or X25519 key");
         }
         if (key.getEncoded() == null) {
@@ -105,11 +105,10 @@ public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
                 T result = (T) new X509EncodedKeySpec(key.getEncoded());
                 return result;
             } else if (keySpec == XdhKeySpec.class) {
-                @SuppressWarnings("unchecked")
-                T result = (T) new XdhKeySpec(conscryptKey.getU());
+                @SuppressWarnings("unchecked") T result = (T) new XdhKeySpec(conscryptKey.getU());
                 return result;
             } else if (EncodedKeySpec.class.isAssignableFrom(keySpec)) {
-                return makeRawKeySpec(conscryptKey.getU(), keySpec);
+                return KeySpecUtil.makeRawKeySpec(conscryptKey.getU(), keySpec);
             }
         } else if (key instanceof OpenSSLX25519PrivateKey) {
             OpenSSLX25519PrivateKey conscryptKey = (OpenSSLX25519PrivateKey) key;
@@ -122,32 +121,15 @@ public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
                 T result = (T) new PKCS8EncodedKeySpec(key.getEncoded());
                 return result;
             } else if (keySpec == XdhKeySpec.class) {
-                @SuppressWarnings("unchecked")
-                T result = (T) new XdhKeySpec(conscryptKey.getU());
+                @SuppressWarnings("unchecked") T result = (T) new XdhKeySpec(conscryptKey.getU());
                 return result;
             } else if (EncodedKeySpec.class.isAssignableFrom(keySpec)) {
-                return makeRawKeySpec(conscryptKey.getU(), keySpec);
+                return KeySpecUtil.makeRawKeySpec(conscryptKey.getU(), keySpec);
             }
         }
         throw new InvalidKeySpecException("Unsupported key type and key spec combination; key="
-                + key.getClass().getName() + ", keySpec=" + keySpec.getName());
-    }
-
-    private <T extends KeySpec> T makeRawKeySpec(byte[] bytes, Class<T> keySpecClass)
-            throws InvalidKeySpecException {
-        try {
-            Constructor<T> constructor = keySpecClass.getConstructor(byte[].class);
-            T instance = constructor.newInstance((Object) bytes);
-            EncodedKeySpec spec = (EncodedKeySpec) instance;
-            if (!spec.getFormat().equalsIgnoreCase("raw")) {
-                throw new InvalidKeySpecException("EncodedKeySpec class must be raw format");
-            }
-            return instance;
-        } catch (NoSuchMethodException | InvocationTargetException | InstantiationException |
-                 IllegalAccessException e) {
-            throw new InvalidKeySpecException(
-                    "Can't process KeySpec class " + keySpecClass.getName(), e);
-        }
+                                          + key.getClass().getName()
+                                          + ", keySpec=" + keySpec.getName());
     }
 
     @Override
@@ -179,7 +161,7 @@ public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
             }
         } else {
             throw new InvalidKeyException("Key must be XEC public or private key; was "
-                    + key.getClass().getName());
+                                          + key.getClass().getName());
         }
     }
 
@@ -191,41 +173,49 @@ public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
         }
     }
 
-  private static Class<?> getJavaXECPublicKeySpec() {
-    try {
-      return Class.forName("java.security.spec.XECPublicKeySpec");
-    } catch (ClassNotFoundException ignored) {
-      return null;
+    private static Class<?> getJavaXECPublicKeySpec() {
+        try {
+            return Class.forName("java.security.spec.XECPublicKeySpec");
+        } catch (ClassNotFoundException ignored) {
+            return null;
+        }
     }
-  }
 
-  private static AlgorithmParameterSpec getJavaX25519ParameterSpec() {
-    try {
-      Class<?> cls = Class.forName("java.security.spec.NamedParameterSpec");
-      Field field = cls.getDeclaredField("X25519");
-      Object result = field.get(null);
-      return (AlgorithmParameterSpec) result;
-    } catch (ClassNotFoundException | NoSuchFieldException | IllegalAccessException ignored) {
-      return null;
+    private static AlgorithmParameterSpec getJavaX25519ParameterSpec() {
+        try {
+            Class<?> cls = Class.forName("java.security.spec.NamedParameterSpec");
+            Field field = cls.getDeclaredField("X25519");
+            Object result = field.get(null);
+            return (AlgorithmParameterSpec) result;
+        } catch (ClassNotFoundException | NoSuchFieldException | IllegalAccessException ignored) {
+            return null;
+        }
     }
-  }
 
-  private KeySpec constructJavaPrivateKeySpec(OpenSSLX25519PrivateKey privateKey)
+    private KeySpec constructJavaPrivateKeySpec(OpenSSLX25519PrivateKey privateKey)
             throws InvalidKeySpecException {
-      if (OpenSSLXDHKeyFactory.javaXecPrivateKeySpec == null) {
-          throw new InvalidKeySpecException("Could not find java.security.spec.XECPrivateKeySpec");
-      }
-      try {
+        if (OpenSSLXDHKeyFactory.javaXecPrivateKeySpec == null) {
+            throw new InvalidKeySpecException(
+                    "Could not find java.security.spec.XECPrivateKeySpec");
+        }
+        try {
             Constructor<?> c = OpenSSLXDHKeyFactory.javaXecPrivateKeySpec.getConstructor(
                     AlgorithmParameterSpec.class, byte[].class);
             @SuppressWarnings("unchecked")
             KeySpec result = (KeySpec) c.newInstance(javaX25519AlgorithmSpec, privateKey.getU());
             return result;
-        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
-                 InvocationTargetException e) {
-          throw new InvalidKeySpecException(
-                    "Could not find java.security.spec.XECPrivateKeySpec", e);
+        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException
+                 | InvocationTargetException e) {
+            throw new InvalidKeySpecException("Could not find java.security.spec.XECPrivateKeySpec",
+                                              e);
         }
+    }
+
+    // See https://datatracker.ietf.org/doc/html/rfc7748#section-5.
+    private BigInteger uToBigInteger(byte[] u) {
+        byte[] reversedU = ArrayUtils.reverse(u);
+        reversedU[0] &= 0x7f; // (1 << (255 % 8)) - 1 = 0x7f
+        return new BigInteger(1, reversedU);
     }
 
     private KeySpec constructJavaXecPublicKeySpec(OpenSSLX25519PublicKey publicKey)
@@ -238,12 +228,12 @@ public final class OpenSSLXDHKeyFactory extends KeyFactorySpi {
                     AlgorithmParameterSpec.class, BigInteger.class);
             @SuppressWarnings("unchecked")
             KeySpec result = (KeySpec) c.newInstance(javaX25519AlgorithmSpec,
-                    new BigInteger(1, ArrayUtils.reverse(publicKey.getU())));
+                                                     uToBigInteger(publicKey.getU()));
             return result;
-        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
-                 InvocationTargetException e) {
-            throw new InvalidKeySpecException(
-                    "Could not find java.security.spec.XECPublicKeySpec", e);
+        } catch (NoSuchMethodException | InstantiationException | IllegalAccessException
+                 | InvocationTargetException e) {
+            throw new InvalidKeySpecException("Could not find java.security.spec.XECPublicKeySpec",
+                                              e);
         }
     }
 }

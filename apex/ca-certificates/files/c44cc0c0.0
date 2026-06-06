@@ -81,7 +81,7 @@ Certificate:
                     9e:cf:eb
                 Exponent: 65537 (0x10001)
         X509v3 extensions:
-            X509v3 Subject Key Identifier: 
+            X509v3 Subject Key Identifier:
                 51:33:1C:ED:36:40:AF:17:D3:25:CD:69:68:F2:AF:4E:23:3E:B3:41
             X509v3 Key Usage: critical
                 Digital Signature, Certificate Sign, CRL Sign

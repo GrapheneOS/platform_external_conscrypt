@@ -44,8 +44,6 @@ import javax.net.ssl.ManagerFactoryParameters;
  *
  * <p>Instances of this class are immutable. Use the {@link Builder} to create
  * instances.</p>
- *
- * @hide
  */
 @SystemApi
 @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
@@ -96,15 +94,13 @@ public final class PakeServerKeyManagerParameters implements ManagerFactoryParam
      * @param serverId The server identifier for the link.
      * @return An unmodifiable list of PAKE options for the given link.
      */
-    public @NonNull List<PakeOption> getOptions(
-            @Nullable byte[] clientId, @Nullable byte[] serverId) {
+    public @NonNull List<PakeOption> getOptions(@Nullable byte[] clientId,
+                                                @Nullable byte[] serverId) {
         return getOptions(new Link(clientId, serverId));
     }
 
     /**
      * A PAKE link class combining the client and server IDs.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
@@ -162,8 +158,6 @@ public final class PakeServerKeyManagerParameters implements ManagerFactoryParam
 
     /**
      * A builder for creating {@link PakeServerKeyManagerParameters} instances.
-     *
-     * @hide
      */
     @SystemApi
     @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
@@ -181,7 +175,7 @@ public final class PakeServerKeyManagerParameters implements ManagerFactoryParam
          * @throws InvalidParameterException If the provided options are invalid.
          */
         public @NonNull Builder setOptions(@Nullable byte[] clientId, @Nullable byte[] serverId,
-                @NonNull List<PakeOption> options) {
+                                           @NonNull List<PakeOption> options) {
             requireNonNull(options, "options cannot be null.");
             if (options.isEmpty()) {
                 throw new InvalidParameterException("options cannot be empty.");

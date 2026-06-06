@@ -48,7 +48,6 @@ import tests.util.ServiceTester;
  */
 @RunWith(JUnit4.class)
 public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest {
-
     // BEGIN Android-Added: Allow access to deprecated BC algorithms.
     // Allow access to deprecated BC algorithms in this test, so we can ensure they
     // continue to work
@@ -58,9 +57,8 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
     // END Android-Added: Allow access to deprecated BC algorithms.
 
     private static final byte[] IV = new byte[] {
-        (byte) 0x04, (byte) 0x08, (byte) 0x68, (byte) 0xC8,
-        (byte) 0xFF, (byte) 0x64, (byte) 0x72, (byte) 0xF5,
-        (byte) 0x04, (byte) 0x08, (byte) 0x68, (byte) 0xC8 };
+            (byte) 0x04, (byte) 0x08, (byte) 0x68, (byte) 0xC8, (byte) 0xFF, (byte) 0x64,
+            (byte) 0x72, (byte) 0xF5, (byte) 0x04, (byte) 0x08, (byte) 0x68, (byte) 0xC8};
 
     private static final int TLEN = 96;
     private static final int SUN_ALT_TLEN = 128;
@@ -81,41 +79,44 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
     private static final String ENCODED_DATA_TLEN = "MBEEDAQIaMj/ZHL1BAhoyAIBDA==";
 
     public AlgorithmParametersTestGCM() {
-        super("GCM", new AlgorithmParameterSymmetricHelper("AES", "GCM/NOPADDING", 128), new GCMParameterSpec(TLEN, IV));
+        super("GCM", new AlgorithmParameterSymmetricHelper("AES", "GCM/NOPADDING", 128),
+              new GCMParameterSpec(TLEN, IV));
     }
 
     @Test
     public void testEncoding() throws Exception {
         ServiceTester.test("AlgorithmParameters")
-            .withAlgorithm("GCM")
-            .run(new ServiceTester.Test() {
-                @Override
-                public void test(Provider p, String algorithm) throws Exception {
-                    AlgorithmParameters params = AlgorithmParameters.getInstance("GCM", p);
+                .withAlgorithm("GCM")
+                .run(new ServiceTester.Test() {
+                    @Override
+                    public void test(Provider p, String algorithm) throws Exception {
+                        AlgorithmParameters params = AlgorithmParameters.getInstance("GCM", p);
 
-                    params.init(new GCMParameterSpec(TLEN, IV));
-                    String encoded = TestUtils.encodeBase64(params.getEncoded());
-                    assertTrue("Encoded: " + encoded,
-                        encoded.equals(ENCODED_DATA_TLEN) || encoded.equals(ENCODED_DATA_NO_TLEN));
+                        params.init(new GCMParameterSpec(TLEN, IV));
+                        String encoded = TestUtils.encodeBase64(params.getEncoded());
+                        assertTrue("Encoded: " + encoded,
+                                   encoded.equals(ENCODED_DATA_TLEN)
+                                           || encoded.equals(ENCODED_DATA_NO_TLEN));
 
-                    params = AlgorithmParameters.getInstance("GCM", p);
-                    params.init(TestUtils.decodeBase64(ENCODED_DATA_NO_TLEN));
-                    GCMParameterSpec spec = params.getParameterSpec(GCMParameterSpec.class);
-                    if (!p.getName().equals("SunJCE")) {
+                        params = AlgorithmParameters.getInstance("GCM", p);
+                        params.init(TestUtils.decodeBase64(ENCODED_DATA_NO_TLEN));
+                        GCMParameterSpec spec = params.getParameterSpec(GCMParameterSpec.class);
+                        if (!p.getName().equals("SunJCE")) {
+                            assertEquals(TLEN, spec.getTLen());
+                        } else {
+                            // In some cases the SunJCE provider uses 128 as the default instead of
+                            // 96
+                            assertTrue(spec.getTLen() == TLEN || spec.getTLen() == SUN_ALT_TLEN);
+                        }
+                        assertArrayEquals(IV, spec.getIV());
+
+                        params = AlgorithmParameters.getInstance("GCM", p);
+                        params.init(TestUtils.decodeBase64(ENCODED_DATA_TLEN));
+                        spec = params.getParameterSpec(GCMParameterSpec.class);
                         assertEquals(TLEN, spec.getTLen());
-                    } else {
-                        // In some cases the SunJCE provider uses 128 as the default instead of 96
-                        assertTrue(spec.getTLen() == TLEN || spec.getTLen() == SUN_ALT_TLEN);
+                        assertArrayEquals(IV, spec.getIV());
                     }
-                    assertArrayEquals(IV, spec.getIV());
-
-                    params = AlgorithmParameters.getInstance("GCM", p);
-                    params.init(TestUtils.decodeBase64(ENCODED_DATA_TLEN));
-                    spec = params.getParameterSpec(GCMParameterSpec.class);
-                    assertEquals(TLEN, spec.getTLen());
-                    assertArrayEquals(IV, spec.getIV());
-                }
-            });
+                });
     }
 
     private static byte[] randomBytes(int n) {
@@ -135,13 +136,8 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
     private static final int GCM_TAG_LENGTH_BITS = 128; // 16 bytes
     private static final int GCM_TAG_LENGTH_BYTES = GCM_TAG_LENGTH_BITS / 8;
 
-    private void encryptAndDecrypt(
-            byte[] sharedBuffer,
-            int inputOffset,
-            int plaintextLength,
-            int outputOffset,
-            boolean expectSuccess) throws Exception {
-
+    private void encryptAndDecrypt(byte[] sharedBuffer, int inputOffset, int plaintextLength,
+                                   int outputOffset, boolean expectSuccess) throws Exception {
         GCMParameterSpec ivSpec = new GCMParameterSpec(GCM_TAG_LENGTH_BITS, randomBytes(12));
         SecretKeySpec skeySpec = new SecretKeySpec(randomBytes(16), "AES");
         byte[] associatedData = randomBytes(20);
@@ -157,27 +153,29 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
             cipher.init(Cipher.ENCRYPT_MODE, skeySpec, ivSpec);
             cipher.updateAAD(associatedData);
 
-            int actualCiphertextLength = cipher.doFinal(
-                    sharedBuffer, inputOffset, plaintextLength,
-                    sharedBuffer, outputOffset);
+            int actualCiphertextLength = cipher.doFinal(sharedBuffer, inputOffset, plaintextLength,
+                                                        sharedBuffer, outputOffset);
 
             if (!expectSuccess) {
                 fail("Expected encryption to fail, but it succeeded.");
             }
 
-            assertEquals("Ciphertext length mismatch", expectedCiphertextLength, actualCiphertextLength);
+            assertEquals("Ciphertext length mismatch", expectedCiphertextLength,
+                         actualCiphertextLength);
 
             // Decryption phase
             cipher.init(Cipher.DECRYPT_MODE, skeySpec, ivSpec);
             cipher.updateAAD(associatedData);
-            byte[] decryptedPlaintext = cipher.doFinal(
-                    sharedBuffer, outputOffset, actualCiphertextLength);
+            byte[] decryptedPlaintext =
+                    cipher.doFinal(sharedBuffer, outputOffset, actualCiphertextLength);
 
-            assertArrayEquals("Decrypted plaintext does not match original", originalPlaintext, decryptedPlaintext);
+            assertArrayEquals("Decrypted plaintext does not match original", originalPlaintext,
+                              decryptedPlaintext);
 
         } catch (ShortBufferException | IllegalArgumentException | IllegalStateException e) {
             if (expectSuccess) {
-                fail("Encryption/decryption failed unexpectedly with " + e.getClass().getSimpleName() + ": " + e.getMessage());
+                fail("Encryption/decryption failed unexpectedly with "
+                     + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
     }
@@ -193,7 +191,7 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int requiredOutputEnd = outputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES;
         int totalBufferSize = Math.max(requiredInputEnd, requiredOutputEnd);
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -205,7 +203,7 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int outputOffset = 0; // Exact overlap
         int totalBufferSize = plaintextLength + GCM_TAG_LENGTH_BYTES; // Minimal size for in-place
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -215,9 +213,10 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int plaintextLength = 100;
         int inputOffset = 20; // Input starts 20 bytes in
         int outputOffset = 0; // Output starts at beginning of buffer
-        int totalBufferSize = inputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES; // Enough for input+output
+        int totalBufferSize =
+                inputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES; // Enough for input+output
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -227,9 +226,10 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int plaintextLength = 100;
         int inputOffset = 0;
         int outputOffset = 10; // Output starts 10 bytes into input
-        int totalBufferSize = outputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES; // Enough for output
+        int totalBufferSize =
+                outputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES; // Enough for output
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -239,9 +239,10 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int plaintextLength = 75;
         int inputOffset = 0;
         int outputOffset = plaintextLength; // Output starts immediately after input
-        int totalBufferSize = outputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES; // Exactly adjacent
+        int totalBufferSize =
+                outputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES; // Exactly adjacent
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -267,7 +268,7 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int outputOffset = plaintextLength; // Adjacent
         int totalBufferSize = outputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES;
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -279,7 +280,7 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int outputOffset = 0; // Output at start, causing backward overlap
         int totalBufferSize = inputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES;
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -291,7 +292,7 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int outputOffset = 0; // Output at start, causing backward overlap
         int totalBufferSize = inputOffset + plaintextLength + GCM_TAG_LENGTH_BYTES;
 
-        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte)0);
+        byte[] sharedBuffer = sequentialBytes(totalBufferSize, (byte) 0);
 
         encryptAndDecrypt(sharedBuffer, inputOffset, plaintextLength, outputOffset, true);
     }
@@ -302,12 +303,13 @@ public class AlgorithmParametersTestGCM extends AbstractAlgorithmParametersTest 
         int totalBufferSize = 10 + GCM_TAG_LENGTH_BYTES; // Small buffer but sufficient
 
         // Exact overlap
-        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte)0), 0, plaintextLength, 0, true);
+        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte) 0), 0, plaintextLength, 0, true);
         // Backward overlap
-        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte)0), 5, plaintextLength, 0, true);
+        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte) 0), 5, plaintextLength, 0, true);
         // Forward overlap
-        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte)0), 0, plaintextLength, 5, true);
+        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte) 0), 0, plaintextLength, 5, true);
         // Adjacent
-        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte)0), 0, plaintextLength, plaintextLength, true);
+        encryptAndDecrypt(sequentialBytes(totalBufferSize, (byte) 0), 0, plaintextLength,
+                          plaintextLength, true);
     }
 }

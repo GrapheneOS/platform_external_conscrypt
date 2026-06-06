@@ -22,7 +22,6 @@ import static org.junit.Assert.assertEquals;
 
 import libcore.test.annotation.NonCts;
 import libcore.test.reasons.NonCtsReasons;
-
 import org.conscrypt.OpenSSLX509Certificate;
 import org.conscrypt.TestUtils;
 import org.junit.Before;
@@ -51,7 +50,6 @@ public class VerifierTest {
 
         final LogInfo log = new LogInfo.Builder()
                                     .setPublicKey(key)
-                                    .setDescription("Test Log")
                                     .setType(LogInfo.TYPE_RFC6962)
                                     .setOperator("LogOperator")
                                     .setState(LogInfo.STATE_USABLE, 1643709600000L)
@@ -155,8 +153,8 @@ public class VerifierTest {
                 ctVerifier.verifySignedCertificateTimestamps(chain, tlsExtension, null);
         assertEquals(0, result.getValidSCTs().size());
         assertEquals(1, result.getInvalidSCTs().size());
-        assertEquals(
-                VerifiedSCT.Status.INVALID_SIGNATURE, result.getInvalidSCTs().get(0).getStatus());
+        assertEquals(VerifiedSCT.Status.INVALID_SIGNATURE,
+                     result.getInvalidSCTs().get(0).getStatus());
     }
 
     @Test
@@ -214,8 +212,8 @@ public class VerifierTest {
         assertEquals(1, result.getValidSCTs().size());
         assertEquals(1, result.getInvalidSCTs().size());
         assertEquals(SignedCertificateTimestamp.Origin.OCSP_RESPONSE,
-                result.getValidSCTs().get(0).getSct().getOrigin());
+                     result.getValidSCTs().get(0).getSct().getOrigin());
         assertEquals(SignedCertificateTimestamp.Origin.TLS_EXTENSION,
-                result.getInvalidSCTs().get(0).getSct().getOrigin());
+                     result.getInvalidSCTs().get(0).getSct().getOrigin());
     }
 }

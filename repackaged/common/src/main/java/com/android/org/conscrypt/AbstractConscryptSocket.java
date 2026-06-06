@@ -33,6 +33,7 @@ import java.nio.channels.SocketChannel;
 import java.security.PrivateKey;
 import java.util.ArrayList;
 import java.util.List;
+
 import javax.net.ssl.HandshakeCompletedEvent;
 import javax.net.ssl.HandshakeCompletedListener;
 import javax.net.ssl.SSLException;
@@ -119,7 +120,7 @@ abstract class AbstractConscryptSocket extends SSLSocket {
     }
 
     AbstractConscryptSocket(InetAddress address, int port, InetAddress clientAddress,
-            int clientPort) throws IOException {
+                            int clientPort) throws IOException {
         super(address, port, clientAddress, clientPort);
         this.socket = this;
         this.peerHostname = null;
@@ -513,6 +514,8 @@ abstract class AbstractConscryptSocket extends SSLSocket {
         return builder.toString();
     }
 
+    abstract String getCurveNameForTesting();
+
     /**
      * Returns the hostname that was supplied during socket creation. No DNS resolution is
      * attempted before returning the hostname.
@@ -527,8 +530,8 @@ abstract class AbstractConscryptSocket extends SSLSocket {
      *
      * @param hostname the desired SNI hostname, or null to disable
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives = "Use {@code javax.net.ssl.SSLParameters#setServerNames}.")
     void
     setHostname(String hostname) {
@@ -632,50 +635,20 @@ abstract class AbstractConscryptSocket extends SSLSocket {
      *
      * @param useSessionTickets True to enable session tickets
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives = "Use {@link android.net.ssl.SSLSockets#setUseSessionTickets}.")
     abstract void
     setUseSessionTickets(boolean useSessionTickets);
 
     /**
-     * Enables/disables TLS Channel ID for this server socket.
+     * This method sets the ECH config data to be used in the TLS handshake.
      *
-     * <p>This method needs to be invoked before the handshake starts.
-     *
-     * @throws IllegalStateException if this is a client socket or if the handshake has already
-     *         started.
+     * @param echConfigList the ECH config data to be used in the TLS handshake
      */
-    @android.compat.annotation.UnsupportedAppUsage(maxTargetSdk = 30, trackingBug = 170729553)
-    abstract void setChannelIdEnabled(boolean enabled);
-
-    /**
-     * Gets the TLS Channel ID for this server socket. Channel ID is only available once the
-     * handshake completes.
-     *
-     * @return channel ID or {@code null} if not available.
-     *
-     * @throws IllegalStateException if this is a client socket or if the handshake has not yet
-     *         completed.
-     * @throws SSLException if channel ID is available but could not be obtained.
-     */
-    @android.compat.annotation.UnsupportedAppUsage(maxTargetSdk = 30, trackingBug = 170729553)
-    abstract byte[] getChannelId() throws SSLException;
-
-    /**
-     * Sets the {@link PrivateKey} to be used for TLS Channel ID by this client socket.
-     *
-     * <p>This method needs to be invoked before the handshake starts.
-     *
-     * @param privateKey private key (enables TLS Channel ID) or {@code null} for no key (disables
-     *        TLS Channel ID). The private key must be an Elliptic Curve (EC) key based on the NIST
-     *        P-256 curve (aka SECG secp256r1 or ANSI X9.62 prime256v1).
-     *
-     * @throws IllegalStateException if this is a server socket or if the handshake has already
-     *         started.
-     */
-    @android.compat.annotation.UnsupportedAppUsage(maxTargetSdk = 30, trackingBug = 170729553)
-    abstract void setChannelIdPrivateKey(PrivateKey privateKey);
+    @android.annotation.
+    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
+    abstract void setEchConfigList(byte[] echConfigList);
 
     /**
      * Returns the protocol agreed upon by client and server, or {@code null} if
@@ -683,8 +656,8 @@ abstract class AbstractConscryptSocket extends SSLSocket {
      *
      * @deprecated use {@link #getApplicationProtocol()} instead.
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives = "Use {@code javax.net.ssl.SSLSocket#getApplicationProtocol()}.")
     @Deprecated
     abstract byte[]
@@ -697,8 +670,8 @@ abstract class AbstractConscryptSocket extends SSLSocket {
      * @param alpnProtocols the list of ALPN protocols
      * @deprecated use {@link #setApplicationProtocols(String[])} instead.
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives =
                     "Use {@code "
                     + "javax.net.ssl.SSLParameters#setApplicationProtocols(java.lang.String[])}.")
@@ -714,8 +687,8 @@ abstract class AbstractConscryptSocket extends SSLSocket {
      * @param alpnProtocols the encoded form of the ALPN protocol list
      * @deprecated Use {@link #setApplicationProtocols(String[])} instead.
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives =
                     "Use {@code "
                     + "javax.net.ssl.SSLParameters#setApplicationProtocols(java.lang.String[])}.")
@@ -728,25 +701,23 @@ abstract class AbstractConscryptSocket extends SSLSocket {
      *
      * @param protocols the list of ALPN protocols
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives =
                     "Use {@code "
                     + "javax.net.ssl.SSLParameters#setApplicationProtocols(java.lang.String[])}.")
     @SuppressWarnings("MissingOverride") // For compiling pre Java 9.
-    abstract void
-    setApplicationProtocols(String[] protocols);
+    abstract void setApplicationProtocols(String[] protocols);
 
     /**
      * Returns the list of supported ALPN protocols.
      */
-    @android.compat.annotation.
-    UnsupportedAppUsage(maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
+    @android.compat.annotation.UnsupportedAppUsage(
+            maxTargetSdk = dalvik.annotation.compat.VersionCodes.Q,
             publicAlternatives =
                     "Use {@code javax.net.ssl.SSLParameters#getApplicationProtocols()}.")
     @SuppressWarnings("MissingOverride") // For compiling pre Java 9.
-    abstract String[]
-    getApplicationProtocols();
+    abstract String[] getApplicationProtocols();
 
     @SuppressWarnings("MissingOverride") // For compiling pre Java 9.
     public abstract String getApplicationProtocol();
