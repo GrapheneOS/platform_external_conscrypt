@@ -33,8 +33,8 @@ import javax.net.ssl.SSLSession;
  * TestSSLEnginePair is a convenience class for other tests that want
  * a pair of connected and handshaked client and server SSLEngines for
  * testing.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class TestSSLEnginePair implements Closeable {
     public final TestSSLContext c;
     public final SSLEngine server;
@@ -127,9 +127,7 @@ public final class TestSSLEnginePair implements Closeable {
         return new SSLEngine[] {server, client};
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Hooks {
         void beforeBeginHandshake(SSLEngine client, SSLEngine server) {}
     }

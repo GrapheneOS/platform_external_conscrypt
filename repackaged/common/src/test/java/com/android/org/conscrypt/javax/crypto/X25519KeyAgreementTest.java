@@ -19,8 +19,8 @@ import javax.crypto.KeyAgreement;
 
 /**
  * Tests for all registered X25519 {@link KeyAgreement} providers.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class X25519KeyAgreementTest extends XDHKeyAgreementTest {
     @Override

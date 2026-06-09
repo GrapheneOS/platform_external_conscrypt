@@ -34,12 +34,10 @@ import java.util.Set;
  * KeyGenerator).
  * <p>
  * An instance of this class may only be used to run one test.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class ServiceTester {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public interface Test {
         /**
          * Run the test for the given provider and algorithm.  This method should throw an exception

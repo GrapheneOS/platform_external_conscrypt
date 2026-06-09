@@ -19,8 +19,8 @@ import java.io.DataInput;
 import java.io.IOException;
 /**
  * {@code ProtovolVersion} struct from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class TlsProtocolVersion {
     public static final TlsProtocolVersion SSLV3 = new TlsProtocolVersion(3, 0, "SSLv3");
     public static final TlsProtocolVersion TLSv1_0 = new TlsProtocolVersion(3, 1, "TLSv1.0");

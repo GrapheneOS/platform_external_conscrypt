@@ -26,9 +26,7 @@ import java.security.Key;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class AlgorithmParameterSymmetricHelper extends TestHelper<AlgorithmParameters> {
     private static final String plainData = "some data to encrypt and decrypt";
     private final String algorithmName;

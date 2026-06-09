@@ -11,8 +11,8 @@ import java.security.SignatureSpi;
 
 /**
  * A provider that throws UnsupportedOperationException whenever its features are used.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("serial")
 public class BrokenProvider extends Provider {
     public static final String NAME = "BrokenProvider";
@@ -25,9 +25,7 @@ public class BrokenProvider extends Provider {
     private static class BrokenSignatureSpi extends SignatureSpi {
         BrokenSignatureSpi() {}
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public final static class ECDSA extends BrokenSignatureSpi {
             public ECDSA() {
                 super();

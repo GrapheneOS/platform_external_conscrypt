@@ -101,9 +101,7 @@ import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLProtocolException;
 import javax.security.auth.x500.X500Principal;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class NativeCryptoTest {
     private static final long NULL = 0;
@@ -944,9 +942,7 @@ public class NativeCryptoTest {
 
     private static final boolean DEBUG = false;
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Hooks {
         String negotiatedCipherSuite;
         boolean pskEnabled;

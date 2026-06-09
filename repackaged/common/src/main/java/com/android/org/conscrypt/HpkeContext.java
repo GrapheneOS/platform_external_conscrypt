@@ -36,8 +36,8 @@ import java.security.Security;
  *
  * Secret key material based on the context may also be generated and exported as per RFC 9180.
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9180.html#hpke-export">RFC 9180 (HPKE)</a>
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public abstract class HpkeContext {
     protected final HpkeSpi spi;
 

@@ -52,9 +52,7 @@ import javax.net.ssl.X509TrustManager;
 
 import tests.util.ServiceTester;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class TrustManagerFactoryTest {
     private static final String[] KEY_TYPES = new String[] {"RSA", "DSA", "EC", "EC_RSA"};

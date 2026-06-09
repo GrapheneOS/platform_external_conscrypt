@@ -22,10 +22,8 @@ import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 
-/**
- * A utility class for working with KeySpecs.
- * @hide This class is not part of the Android public SDK API
- */
+/** A utility class for working with KeySpecs. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class KeySpecUtil {
     private KeySpecUtil() {}
 

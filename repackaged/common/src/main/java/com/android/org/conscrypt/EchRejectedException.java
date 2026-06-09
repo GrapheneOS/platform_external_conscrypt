@@ -21,8 +21,8 @@ import javax.net.ssl.SSLHandshakeException;
 
 /**
  * Exception returned by the native code when ECH has been rejected.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class EchRejectedException extends SSLHandshakeException {
     public EchRejectedException(String message) {

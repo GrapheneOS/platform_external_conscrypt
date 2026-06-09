@@ -52,9 +52,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 import tests.util.ServiceTester;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class MacTest {
     private final List<String[]> testVectors = readTestVectors();

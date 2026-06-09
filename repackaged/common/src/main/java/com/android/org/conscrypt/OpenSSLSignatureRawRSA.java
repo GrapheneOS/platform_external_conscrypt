@@ -30,8 +30,8 @@ import java.security.interfaces.RSAPublicKey;
 /**
  * Implements the JDK Signature interface needed for RAW RSA signature
  * generation and verification using BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLSignatureRawRSA extends SignatureSpi {
     /**

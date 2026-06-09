@@ -24,13 +24,11 @@ import java.io.InputStream;
 
 /**
  * DigitallySigned structure, as defined by RFC5246 Section 4.7.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class DigitallySigned {
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum HashAlgorithm {
         NONE,
         MD5,
@@ -50,9 +48,7 @@ public class DigitallySigned {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum SignatureAlgorithm {
         ANONYMOUS,
         RSA,

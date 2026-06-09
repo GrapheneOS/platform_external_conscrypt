@@ -56,9 +56,7 @@ import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class LogStoreImplv3 implements LogStore {
     private static final Logger logger = Logger.getLogger(LogStoreImplv3.class.getName());

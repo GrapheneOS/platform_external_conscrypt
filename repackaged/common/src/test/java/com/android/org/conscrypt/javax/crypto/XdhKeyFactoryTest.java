@@ -55,9 +55,7 @@ import java.security.spec.KeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class XdhKeyFactoryTest {
     private final byte[] publicKeyX509Bytes =
@@ -290,8 +288,8 @@ public class XdhKeyFactoryTest {
 
     /**
      * "foreign" KeySpec class which implements raw encoding.
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class TestKeySpec extends EncodedKeySpec {
         public TestKeySpec(byte[] encodedKey) {
             super(encodedKey);
@@ -304,8 +302,8 @@ public class XdhKeyFactoryTest {
     }
     /**
      * "foreign" KeySpec class which *doesn't* implement raw encoding.
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class TestKeySpecWrongEncoding extends EncodedKeySpec {
         public TestKeySpecWrongEncoding(byte[] encodedKey) {
             super(encodedKey);

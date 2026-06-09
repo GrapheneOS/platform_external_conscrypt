@@ -59,8 +59,8 @@ import java.security.Security;
  * with a "foreign" HPKE Provider inserted ahead of Conscrypt. That is, one which returns
  * SPI instances with all the correct methods but which don't inherit directly from "our"
  * HpkeSpi.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class DuckTypedHpkeSpiTest {
     private static final Provider conscryptProvider = TestUtils.getConscryptProvider();
@@ -237,9 +237,7 @@ public class DuckTypedHpkeSpiTest {
                 HpkeForeignSpi.X25519_CHACHA20.class.getName());
         }
     }
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class HpkeForeignSpi {
         private final HpkeSpi realSpi;
 
@@ -283,27 +281,21 @@ public class DuckTypedHpkeSpiTest {
             return realSpi.getEncapsulated();
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class X25519_AES_128 extends HpkeForeignSpi {
             public X25519_AES_128() throws NoSuchAlgorithmException {
                 super("DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_128_GCM");
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class X25519_AES_256 extends HpkeForeignSpi {
             public X25519_AES_256() throws NoSuchAlgorithmException {
                 super("DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_256_GCM");
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class X25519_CHACHA20 extends HpkeForeignSpi {
             public X25519_CHACHA20() throws NoSuchAlgorithmException {
                 super("DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/CHACHA20POLY1305");

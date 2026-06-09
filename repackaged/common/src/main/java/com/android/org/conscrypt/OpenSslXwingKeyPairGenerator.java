@@ -24,8 +24,8 @@ import java.security.KeyPairGenerator;
 /**
  * An implementation of {@link KeyPairGenerator} for XWING keys which uses BoringSSL to perform all
  * the operations.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSslXwingKeyPairGenerator extends KeyPairGenerator {
     public OpenSslXwingKeyPairGenerator() {

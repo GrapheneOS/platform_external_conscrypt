@@ -20,8 +20,8 @@ import java.io.ByteArrayOutputStream;
 
 /**
  * ByteArrayOutputStream that exposes the underlying byte array.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class ExposedByteArrayOutputStream extends ByteArrayOutputStream {
     public ExposedByteArrayOutputStream() {
         super();

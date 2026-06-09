@@ -19,8 +19,8 @@ package com.android.org.conscrypt;
 
 /**
  * Helper class for dealing with hexadecimal strings.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class Hex {
     private Hex() {}

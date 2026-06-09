@@ -23,9 +23,9 @@ import java.util.List;
 
 /**
  * Interface for classes that implement certificate pinning for use in {@link TrustManagerImpl}.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface CertPinManager {
     /**

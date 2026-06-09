@@ -95,8 +95,8 @@ import javax.net.ssl.X509TrustManager;
  * Platform-specific methods for OpenJDK.
  *
  * Uses reflection to implement Java 8 SSL features for backwards compatibility.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 final public class Platform {
     private static final int JAVA_VERSION = javaVersion0();

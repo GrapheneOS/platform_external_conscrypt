@@ -40,8 +40,8 @@ import java.util.concurrent.TimeUnit;
  * These test VeryBasicHttpServer using plain HTTP connections. They are essentially the same as
  * the ones in HttpsUrlConnectionTest. That way we can differentiate failures due to the
  * HTTP server implementation and failures due to TLS.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class VeryBasicHttpServerTest {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();

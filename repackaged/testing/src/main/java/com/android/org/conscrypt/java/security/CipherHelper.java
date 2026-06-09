@@ -24,9 +24,7 @@ import java.security.Key;
 
 import javax.crypto.Cipher;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public abstract class CipherHelper<T> extends TestHelper<T> {
     private final String algorithmName;
     private final String plainData;

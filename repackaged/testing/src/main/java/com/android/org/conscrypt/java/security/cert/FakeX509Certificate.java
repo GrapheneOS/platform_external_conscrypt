@@ -30,9 +30,7 @@ import java.security.cert.X509Certificate;
 import java.util.Date;
 import java.util.Set;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("serial")
 public class FakeX509Certificate extends X509Certificate {
     @Override

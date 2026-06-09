@@ -31,8 +31,8 @@ import javax.crypto.spec.PSource;
 /**
  * AlgorithmParameters implementation for OAEP.  The only supported encoding format is ASN.1,
  * as specified in RFC 4055 section 4.1.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OAEPParameters extends AlgorithmParametersSpi {
     private static final Map<String, String> OID_TO_NAME = new HashMap<String, String>();

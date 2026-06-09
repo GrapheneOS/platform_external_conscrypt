@@ -36,8 +36,8 @@ import java.util.List;
 
 /**
  * An implementation of {@link java.security.cert.CertificateFactory} based on BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSSLX509CertificateFactory extends CertificateFactorySpi {
     private static final byte[] PKCS7_MARKER = new byte[] {'-', '-', '-', '-', '-', 'B', 'E', 'G',
@@ -179,7 +179,6 @@ public class OpenSSLX509CertificateFactory extends CertificateFactorySpi {
                     }
                     return certs.get(0);
                 }
-
                 // GUARD: Only attempt greedy DER parsing if the header does not look like PEM and
                 // does look like X509 or PKCS#7.
                 if (isMaybeX509(buffer, len)) {
@@ -195,8 +194,6 @@ public class OpenSSLX509CertificateFactory extends CertificateFactorySpi {
                         }
                     }
                 }
-
-                // Fallback PEM scanner loop remains the same...
                 int value = 0;
                 buffer = new byte[PEM_MARKER.length];
                 while (value != -1) {

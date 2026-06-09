@@ -36,8 +36,8 @@ import java.security.Provider;
  * Trust manager implementation requires:
  *     CertPathValidator    PKIX
  *     CertificateFactory    X509
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class JSSEProvider extends Provider {
     private static final long serialVersionUID = 3075686092260669675L;

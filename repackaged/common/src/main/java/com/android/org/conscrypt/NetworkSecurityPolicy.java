@@ -23,8 +23,8 @@ import com.android.org.conscrypt.metrics.CertificateTransparencyVerificationReas
  * A policy provided by the platform to decide on the behaviour of TrustManagerImpl.
  *
  * See the platform-specific implementations in PlatformNetworkSecurityPolicy.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface NetworkSecurityPolicy {
     boolean isCertificateTransparencyVerificationRequired(String hostname);

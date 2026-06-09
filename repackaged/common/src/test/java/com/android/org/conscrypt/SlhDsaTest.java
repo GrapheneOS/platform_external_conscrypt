@@ -46,9 +46,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.List;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class SlhDsaTest {
     private final Provider conscryptProvider = TestUtils.getConscryptProvider();
@@ -58,9 +56,7 @@ public class SlhDsaTest {
         TestUtils.assumeAllowsUnsignedCrypto();
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class RawKeySpec extends EncodedKeySpec {
         public RawKeySpec(byte[] encoded) {
             super(encoded);

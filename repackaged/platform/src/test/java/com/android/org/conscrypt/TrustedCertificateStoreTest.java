@@ -67,9 +67,7 @@ import java.util.concurrent.TimeoutException;
 
 import javax.security.auth.x500.X500Principal;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("unused")
 @RunWith(Parameterized.class)
 public class TrustedCertificateStoreTest {

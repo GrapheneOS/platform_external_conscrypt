@@ -44,9 +44,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.function.Supplier;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class LogStoreImplv3Test {
     /** FakeStatsLog captures the events being reported */

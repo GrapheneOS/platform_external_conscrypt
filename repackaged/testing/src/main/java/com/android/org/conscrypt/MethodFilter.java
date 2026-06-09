@@ -12,8 +12,8 @@ import java.util.function.Predicate;
 /**
  * Test support class for filtering collections of {@link Method}.  Each filter is a list of
  * predicates which must all be true for a Method in order for it to be included it the output.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class MethodFilter {
     private final String name;
     private final CompoundMethodPredicate predicates = new CompoundMethodPredicate();
@@ -52,9 +52,7 @@ public class MethodFilter {
         predicates.add(predicate);
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Builder {
         private final MethodFilter filter;
 

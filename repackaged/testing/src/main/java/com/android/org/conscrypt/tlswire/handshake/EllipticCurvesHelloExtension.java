@@ -26,8 +26,8 @@ import java.util.List;
 
 /**
  * {@code elliptic_curves} {@link HelloExtension} from RFC 4492 section 5.1.1.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class EllipticCurvesHelloExtension extends HelloExtension {
     public List<EllipticCurve> supported;
     public boolean wellFormed;

@@ -39,9 +39,7 @@ import java.security.Provider;
 
 import javax.net.ssl.SSLSocket;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class TlsDeprecationTest {
     // android-add: test rule for switching target SDK version to 36.

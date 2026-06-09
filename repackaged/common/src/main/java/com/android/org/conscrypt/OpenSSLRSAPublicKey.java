@@ -29,8 +29,8 @@ import java.security.spec.RSAPublicKeySpec;
 /**
  * An implementation of {@link java.security.PublicKey} for RSA keys which uses BoringSSL to
  * perform all the operations.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSSLRSAPublicKey implements RSAPublicKey, OpenSSLKeyHolder {
     private static final long serialVersionUID = 123125005824688292L;

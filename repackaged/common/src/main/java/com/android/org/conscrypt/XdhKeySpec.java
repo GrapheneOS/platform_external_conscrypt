@@ -11,9 +11,9 @@ import java.util.Objects;
  * Subclasses {@code EncodedKeySpec} using the non-Standard "raw" format.  The XdhKeyFactory
  * class utilises this in order to create XDH keys from raw bytes and to return them
  * as an XdhKeySpec allowing the raw key material to be extracted from an XDH key.
- * @hide This class is not part of the Android public SDK API
  *
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class XdhKeySpec extends EncodedKeySpec {
     /**
      * Creates an instance of {@link XdhKeySpec} by passing a public or private key in its raw

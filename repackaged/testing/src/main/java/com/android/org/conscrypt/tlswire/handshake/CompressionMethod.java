@@ -17,8 +17,8 @@
 package com.android.org.conscrypt.tlswire.handshake;
 /**
  * {@code CompressionMethod} enum from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class CompressionMethod {
     public static final CompressionMethod NULL = new CompressionMethod(0, "null");
     public static final CompressionMethod DEFLATE = new CompressionMethod(1, "deflate");

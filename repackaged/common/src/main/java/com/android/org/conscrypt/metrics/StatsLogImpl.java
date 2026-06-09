@@ -58,8 +58,8 @@ import java.util.concurrent.ThreadFactory;
 
 /**
  * Implements logging for Conscrypt metrics.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class StatsLogImpl implements StatsLog {
     private final BlockingQueue<Runnable> logQueue;

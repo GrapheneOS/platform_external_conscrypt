@@ -30,9 +30,7 @@ import java.security.PublicKey;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class HpkeFixture {
     static final byte[] DEFAULT_AAD = decodeHex("436f756e742d30");
     static final byte[] DEFAULT_ENC =

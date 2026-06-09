@@ -26,8 +26,8 @@ import java.util.List;
 
 /**
  * Analyzes the cryptographic strength of a chain of X.509 certificates.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class ChainStrengthAnalyzer {
     private static final int MIN_RSA_MODULUS_LEN_BITS = 1024;

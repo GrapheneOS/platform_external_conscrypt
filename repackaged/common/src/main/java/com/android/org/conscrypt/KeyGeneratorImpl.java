@@ -29,8 +29,8 @@ import javax.crypto.spec.SecretKeySpec;
 /**
  * An implementation of {@link javax.crypto.KeyGenerator} suitable for use with other Conscrypt
  * algorithms.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class KeyGeneratorImpl extends KeyGeneratorSpi {
     private final String algorithm;
@@ -87,63 +87,49 @@ public abstract class KeyGeneratorImpl extends KeyGeneratorSpi {
     }
 
     // For HMAC, RFC 2104 recommends using the hash's output length as the key length
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class HmacMD5 extends KeyGeneratorImpl {
         public HmacMD5() {
             super("HmacMD5", 128);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class HmacSHA1 extends KeyGeneratorImpl {
         public HmacSHA1() {
             super("HmacSHA1", 160);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class HmacSHA224 extends KeyGeneratorImpl {
         public HmacSHA224() {
             super("HmacSHA224", 224);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class HmacSHA256 extends KeyGeneratorImpl {
         public HmacSHA256() {
             super("HmacSHA256", 256);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class HmacSHA384 extends KeyGeneratorImpl {
         public HmacSHA384() {
             super("HmacSHA384", 384);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class HmacSHA512 extends KeyGeneratorImpl {
         public HmacSHA512() {
             super("HmacSHA512", 512);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class DESEDE extends KeyGeneratorImpl {
         public DESEDE() {
             super("DESEDE", 192);
@@ -174,9 +160,7 @@ public abstract class KeyGeneratorImpl extends KeyGeneratorSpi {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class AES extends KeyGeneratorImpl {
         public AES() {
             super("AES", 128);
@@ -191,9 +175,7 @@ public abstract class KeyGeneratorImpl extends KeyGeneratorSpi {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class ChaCha20 extends KeyGeneratorImpl {
         public ChaCha20() {
             super("ChaCha20", 256);
@@ -207,9 +189,7 @@ public abstract class KeyGeneratorImpl extends KeyGeneratorSpi {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class ARC4 extends KeyGeneratorImpl {
         public ARC4() {
             super("ARC4", 128);

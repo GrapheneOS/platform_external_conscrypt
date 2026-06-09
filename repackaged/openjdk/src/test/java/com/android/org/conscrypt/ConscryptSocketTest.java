@@ -74,9 +74,7 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public class ConscryptSocketTest {
     private static final long TIMEOUT_SECONDS = 5;
@@ -84,8 +82,8 @@ public class ConscryptSocketTest {
 
     /**
      * Factories for underlying sockets.
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum UnderlyingSocketType {
         NONE {
             @Override
@@ -141,8 +139,8 @@ public class ConscryptSocketTest {
 
     /**
      * Various factories for SSL server sockets.
-     * @hide This class is not part of the Android public SDK API
      */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum SocketType {
         FILE_DESCRIPTOR(false) {
             @Override
@@ -208,9 +206,7 @@ public class ConscryptSocketTest {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public enum ServerSocketType {
         PLAIN {
             @Override

@@ -34,8 +34,8 @@ import javax.net.ssl.TrustManagerFactory;
 
 /**
  * Support class for this package.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class DefaultSSLContextImpl extends OpenSSLContextImpl {
     /**
@@ -117,18 +117,14 @@ public class DefaultSSLContextImpl extends OpenSSLContextImpl {
         throw new KeyManagementException("Do not init() the default SSLContext ");
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public final static class TLSv13 extends DefaultSSLContextImpl {
         public TLSv13() throws GeneralSecurityException, IOException {
             super(NativeCrypto.TLSV13_PROTOCOLS);
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public final static class TLSv12 extends DefaultSSLContextImpl {
         public TLSv12() throws GeneralSecurityException, IOException {
             super(NativeCrypto.TLSV12_PROTOCOLS);

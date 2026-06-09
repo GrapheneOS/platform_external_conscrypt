@@ -9,8 +9,8 @@ import java.security.PublicKey;
 /**
  * SPI for HPKE clients to communicate with implementations.  The client API can use any
  * implementation which implements this interface, by duck-typing if necessary.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public interface HpkeSpi {
     byte[] DEFAULT_PSK = new byte[0];
     byte[] DEFAULT_PSK_ID = DEFAULT_PSK;

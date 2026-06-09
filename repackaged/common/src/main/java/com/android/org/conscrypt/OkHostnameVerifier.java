@@ -34,8 +34,8 @@ import javax.net.ssl.SSLSession;
 /**
  * A HostnameVerifier consistent with <a
  * href="http://www.ietf.org/rfc/rfc2818.txt">RFC 2818</a>.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class OkHostnameVerifier implements ConscryptHostnameVerifier {
     // Android-changed: Add a mode which disallows top-level domain wildcards. b/144694112
     // public static final OkHostnameVerifier INSTANCE = new OkHostnameVerifier();

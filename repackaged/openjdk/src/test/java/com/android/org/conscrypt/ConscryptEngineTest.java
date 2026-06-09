@@ -60,17 +60,13 @@ import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLSession;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public class ConscryptEngineTest {
     private static final int MESSAGE_SIZE = 4096;
     private static final int LARGE_MESSAGE_SIZE = 16413;
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     @SuppressWarnings("ImmutableEnumChecker")
     public enum BufferType {
         HEAP_ALLOCATOR(BufferAllocator.unpooled()) {

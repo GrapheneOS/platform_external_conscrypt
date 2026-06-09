@@ -44,9 +44,7 @@ import java.util.List;
 import javax.net.ssl.SSLSessionContext;
 import javax.net.ssl.SSLSocket;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(Parameterized.class)
 public class SSLSessionContextTest {
     @Parameterized.Parameters(name = "{0}")

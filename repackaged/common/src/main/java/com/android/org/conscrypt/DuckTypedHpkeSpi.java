@@ -31,8 +31,8 @@ import java.util.Map;
  * <p>
  * Will wrap any Object which implements all of the methods in HpkeSpi and delegate to them
  * by reflection.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class DuckTypedHpkeSpi implements HpkeSpi {
     private final Object delegate;

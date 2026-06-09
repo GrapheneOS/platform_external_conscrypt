@@ -88,9 +88,7 @@ import javax.net.ssl.X509TrustManager;
 
 import sun.security.x509.AlgorithmId;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 final public class Platform {
     private static class NoPreloadHolder {

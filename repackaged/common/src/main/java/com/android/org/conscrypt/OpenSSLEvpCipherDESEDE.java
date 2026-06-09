@@ -23,9 +23,7 @@ import java.util.Locale;
 
 import javax.crypto.NoSuchPaddingException;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSSLEvpCipherDESEDE extends OpenSSLEvpCipher {
     private static final int DES_BLOCK_SIZE = 8;
@@ -34,26 +32,20 @@ public abstract class OpenSSLEvpCipherDESEDE extends OpenSSLEvpCipher {
         super(mode, padding);
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class CBC extends OpenSSLEvpCipherDESEDE {
         CBC(Padding padding) {
             super(Mode.CBC, padding);
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class NoPadding extends CBC {
             public NoPadding() {
                 super(Padding.NOPADDING);
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class PKCS5Padding extends CBC {
             public PKCS5Padding() {
                 super(Padding.PKCS5PADDING);

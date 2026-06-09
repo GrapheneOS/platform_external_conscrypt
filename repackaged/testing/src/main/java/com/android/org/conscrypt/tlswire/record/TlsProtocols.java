@@ -17,8 +17,8 @@
 package com.android.org.conscrypt.tlswire.record;
 /**
  * Protocols that can run over the TLS Record Protocol from TLS 1.2 RFC 5246.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class TlsProtocols {
     public static final int CHANGE_CIPHER_SPEC = 20;
     public static final int ALERT = 21;

@@ -43,9 +43,7 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class CertBlocklistImpl implements CertBlocklist {
     private static final Logger logger = Logger.getLogger(CertBlocklistImpl.class.getName());
@@ -99,9 +97,7 @@ public final class CertBlocklistImpl implements CertBlocklist {
         this.metrics = builder.metrics;
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Builder {
         private static String ANDROID_DATA = System.getenv("ANDROID_DATA");
         private static String BLOCKLIST_ROOT = ANDROID_DATA + "/misc/keychain/";

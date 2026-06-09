@@ -25,16 +25,16 @@ import java.security.KeyPairGenerator;
  * An implementation of {@link KeyPairGenerator} for ML-KEM keys which uses BoringSSL to perform all
  * the operations. It supports algorithms "ML-KEM", "ML-KEM-768" and "ML-KEM-1024". "ML-DSA" uses
  * ML-DSA-768.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSslMlKemKeyPairGenerator extends KeyPairGenerator {
     private OpenSslMlKemKeyPairGenerator(String algorithm) {
         super(algorithm);
     }
 
-    /** ML-KEM-768 
-     * @hide This class is not part of the Android public SDK API*/
+    /** ML-KEM-768 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768 extends OpenSslMlKemKeyPairGenerator {
         public MlKem768() {
             super("ML-KEM-768");
@@ -55,16 +55,16 @@ public class OpenSslMlKemKeyPairGenerator extends KeyPairGenerator {
         }
     }
 
-    /** ML-KEM uses ML-KEM-768. 
-     * @hide This class is not part of the Android public SDK API*/
+    /** ML-KEM uses ML-KEM-768. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem extends MlKem768 {
         public MlKem() {
             super("ML-KEM");
         }
     }
 
-    /** ML-KEM-1024 
-     * @hide This class is not part of the Android public SDK API*/
+    /** ML-KEM-1024 */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static final class MlKem1024 extends OpenSslMlKemKeyPairGenerator {
         public MlKem1024() {
             super("ML-KEM-1024");

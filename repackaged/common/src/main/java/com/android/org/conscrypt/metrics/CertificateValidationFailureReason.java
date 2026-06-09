@@ -22,9 +22,7 @@ import static com.android.org.conscrypt.metrics.ConscryptStatsLog.CERTIFICATE_VA
 
 import com.android.org.conscrypt.Internal;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public enum CertificateValidationFailureReason {
     UNKNOWN(CERTIFICATE_VALIDATION_FAILURE_REPORTED__REASON__CERTIFICATE_VALIDATION_FAILURE_REASON_UNKNOWN),

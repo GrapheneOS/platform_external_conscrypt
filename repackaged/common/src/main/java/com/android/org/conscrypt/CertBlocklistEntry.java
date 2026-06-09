@@ -21,8 +21,8 @@ import com.android.org.conscrypt.Internal;
 
 /**
  * An entry in the blocklist, for the purpose of reporting.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public interface CertBlocklistEntry {
     enum Origin { SHA1_TEST, SHA1_BUILT_IN, SHA1_FILE, SHA256_TEST, SHA256_BUILT_IN, SHA256_FILE }

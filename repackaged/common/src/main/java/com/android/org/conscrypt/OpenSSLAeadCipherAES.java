@@ -24,9 +24,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidParameterSpecException;
 
-/**
- * @hide This class is not part of the Android public SDK API
- */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
     private static final int AES_BLOCK_SIZE = 16;
@@ -110,9 +108,7 @@ public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class GCM extends OpenSSLAeadCipherAES {
         public GCM() {
             super(Mode.GCM);
@@ -136,9 +132,7 @@ public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class AES_128 extends GCM {
             public AES_128() {}
 
@@ -151,9 +145,7 @@ public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class AES_256 extends GCM {
             public AES_256() {}
 
@@ -167,9 +159,7 @@ public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class GCM_SIV extends OpenSSLAeadCipherAES {
         public GCM_SIV() {
             super(Mode.GCM_SIV);
@@ -208,9 +198,7 @@ public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class AES_128 extends GCM_SIV {
             public AES_128() {}
 
@@ -223,9 +211,7 @@ public abstract class OpenSSLAeadCipherAES extends OpenSSLAeadCipher {
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public static class AES_256 extends GCM_SIV {
             public AES_256() {}
 

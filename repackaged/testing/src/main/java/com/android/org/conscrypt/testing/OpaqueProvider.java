@@ -36,8 +36,8 @@ import javax.crypto.ShortBufferException;
 
 /**
  * A provider that supplies and can use keys whose keying material is hidden from callers.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("serial")
 public class OpaqueProvider extends Provider {
     public static final String NAME = "OpaqueProvider";
@@ -86,9 +86,7 @@ public class OpaqueProvider extends Provider {
             this.algorithm = algorithm;
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public final static class ECDSA extends OpaqueSignatureSpi {
             public ECDSA() {
                 super("NONEwithECDSA");
@@ -153,18 +151,14 @@ public class OpaqueProvider extends Provider {
             this.algorithm = algorithm;
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public final static class NoPadding extends OpaqueCipherSpi {
             public NoPadding() {
                 super("RSA/ECB/NoPadding");
             }
         }
 
-        /**
-         * @hide This class is not part of the Android public SDK API
-         */
+        @android.annotation.Hide // This class is not part of the Android public SDK API
         public final static class PKCS1Padding extends OpaqueCipherSpi {
             public PKCS1Padding() {
                 super("RSA/ECB/PKCS1Padding");

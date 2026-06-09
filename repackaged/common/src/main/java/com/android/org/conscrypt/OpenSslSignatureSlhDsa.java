@@ -26,8 +26,8 @@ import java.security.SignatureSpi;
 /**
  * Implements the JDK Signature interface needed for SLH-DSA-SHA2-128S signature generation and
  * verification using BoringSSL.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class OpenSslSignatureSlhDsa extends SignatureSpi {
     /** The current OpenSSL key we're operating on. */

@@ -31,8 +31,8 @@ import java.util.List;
  * which the signature has been verified. There is no guarantee on the state of
  * the log (e.g., getLogInfo.getState() may return STATE_UNKNOWN). Further
  * verification on the compliance with the policy is performed in PolicyImpl.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public class VerificationResult {
     private final List<VerifiedSCT> validSCTs = new ArrayList<>();

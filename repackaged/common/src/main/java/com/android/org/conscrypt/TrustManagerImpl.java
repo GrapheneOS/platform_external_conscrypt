@@ -81,11 +81,11 @@ import javax.net.ssl.X509ExtendedTrustManager;
  *
  * @see javax.net.ssl.X509ExtendedTrustManager
  * @see com.android.org.conscrypt.ConscryptX509TrustManager
- * @hide This class is not part of the Android public SDK API
  */
 @android.annotation.
 FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 @SuppressWarnings("CustomX509TrustManager")
 public final class TrustManagerImpl

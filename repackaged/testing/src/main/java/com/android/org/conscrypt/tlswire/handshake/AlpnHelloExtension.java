@@ -27,8 +27,8 @@ import java.util.List;
 
 /**
  * {@code application_layer_protocol_negotiation} {@link HelloExtension} from RFC 7301 section 3.1.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class AlpnHelloExtension extends HelloExtension {
     public List<String> protocols;
 

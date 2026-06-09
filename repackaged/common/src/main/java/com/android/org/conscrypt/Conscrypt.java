@@ -46,9 +46,9 @@ import javax.net.ssl.X509TrustManager;
 
 /**
  * Core API for creating and configuring all Conscrypt types.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("unused")
 public final class Conscrypt {
     private Conscrypt() {}
@@ -76,9 +76,7 @@ public final class Conscrypt {
         }
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Version {
         private final int major;
         private final int minor;
@@ -175,9 +173,7 @@ public final class Conscrypt {
         return newProviderBuilder().setName(providerName).build();
     }
 
-    /**
-     * @hide This class is not part of the Android public SDK API
-     */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class ProviderBuilder {
         private String name = Platform.getDefaultProviderName();
         private boolean provideTrustManager = Platform.provideTrustManagerByDefault();

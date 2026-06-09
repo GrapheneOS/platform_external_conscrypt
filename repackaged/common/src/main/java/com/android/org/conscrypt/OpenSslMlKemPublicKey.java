@@ -22,8 +22,8 @@ import java.io.ObjectOutputStream;
 import java.security.PublicKey;
 import java.util.Arrays;
 
-/** An ML-KEM public key.
- * @hide This class is not part of the Android public SDK API*/
+/** An ML-KEM public key. */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public class OpenSslMlKemPublicKey implements PublicKey {
     private static final long serialVersionUID = 1L;
 

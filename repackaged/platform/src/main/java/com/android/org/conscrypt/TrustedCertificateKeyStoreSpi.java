@@ -28,8 +28,8 @@ import java.util.Enumeration;
 
 /**
  * A KeyStoreSpi wrapper for the TrustedCertificateStore.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class TrustedCertificateKeyStoreSpi extends KeyStoreSpi {
     private final TrustedCertificateStore store = new TrustedCertificateStore();

@@ -29,9 +29,9 @@ import javax.net.ssl.SSLSession;
  * {@code SSLSession}s into raw bytes and vice versa. The exact makeup of the
  * session data is dependent upon the caller's implementation and is opaque to
  * the {@code SSLClientSessionCache} implementation.
- * @hide This class is not part of the Android public SDK API
  */
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public interface SSLClientSessionCache {
     /**
      * Gets data from a pre-existing session for a given server host and port.

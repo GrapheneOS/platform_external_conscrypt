@@ -57,8 +57,8 @@ import java.util.TreeSet;
  * <a href=http://java.sun.com/javase/6/docs/technotes/guides/security/p11guide.html">
  * Java &trade; PKCS#11 Reference Guide
  * </a>.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 public final class StandardNames {
     public static final boolean IS_RI =
             !"Dalvik Core Library".equals(System.getProperty("java.specification.name"));

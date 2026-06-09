@@ -53,8 +53,8 @@ import javax.crypto.spec.SecretKeySpec;
  * Test for basic compliance for ciphers.  This test uses reference vectors produced by
  * standards bodies and confirms that all implementations produce the correct answer
  * for the given inputs.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public final class CipherBasicsTest {
     private static final Map<String, String> BASIC_CIPHER_TO_TEST_DATA = new HashMap<>();

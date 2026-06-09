@@ -37,8 +37,8 @@ import java.security.spec.X509EncodedKeySpec;
 /**
  * An implementation of {@link java.security.KeyFactory} which uses BoringSSL to perform all the
  * operations.
- * @hide This class is not part of the Android public SDK API
  */
+@android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLRSAKeyFactory extends KeyFactorySpi {
     public OpenSSLRSAKeyFactory() {}
