@@ -105,8 +105,6 @@ abstract class AbstractConscryptEngine extends SSLEngine {
      *
      * @param echConfigList the ECH config data to be used in the TLS handshake
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     abstract void setEchConfigList(byte[] echConfigList);
 
     /**

@@ -23,8 +23,6 @@ import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
-import com.android.org.conscrypt.net.flags.Flags;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -32,7 +30,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
-@RequiresFlagsEnabled(Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
 @RunWith(JUnit4.class)
 public class EchConfigListTest {
     @Rule

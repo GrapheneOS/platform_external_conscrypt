@@ -71,7 +71,6 @@ public class SSLSockets {
      * @param echConfigList the ECH config data to be used in the handshake
      * @throws IllegalArgumentException if the given socket is not a platform socket
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static void setEchConfigList(@NonNull SSLSocket socket,
                                         @NonNull EchConfigList echConfigList) {
         checkSupported(socket);

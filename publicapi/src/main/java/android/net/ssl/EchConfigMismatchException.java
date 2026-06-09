@@ -33,7 +33,6 @@ import javax.net.ssl.SSLException;
  * EchConfigList}, if available. A retry {@link EchConfigList} may not be available if the server
  * has not provided any.
  */
-@FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
 public class EchConfigMismatchException extends SSLException {
     private final String publicName;
     private final EchConfigList echRetryConfigList;

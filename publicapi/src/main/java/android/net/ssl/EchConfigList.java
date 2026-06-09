@@ -40,7 +40,6 @@ import java.util.Set;
  *
  * <p>See https://datatracker.ietf.org/doc/draft-ietf-tls-esni for details of the exact structure.
  */
-@FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
 public class EchConfigList {
     private byte[] rawData;
 

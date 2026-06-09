@@ -71,7 +71,6 @@ public class SSLEngines {
      * @param echConfigList the ECH config data to be used in the handshake
      * @throws IllegalArgumentException if the given engine is not a platform engine
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static void setEchConfigList(@NonNull SSLEngine engine,
                                         @NonNull EchConfigList echConfigList) {
         checkSupported(engine);

@@ -419,8 +419,6 @@ public final class Conscrypt {
      * @param socket the socket
      * @param echConfigList the ECH config data to be used in the TLS handshake
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static void setEchConfigList(SSLSocket socket, byte[] echConfigList) {
         toConscrypt(socket).setEchConfigList(echConfigList);
     }
@@ -639,8 +637,6 @@ public final class Conscrypt {
      * @param engine the engine
      * @param echConfigList the ECH config data to be used in the TLS handshake
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static void setEchConfigList(SSLEngine engine, byte[] echConfigList) {
         toConscrypt(engine).setEchConfigList(echConfigList);
     }
