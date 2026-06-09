@@ -57,7 +57,7 @@ public class XmlConfigSource implements ConfigSource {
     private final ApplicationInfo mApplicationInfo;
 
     private boolean mInitialized;
-    private NetworkSecurityConfig mDefaultConfig;
+    private NetworkSecurityConfig mBaseConfig;
     private NetworkSecurityConfig mLocalhostConfig;
     private Set<Pair<Domain, NetworkSecurityConfig>> mDomainMap;
     private Context mContext;
@@ -77,9 +77,9 @@ public class XmlConfigSource implements ConfigSource {
     }
 
     @Override
-    public NetworkSecurityConfig getDefaultConfig() {
+    public NetworkSecurityConfig getBaseConfig() {
         ensureInitialized();
-        return mDefaultConfig;
+        return mBaseConfig;
     }
 
     @Override
@@ -443,7 +443,7 @@ public class XmlConfigSource implements ConfigSource {
             localhostBuilder.setParent(baseConfigBuilder);
             mLocalhostConfig = localhostBuilder.build();
         }
-        mDefaultConfig = baseConfigBuilder.build();
+        mBaseConfig = baseConfigBuilder.build();
         mDomainMap = configs;
     }
 
