@@ -48,7 +48,7 @@ import java.util.Set;
 public class NetworkSecurityPolicy {
     private static final NetworkSecurityPolicy INSTANCE = new NetworkSecurityPolicy();
 
-    /** @hide */
+    @Hide
     protected NetworkSecurityPolicy() {}
 
     /**
