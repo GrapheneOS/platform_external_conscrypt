@@ -16,7 +16,9 @@
 
 package android.security.net.config;
 
+import android.annotation.FlaggedApi;
 import android.annotation.Hide;
+import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.net.InetAddresses;
 
@@ -24,21 +26,31 @@ import java.net.InetAddress;
 import java.util.Locale;
 import java.util.Set;
 
-@Hide
+/**
+ * A network Domain, represented as a lower-case string for the hostname, and a boolean to define
+ * whether the subdomains are considered part of the same domain.
+ */
+@FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
 public final class Domain {
     private static final Set<String> LOCALHOSTS = Set.of("localhost", "ip6-localhost");
 
     /**
      * Lower case hostname for this domain rule.
      */
-    public final String hostname;
+    @Hide public final String hostname;
 
     /**
      * Whether this domain includes subdomains.
      */
-    public final boolean subdomainsIncluded;
+    @Hide public final boolean subdomainsIncluded;
 
-    public Domain(String hostname, boolean subdomainsIncluded) {
+    /**
+     * Constructor for a Domain object.
+     *
+     * @param hostname the hostname of the domain.
+     * @param subdomainsIncluded whether subdomains are considered part of this domain.
+     */
+    public Domain(@NonNull String hostname, boolean subdomainsIncluded) {
         if (hostname == null) {
             throw new NullPointerException("Hostname must not be null");
         }
@@ -64,13 +76,25 @@ public final class Domain {
                 && otherDomain.hostname.equals(this.hostname);
     }
 
+    /**
+     * @return true if the domain is considered a localhost domain.
+     */
     public boolean isLocalhost() {
         return isLocalhost(this.hostname);
     }
 
     /**
+     * @return the hostname of the domain.
+     */
+    @NonNull
+    public String getHostname() {
+        return hostname;
+    }
+
+    /**
      * Whether the hostname is considered to be localhost or not.
      */
+    @Hide
     public static boolean isLocalhost(String hostname) {
         if (LOCALHOSTS.contains(hostname)) {
             return true;

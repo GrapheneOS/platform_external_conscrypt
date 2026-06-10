@@ -34,15 +34,16 @@ android_test {
         default: [],
     }),
     certificate: "platform",
-    platform_apis: true,
-    sdk_version: "test_current",
+    sdk_version: "core_platform",
 
     libs: [
+        "framework-conscrypt-nsc.impl",
+        "framework",
+        "framework-res",
         "android.test.base.stubs.system",
         "art.module.intra.core.api.stubs",
         "conscrypt.module.platform.api.stubs",
         "android.security.flags-aconfig-java",
-        "framework-conscrypt-nsc.impl",
         "networksecurity-aconfig-flags-lib",
     ],
     static_libs: [
