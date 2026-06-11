@@ -16,8 +16,6 @@
 
 package android.security.net.config;
 
-import static com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled;
-
 import android.annotation.Hide;
 import android.compat.annotation.UnsupportedAppUsage;
 
@@ -57,9 +55,7 @@ public class RootTrustManager
         }
         mConfig = config;
 
-        if (certificateTransparencyDefaultEnabled()) {
-            mPolicy = new ConscryptNetworkSecurityPolicy(new ConfigNetworkSecurityPolicy(mConfig));
-        }
+        mPolicy = new ConscryptNetworkSecurityPolicy(new ConfigNetworkSecurityPolicy(mConfig));
     }
 
     @Override

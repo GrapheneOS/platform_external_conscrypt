@@ -225,8 +225,6 @@ public final class TrustManagerImpl
         });
     }
 
-    @android.annotation.FlaggedApi(
-            com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public void
@@ -234,8 +232,6 @@ public final class TrustManagerImpl
         this.policy = policy;
     }
 
-    @android.annotation.FlaggedApi(
-            com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public ConscryptNetworkSecurityPolicy
