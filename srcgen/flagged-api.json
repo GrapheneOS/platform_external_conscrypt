@@ -4,22 +4,6 @@
     "value": "com.android.org.conscrypt.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_CHECKSERVERTRUSTED_API"
   },
   {
-    "@location": "method:com.android.org.conscrypt.Conscrypt#setEchConfigList(SSLSocket,byte[])",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.Conscrypt#setEchConfigList(SSLEngine,byte[])",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.AbstractConscryptEngine#setEchConfigList(byte[])",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.AbstractConscryptSocket#setEchConfigList(byte[])",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM"
-  },
-  {
     "@location": "method:com.android.org.conscrypt.ConscryptX509TrustManager#setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy)",
     "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY"
   },
