@@ -42,7 +42,7 @@ class KeyStoreConfigSource implements ConfigSource {
     }
 
     @Override
-    public NetworkSecurityConfig getDefaultConfig() {
+    public NetworkSecurityConfig getBaseConfig() {
         return mConfig;
     }
 

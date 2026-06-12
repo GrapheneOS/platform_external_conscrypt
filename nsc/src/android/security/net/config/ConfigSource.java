@@ -27,8 +27,8 @@ public interface ConfigSource {
     /** Returns the set of configurations that are associated with a Domain. */
     @Nullable Set<Pair<Domain, NetworkSecurityConfig>> getPerDomainConfigs();
 
-    /** Returns the default NetworkSecurityConfig */
-    NetworkSecurityConfig getDefaultConfig();
+    /** Returns the base NetworkSecurityConfig */
+    NetworkSecurityConfig getBaseConfig();
 
     /**
      * Returns the NetworkSecurityConfig associated with localhost.

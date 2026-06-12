@@ -51,8 +51,7 @@ public final class ApplicationConfig {
     private static Object sLock = new Object();
 
     private Set<Pair<Domain, NetworkSecurityConfig>> mConfigs;
-    // TODO(b/453608356): rename to mBaseConfig for consistency with NetworkSecurityConfig.
-    private NetworkSecurityConfig mDefaultConfig;
+    private NetworkSecurityConfig mBaseConfig;
     private NetworkSecurityConfig mLocalhostConfig;
     private X509TrustManager mTrustManager;
 
@@ -108,16 +107,16 @@ public final class ApplicationConfig {
                     "setNetworkSecurityPolicy cannot be called when per-domain "
                     + "configs are present");
         }
-        mDefaultConfig.setNetworkSecurityPolicy(policy);
+        mBaseConfig.setNetworkSecurityPolicy(policy);
     }
 
     @Hide
     public static NetworkSecurityConfig getConfigForHostname(
-            NetworkSecurityConfig defaultConfig, NetworkSecurityConfig localhostConfig,
+            NetworkSecurityConfig baseConfig, NetworkSecurityConfig localhostConfig,
             Set<Pair<Domain, NetworkSecurityConfig>> domainConfigs, String hostname) {
         if (hostname == null || hostname.isEmpty()
-            || (defaultConfig == null && localhostConfig == null)) {
-            return defaultConfig;
+            || (baseConfig == null && localhostConfig == null)) {
+            return baseConfig;
         }
         if (hostname.charAt(0) == '.') {
             throw new IllegalArgumentException("hostname must not begin with a .");
@@ -159,7 +158,7 @@ public final class ApplicationConfig {
             return localhostConfig;
         }
         // If no match was found use the default configuration.
-        return defaultConfig;
+        return baseConfig;
     }
 
     /**
@@ -179,7 +178,7 @@ public final class ApplicationConfig {
     @Hide
     public NetworkSecurityConfig getConfigForHostname(String hostname) {
         ensureInitialized();
-        return getConfigForHostname(mDefaultConfig, mLocalhostConfig, mConfigs, hostname);
+        return getConfigForHostname(mBaseConfig, mLocalhostConfig, mConfigs, hostname);
     }
 
     /**
@@ -195,7 +194,7 @@ public final class ApplicationConfig {
     @Hide
     public NetworkSecurityConfig getBaseConfig() {
         ensureInitialized();
-        return mDefaultConfig;
+        return mBaseConfig;
     }
 
     @Hide
@@ -226,7 +225,7 @@ public final class ApplicationConfig {
             }
         }
 
-        return mDefaultConfig.isCleartextTrafficPermitted();
+        return mBaseConfig.isCleartextTrafficPermitted();
     }
 
     /**
@@ -278,7 +277,7 @@ public final class ApplicationConfig {
             if (!mInitialized) {
                 return;
             }
-            mDefaultConfig.handleTrustStorageUpdate();
+            mBaseConfig.handleTrustStorageUpdate();
             if (mConfigs != null) {
                 Set<NetworkSecurityConfig> updatedConfigs =
                         new HashSet<NetworkSecurityConfig>(mConfigs.size());
@@ -297,7 +296,7 @@ public final class ApplicationConfig {
                 return;
             }
             mConfigs = mConfigSource.getPerDomainConfigs();
-            mDefaultConfig = mConfigSource.getDefaultConfig();
+            mBaseConfig = mConfigSource.getBaseConfig();
             mLocalhostConfig = mConfigSource.getLocalhostConfig();
             mConfigSource = null;
             mTrustManager = new RootTrustManager(this);

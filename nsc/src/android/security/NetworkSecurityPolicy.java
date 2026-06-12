@@ -48,7 +48,7 @@ import java.util.Set;
 public class NetworkSecurityPolicy {
     private static final NetworkSecurityPolicy INSTANCE = new NetworkSecurityPolicy();
 
-    /** @hide */
+    @Hide
     protected NetworkSecurityPolicy() {}
 
     /**
@@ -175,14 +175,12 @@ public class NetworkSecurityPolicy {
      * overridden. Network libraries should avoid performing any domain encryption and perform a
      * standard TLS handshake, equivalent to {@link #DOMAIN_ENCRYPTION_MODE_DISABLED}.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static final int DOMAIN_ENCRYPTION_MODE_UNKNOWN =
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_UNKNOWN;
 
     /**
      * Domain encryption is disabled for the app. ECH and GREASE should not be used.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static final int DOMAIN_ENCRYPTION_MODE_DISABLED =
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_DISABLED;
 
@@ -190,7 +188,6 @@ public class NetworkSecurityPolicy {
      * This mode behaves exactly like {@link #DOMAIN_ENCRYPTION_MODE_ENABLED}, and will be removed
      * in a future release. Please use {@link #DOMAIN_ENCRYPTION_MODE_ENABLED} instead.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static final int DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC =
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC;
 
@@ -198,7 +195,6 @@ public class NetworkSecurityPolicy {
      * Domain encryption is in fully enabled mode for the app. ECH will be enabled when there is
      * server support, otherwise GREASE will be used.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public static final int DOMAIN_ENCRYPTION_MODE_ENABLED =
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_ENABLED;
 
@@ -220,7 +216,6 @@ public class NetworkSecurityPolicy {
      * @param hostname hostname to check what domain encryption mode has been chosen by the app
      * @return int representing the domain encryption mode.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     @DomainEncryptionMode
     public int getDomainEncryptionMode(@NonNull String hostname) {
         return libcore.net.NetworkSecurityPolicy.getInstance().getDomainEncryptionMode(hostname);

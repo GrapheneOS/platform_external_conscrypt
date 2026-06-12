@@ -23,11 +23,11 @@ import java.util.Set;
 /** @hide */
 public class TestConfigSource implements ConfigSource {
     private final Set<Pair<Domain, NetworkSecurityConfig>> mConfigs;
-    private final NetworkSecurityConfig mDefaultConfig;
+    private final NetworkSecurityConfig mBaseConfig;
     public TestConfigSource(Set<Pair<Domain, NetworkSecurityConfig>> configs,
                             NetworkSecurityConfig defaultConfig) {
         mConfigs = configs;
-        mDefaultConfig = defaultConfig;
+        mBaseConfig = defaultConfig;
     }
 
     @Override
@@ -36,8 +36,8 @@ public class TestConfigSource implements ConfigSource {
     }
 
     @Override
-    public NetworkSecurityConfig getDefaultConfig() {
-        return mDefaultConfig;
+    public NetworkSecurityConfig getBaseConfig() {
+        return mBaseConfig;
     }
 
     @Override

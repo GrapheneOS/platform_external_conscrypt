@@ -23,7 +23,6 @@ import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_REQU
 import static android.security.net.config.NetworkSecurityConfig.defaultDomainEncryptionMode;
 
 import static com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED;
-import static com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM;
 
 import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_APP_OPT_IN;
 import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_SDK_TARGET_DEFAULT_ENABLED;
@@ -634,7 +633,6 @@ public class XmlConfigTests {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public void testDomainEncryptionBaseConfig_returnsSpecifiedValue() throws Exception {
         XmlConfigSource source = new XmlConfigSource(mContext, R.xml.domain_encryption_base_config,
                                                      TestUtils.makeApplicationInfo());
@@ -647,7 +645,6 @@ public class XmlConfigTests {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     public void testDomainEncryptionDomainConfig_returnsSpecifiedValues() throws Exception {
         XmlConfigSource source = new XmlConfigSource(
                 mContext, R.xml.domain_encryption_domain_config, TestUtils.makeApplicationInfo());
@@ -671,7 +668,6 @@ public class XmlConfigTests {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     @EnableCompatChanges({NetworkSecurityConfig.ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO})
     public void testDomainEncryptionInvalidValues_enabledAppCompat_returnsDefaultOpportunisticMode()
             throws Exception {
@@ -697,7 +693,6 @@ public class XmlConfigTests {
     }
 
     @Test
-    @RequiresFlagsEnabled(FLAG_ENCRYPTED_CLIENT_HELLO_PLATFORM)
     @DisableCompatChanges({NetworkSecurityConfig.ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO})
     public void testDomainEncryptionInvalidValues_disabledAppCompat_returnsDefaultDisabledMode()
             throws Exception {

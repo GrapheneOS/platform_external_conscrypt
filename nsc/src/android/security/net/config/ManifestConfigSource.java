@@ -16,8 +16,6 @@
 
 package android.security.net.config;
 
-import static android.security.Flags.deprecateUsesCleartextTraffic2;
-
 import static com.android.org.conscrypt.net.flags.Flags.networkSecurityConfigLocalhost;
 
 import android.annotation.Hide;
@@ -65,8 +63,8 @@ public class ManifestConfigSource implements ConfigSource {
 
     @Hide
     @Override
-    public NetworkSecurityConfig getDefaultConfig() {
-        return getConfigSource().getDefaultConfig();
+    public NetworkSecurityConfig getBaseConfig() {
+        return getConfigSource().getBaseConfig();
     }
 
     @Hide
@@ -119,7 +117,7 @@ public class ManifestConfigSource implements ConfigSource {
                                 > Build.VERSION_CODES.CINNAMON_BUN;
                     }
                 }
-                if (isDeprecationEnabled && deprecateUsesCleartextTraffic2()) {
+                if (isDeprecationEnabled) {
                     usesCleartextTraffic = false;
                 }
                 source = new DefaultConfigSource(usesCleartextTraffic, mApplicationInfo);
@@ -130,13 +128,13 @@ public class ManifestConfigSource implements ConfigSource {
     }
 
     private static final class DefaultConfigSource implements ConfigSource {
-        private final NetworkSecurityConfig mDefaultConfig;
+        private final NetworkSecurityConfig mBaseConfig;
         private final NetworkSecurityConfig mLocalhostConfig;
 
         DefaultConfigSource(boolean usesCleartextTraffic, ApplicationInfo info) {
-            mDefaultConfig = NetworkSecurityConfig.createBaseConfigBuilder(info)
-                                     .setCleartextTrafficPermitted(usesCleartextTraffic)
-                                     .build();
+            mBaseConfig = NetworkSecurityConfig.createBaseConfigBuilder(info)
+                                  .setCleartextTrafficPermitted(usesCleartextTraffic)
+                                  .build();
             if (networkSecurityConfigLocalhost()) {
                 mLocalhostConfig = NetworkSecurityConfig.createLocalhostConfig();
             } else {
@@ -145,8 +143,8 @@ public class ManifestConfigSource implements ConfigSource {
         }
 
         @Override
-        public NetworkSecurityConfig getDefaultConfig() {
-            return mDefaultConfig;
+        public NetworkSecurityConfig getBaseConfig() {
+            return mBaseConfig;
         }
 
         @Override
