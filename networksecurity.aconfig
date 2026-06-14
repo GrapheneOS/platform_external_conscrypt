@@ -53,14 +53,6 @@ flag {
 }
 
 flag {
-    namespace: "network_security"
-    name: "conscryptx509trustmanager"
-    description: "This flag controls whether ConscryptX509TrustManager is available"
-    bug: "450136572"
-    is_fixed_read_only: true
-}
-
-flag {
     name: "dynamic_network_security_policy"
     namespace: "network_security"
     description: "Allow apps to set their network security policy dynamically"
