@@ -185,9 +185,10 @@ public class NetworkSecurityPolicy {
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_DISABLED;
 
     /**
-     * This mode behaves exactly like {@link #DOMAIN_ENCRYPTION_MODE_ENABLED}, and will be removed
-     * in a future release. Please use {@link #DOMAIN_ENCRYPTION_MODE_ENABLED} instead.
+     * @deprecated Use {@link #DOMAIN_ENCRYPTION_MODE_ENABLED} instead.
      */
+    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_ENCRYPTED_CLIENT_HELLO_MODES)
+    @Deprecated
     public static final int DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC =
             libcore.net.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC;
 
