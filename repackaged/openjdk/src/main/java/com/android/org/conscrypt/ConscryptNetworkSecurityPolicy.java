@@ -22,8 +22,6 @@ import com.android.org.conscrypt.metrics.CertificateTransparencyVerificationReas
 /**
  * A default NetworkSecurityPolicy for OpenJDK.
  */
-@android.annotation.
-FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal

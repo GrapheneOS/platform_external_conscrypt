@@ -56,8 +56,8 @@ package com.android.org.conscrypt {
   public interface ConscryptCertStore {
   }
 
-  @FlaggedApi("com.android.org.conscrypt.net.flags.certificate_transparency_default_enabled") public class ConscryptNetworkSecurityPolicy {
-    ctor @FlaggedApi("com.android.org.conscrypt.net.flags.certificate_transparency_default_enabled") public ConscryptNetworkSecurityPolicy(libcore.net.NetworkSecurityPolicy);
+  public class ConscryptNetworkSecurityPolicy {
+    ctor public ConscryptNetworkSecurityPolicy(libcore.net.NetworkSecurityPolicy);
   }
 
   public interface ConscryptX509TrustManager {
@@ -113,11 +113,11 @@ package com.android.org.conscrypt {
     method public void checkServerTrusted(java.security.cert.X509Certificate[], String, java.net.Socket) throws java.security.cert.CertificateException;
     method public void checkServerTrusted(java.security.cert.X509Certificate[], String, javax.net.ssl.SSLEngine) throws java.security.cert.CertificateException;
     method public java.security.cert.X509Certificate[] getAcceptedIssuers();
-    method @FlaggedApi("com.android.org.conscrypt.net.flags.certificate_transparency_default_enabled") public com.android.org.conscrypt.ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy();
+    method public com.android.org.conscrypt.ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy();
     method public java.util.List<java.security.cert.X509Certificate> getTrustedChainForServer(java.security.cert.X509Certificate[], String, java.net.Socket) throws java.security.cert.CertificateException;
     method public java.util.List<java.security.cert.X509Certificate> getTrustedChainForServer(java.security.cert.X509Certificate[], String, javax.net.ssl.SSLEngine) throws java.security.cert.CertificateException;
     method public void handleTrustStorageUpdate();
-    method @FlaggedApi("com.android.org.conscrypt.net.flags.certificate_transparency_default_enabled") public void setNetworkSecurityPolicy(com.android.org.conscrypt.ConscryptNetworkSecurityPolicy);
+    method public void setNetworkSecurityPolicy(com.android.org.conscrypt.ConscryptNetworkSecurityPolicy);
   }
 
   public final class TrustedCertificateIndex {
