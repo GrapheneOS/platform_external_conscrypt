@@ -32,7 +32,6 @@ import java.security.InvalidParameterException;
 @RunWith(JUnit4.class)
 public class PakeOptionTest {
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_valid() {
         PakeOption option = new PakeOption.Builder("SPAKE2PLUS_PRERELEASE")
                                     .addMessageComponent("password", new byte[] {1, 2, 3})
@@ -42,26 +41,22 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_invalidAlgorithm() {
         assertThrows(InvalidParameterException.class, () -> new PakeOption.Builder(null));
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_emptyAlgorithm() {
         assertThrows(InvalidParameterException.class, () -> new PakeOption.Builder(""));
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_noComponents() {
         assertThrows(InvalidParameterException.class,
                      () -> new PakeOption.Builder("SPAKE2PLUS_PRERELEASE").build());
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_invalidKey() {
         assertThrows(InvalidParameterException.class,
                      ()
@@ -70,7 +65,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_emptyKey() {
         assertThrows(InvalidParameterException.class,
                      ()
@@ -79,7 +73,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_invalidSpake2Plus_passwordWithContext() {
         PakeOption option = new PakeOption.Builder("SPAKE2PLUS_PRERELEASE")
                                     .addMessageComponent("password", new byte[] {1, 2, 3})
@@ -91,7 +84,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_spake2Plus_passwordWithHandshakeLimits() {
         PakeOption option = new PakeOption.Builder("SPAKE2PLUS_PRERELEASE")
                                     .addMessageComponent("password", new byte[] {1, 2, 3})
@@ -104,7 +96,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_spake2Plus_passwordInvalidServerHandshakeLimit1() {
         assertThrows(
                 InvalidParameterException.class,
@@ -117,7 +108,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_spake2Plus_passwordInvalidServerHandshakeLimit2() {
         assertThrows(
                 InvalidParameterException.class,
@@ -130,7 +120,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_spake2Plus_passwordInvalidClientHandshakeLimit() {
         assertThrows(
                 InvalidParameterException.class,
@@ -143,7 +132,6 @@ public class PakeOptionTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_invalidSpake2Plus_noPassword() {
         assertThrows(InvalidParameterException.class,
                      ()

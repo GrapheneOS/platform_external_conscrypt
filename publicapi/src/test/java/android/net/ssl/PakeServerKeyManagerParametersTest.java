@@ -42,7 +42,6 @@ public class PakeServerKeyManagerParametersTest {
     private static final byte[] PASSWORD_BYTES = new byte[] {1, 2, 3};
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_valid() {
         PakeOption option1 = createOption("SPAKE2PLUS_PRERELEASE", "password");
         PakeOption option2 = createOption("SPAKE2PLUS_PRERELEASE", "password");
@@ -58,20 +57,17 @@ public class PakeServerKeyManagerParametersTest {
     }
 
     @Test(expected = InvalidParameterException.class)
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_noLinks() {
         new PakeServerKeyManagerParameters.Builder().build();
     }
 
     @Test(expected = NullPointerException.class)
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_nullOption() {
         new PakeServerKeyManagerParameters.Builder().setOptions(CLIENT_ID_1, SERVER_ID_1,
                                                                 List.of((PakeOption) null));
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_duplicateOptionAlgorithm() {
         PakeOption option = createOption("SPAKE2PLUS_PRERELEASE", "password");
         PakeOption sameOption = createOption("SPAKE2PLUS_PRERELEASE", "password");
@@ -82,14 +78,12 @@ public class PakeServerKeyManagerParametersTest {
     }
 
     @Test(expected = InvalidParameterException.class)
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testBuilder_linkWithNoOptions() {
         new PakeServerKeyManagerParameters.Builder().setOptions(CLIENT_ID_1, SERVER_ID_1,
                                                                 new ArrayList());
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testGetOptions_nonExistingLink() {
         PakeOption option1 = createOption("SPAKE2PLUS_PRERELEASE", "password");
 
@@ -103,7 +97,6 @@ public class PakeServerKeyManagerParametersTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public void testGetLinks() {
         PakeOption option1 = createOption("SPAKE2PLUS_PRERELEASE", "password");
         PakeOption option2 = createOption("SPAKE2PLUS_PRERELEASE", "password");
