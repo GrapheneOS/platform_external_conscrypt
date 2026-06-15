@@ -135,7 +135,6 @@ public class NetworkSecurityPolicy {
      * <p>This method is used by the platform early on in the application's initialization to set
      * the policy.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
     public void setCleartextTrafficPermitted(boolean permitted) {
         libcore.net.NetworkSecurityPolicy currentPolicy =
@@ -226,7 +225,6 @@ public class NetworkSecurityPolicy {
      * certificate stores has changed, for example when a pre-installed CA is disabled or
      * re-enabled, or a CA is added or removed from the trust store.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
     public void handleTrustStorageUpdate() {
         ApplicationConfig config = ApplicationConfig.getDefaultInstance();

@@ -21,7 +21,6 @@ import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_
 import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_SDK_TARGET_DEFAULT_ENABLED;
 import static libcore.net.NetworkSecurityPolicy.CERTIFICATE_TRANSPARENCY_REASON_UNKNOWN;
 
-import android.annotation.FlaggedApi;
 import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -44,7 +43,6 @@ import javax.net.ssl.X509TrustManager;
  * <p>{@link #getConfigForHostname(String)} provides a means to obtain network security
  * configuration to be used for communicating with a specific hostname.</p>
  */
-@FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
 public final class ApplicationConfig {
     private static ApplicationConfig sInstance;
@@ -73,7 +71,6 @@ public final class ApplicationConfig {
     /**
      * Returns an {@link ApplicationConfig} based on the configuration for {@code packageName}.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
     @NonNull
     public static ApplicationConfig createInstanceForPackage(@NonNull Context context,
@@ -87,7 +84,6 @@ public final class ApplicationConfig {
     /**
      * Returns a {@link NetworkSecurityPolicy} based on this application config.
      */
-    @FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
     @NonNull
     public NetworkSecurityPolicy createNetworkSecurityPolicy() {
