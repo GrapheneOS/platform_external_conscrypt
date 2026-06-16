@@ -273,8 +273,6 @@ Lcom/android/org/conscrypt/ct/LogInfo;
 Lcom/android/org/conscrypt/ct/LogStore$InvalidLogException;
 Lcom/android/org/conscrypt/ct/LogStore$State;
 Lcom/android/org/conscrypt/ct/LogStore;
-Lcom/android/org/conscrypt/ct/LogStoreImplv2$SystemTimeSupplier;
-Lcom/android/org/conscrypt/ct/LogStoreImplv2;
 Lcom/android/org/conscrypt/ct/LogStoreImplv3$SystemTimeSupplier;
 Lcom/android/org/conscrypt/ct/LogStoreImplv3;
 Lcom/android/org/conscrypt/ct/Policy;
