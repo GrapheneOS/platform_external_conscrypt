@@ -15,14 +15,6 @@
 package: "com.android.org.conscrypt.net.flags"
 container: "com.android.conscrypt"
 
-flag {
-    name: "certificate_transparency_default_enabled"
-    namespace: "network_security"
-    description: "This flag controls the default state of Certificate Transparency for targetSdk version C and up"
-    bug: "407952621"
-    is_fixed_read_only: true
-    is_exported: true
-}
 
 flag {
     name: "network_security_config"
@@ -50,14 +42,6 @@ flag {
     # APIs provided by a mainline module can only use a frozen flag.
     is_fixed_read_only: true
     is_exported: true
-}
-
-flag {
-    namespace: "network_security"
-    name: "conscryptx509trustmanager"
-    description: "This flag controls whether ConscryptX509TrustManager is available"
-    bug: "450136572"
-    is_fixed_read_only: true
 }
 
 flag {

@@ -10,37 +10,5 @@
   {
     "@location": "method:com.android.org.conscrypt.ConscryptX509TrustManager#getNetworkSecurityPolicy()",
     "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.ConscryptX509TrustManager#checkServerTrusted(X509Certificate[],String,String)",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.ConscryptX509TrustManager#checkServerTrusted(X509Certificate[],byte[],byte[],String,String)",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER"
-  },
-  {
-    "@location": "type:com.android.org.conscrypt.ConscryptX509TrustManager",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER"
-  },
-  {
-    "@location": "type:com.android.org.conscrypt.TrustManagerImpl",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.TrustManagerImpl#getNetworkSecurityPolicy()",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.TrustManagerImpl#setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy)",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED"
-  },
-  {
-    "@location": "method:com.android.org.conscrypt.ConscryptNetworkSecurityPolicy#ConscryptNetworkSecurityPolicy(libcore.net.NetworkSecurityPolicy)",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED"
-  },
-  {
-    "@location": "type:com.android.org.conscrypt.ConscryptNetworkSecurityPolicy",
-    "value": "com.android.org.conscrypt.net.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_DEFAULT_ENABLED"
   }
 ]

@@ -21,7 +21,6 @@ import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_ENAB
 import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC;
 import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_REQUIRED;
 
-import static com.android.org.conscrypt.net.flags.Flags.certificateTransparencyDefaultEnabled;
 import static com.android.org.conscrypt.net.flags.Flags.encryptedClientHelloPlatform;
 
 import android.annotation.FlaggedApi;
@@ -193,9 +192,7 @@ public final class NetworkSecurityConfig {
      */
     @Hide
     void setNetworkSecurityPolicy(libcore.net.NetworkSecurityPolicy policy) {
-        if (certificateTransparencyDefaultEnabled()) {
-            getTrustManager().setNetworkSecurityPolicy(new ConscryptNetworkSecurityPolicy(policy));
-        }
+        getTrustManager().setNetworkSecurityPolicy(new ConscryptNetworkSecurityPolicy(policy));
     }
 
     @Hide
@@ -248,10 +245,9 @@ public final class NetworkSecurityConfig {
     public static boolean certificateTransparencyVerificationRequiredDefault() {
         return sCertificateTransparencyVerificationRequiredDefault.updateAndGet(
                 defaultEnabled
-                -> defaultEnabled != null ? defaultEnabled
-                                          : certificateTransparencyDefaultEnabled()
-                                && CompatChanges.isChangeEnabled(
-                                        DEFAULT_ENABLE_CERTIFICATE_TRANSPARENCY));
+                -> defaultEnabled != null
+                        ? defaultEnabled
+                        : CompatChanges.isChangeEnabled(DEFAULT_ENABLE_CERTIFICATE_TRANSPARENCY));
     }
 
     /**

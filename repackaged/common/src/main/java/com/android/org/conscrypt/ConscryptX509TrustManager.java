@@ -30,8 +30,6 @@ import java.util.List;
  * These methods can be called by the Android framework. Extend
  * X509TrustManagerExtensions if these need to be visible to apps.
  */
-@android.annotation.
-FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
@@ -46,8 +44,6 @@ public interface ConscryptX509TrustManager {
      * @throws CertificateException if the chain does not verify correctly.
      * @return the properly ordered chain used for verification as a list of X509Certificates.
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, String authType,
                                                     String hostname) throws CertificateException;
@@ -67,8 +63,6 @@ public interface ConscryptX509TrustManager {
      * @throws CertificateException if the chain does not verify correctly.
      * @return the properly ordered chain used for verification as a list of X509Certificates.
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_CONSCRYPTX509TRUSTMANAGER)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, byte[] ocspData,
                                                     byte[] tlsSctData, String authType,

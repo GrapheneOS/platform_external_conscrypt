@@ -1127,27 +1127,20 @@ module_exports {
     },
 }
 
-java_library {
+java_stats_log_library {
     name: "conscrypt-statslog-java",
-    srcs: [
-        ":conscrypt-statslog-java-gen",
-    ],
+    module_name: "conscrypt",
+    package_name: "com.android.org.conscrypt.metrics",
+    class_name: "ConscryptStatsLog",
     libs: [
         "framework-statsd.stubs.module_lib",
-        "androidx.annotation_annotation",
     ],
     sdk_version: "system_server_current",
     min_sdk_version: "30",
     apex_available: [
         "com.android.conscrypt",
+        "test_com.android.conscrypt",
     ],
-}
-
-genrule {
-    name: "conscrypt-statslog-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module conscrypt --javaPackage com.android.org.conscrypt.metrics --javaClass ConscryptStatsLog",
-    out: ["repackaged/common/src/main/java/com/android/org/conscrypt/metrics/ConscryptStatsLog.java"],
 }
 
 genrule {
