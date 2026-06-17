@@ -14,7 +14,6 @@
 # limitations under the License.
 #
 SPLandroid/security/conscrypt/internal/FeatureFlagsImpl;-><init>()V
-SPLandroid/security/conscrypt/internal/Flags;->conscryptNetworkSecurityConfig()Z
 SPLandroid/security/net/config/ApplicationConfig;-><init>(Landroid/security/net/config/ConfigSource;)V
 SPLandroid/security/net/config/ApplicationConfig;->ensureInitialized()V
 SPLandroid/security/net/config/ApplicationConfig;->getDefaultInstance()Landroid/security/net/config/ApplicationConfig;
