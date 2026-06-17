@@ -35,7 +35,6 @@ import java.util.Map;
  * instances.</p>
  */
 @SystemApi
-@FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
 public final class PakeOption {
     private static final int MAX_HANDSHAKE_LIMIT = 24;
 
@@ -81,7 +80,6 @@ public final class PakeOption {
      * A builder for creating {@link PakeOption} instances.
      */
     @SystemApi
-    @FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_SPAKE2PLUS_API)
     public static final class Builder {
         private String algorithm;
         private Map<String, byte[]> messageComponents = new HashMap<>();

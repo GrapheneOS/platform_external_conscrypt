@@ -17,13 +17,10 @@
 
 package com.android.org.conscrypt.ct;
 
-import static com.android.org.conscrypt.net.flags.Flags.FLAG_CT_COMPAT_VERSION_3;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import android.platform.test.annotations.RequiresFlagsDisabled;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 
@@ -433,45 +430,11 @@ public class PolicyImplTest {
         validVerificationResultPartialStatic(ocspSCT);
     }
 
-    public void invalidTwoSctsAllStatic(SignedCertificateTimestamp sct) throws Exception {
-        PolicyImpl p = new PolicyImpl();
-
-        VerifiedSCT vsct1 = new VerifiedSCT.Builder(sct)
-                                    .setStatus(VerifiedSCT.Status.VALID)
-                                    .setLogInfo(usableStaticOp1Log)
-                                    .build();
-
-        VerifiedSCT vsct2 = new VerifiedSCT.Builder(sct)
-                                    .setStatus(VerifiedSCT.Status.VALID)
-                                    .setLogInfo(usableStaticOp2Log)
-                                    .build();
-
-        VerificationResult result = new VerificationResult();
-        result.add(vsct1);
-        result.add(vsct2);
-
-        X509Certificate leaf = new FakeX509Certificate();
-        assertEquals("Two static SCTs", PolicyCompliance.NO_RFC6962_LOG,
-                     p.doesResultConformToPolicyAt(result, leaf, JAN2024));
-    }
-
-    @Test
-    @RequiresFlagsDisabled(FLAG_CT_COMPAT_VERSION_3)
-    public void invalidEmbeddedTwoSctsAllStaticsVerificationResult() throws Exception {
-        invalidTwoSctsAllStatic(embeddedSCT);
-    }
-
-    @Test
-    @RequiresFlagsDisabled(FLAG_CT_COMPAT_VERSION_3)
-    public void invalidOCSPTwoSctsAllStaticsVerificationResult() throws Exception {
-        invalidTwoSctsAllStatic(ocspSCT);
-    }
-
     @Test
     public void validRecentLogStore() throws Exception {
         PolicyImpl p = new PolicyImpl();
 
-        LogStore store = new LogStoreImplv2(p) {
+        LogStore store = new LogStoreImplv3(p) {
             @Override
             public long getTimestamp() {
                 return DEC2023;
@@ -484,7 +447,7 @@ public class PolicyImplTest {
     public void invalidFutureLogStore() throws Exception {
         PolicyImpl p = new PolicyImpl();
 
-        LogStore store = new LogStoreImplv2(p) {
+        LogStore store = new LogStoreImplv3(p) {
             @Override
             public long getTimestamp() {
                 return JAN2025;
@@ -497,7 +460,7 @@ public class PolicyImplTest {
     public void invalidOldLogStore() throws Exception {
         PolicyImpl p = new PolicyImpl();
 
-        LogStore store = new LogStoreImplv2(p) {
+        LogStore store = new LogStoreImplv3(p) {
             @Override
             public long getTimestamp() {
                 return JAN2023;
