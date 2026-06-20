@@ -502,7 +502,7 @@ public final class NativeCrypto {
 
     // --- RAND ----------------------------------------------------------------
 
-    @FastNative public static native void RAND_bytes(byte[] output);
+    public static native void RAND_bytes(byte[] output);
 
     // --- X509_NAME -----------------------------------------------------------
 
