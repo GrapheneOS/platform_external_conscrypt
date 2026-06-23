@@ -21,6 +21,8 @@ import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_ENAB
 import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC;
 import static android.security.NetworkSecurityPolicy.DOMAIN_ENCRYPTION_MODE_REQUIRED;
 
+import static com.android.org.conscrypt.net.flags.Flags.encryptedClientHelloPlatform;
+
 import android.annotation.FlaggedApi;
 import android.annotation.Hide;
 import android.annotation.NonNull;
@@ -254,7 +256,8 @@ public final class NetworkSecurityConfig {
      */
     @Hide
     static int defaultDomainEncryptionMode() {
-        return CompatChanges.isChangeEnabled(ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO)
+        return (CompatChanges.isChangeEnabled(ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO)
+                && encryptedClientHelloPlatform())
                 ? DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC
                 : DOMAIN_ENCRYPTION_MODE_DISABLED;
     }
