@@ -439,6 +439,7 @@ public final class OpenSSLProvider extends Provider {
          */
         put("SecureRandom.SHA1PRNG", PREFIX + "OpenSSLRandom");
         put("SecureRandom.SHA1PRNG ImplementedIn", "Software");
+        put("SecureRandom.SHA1PRNG ThreadSafe", "true");
 
         /* === Cipher === */
         putRSACipherImplClass("RSA/ECB/NoPadding", "OpenSSLCipherRSA$Raw");
