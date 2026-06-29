@@ -227,15 +227,13 @@ public final class TrustManagerImpl
 
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
-    public void
-    setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
+    public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
         this.policy = policy;
     }
 
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
-    public ConscryptNetworkSecurityPolicy
-    getNetworkSecurityPolicy() {
+    public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
         return policy;
     }
 
