@@ -639,10 +639,11 @@ public class XmlConfigTests {
         assertEquals(DOMAIN_ENCRYPTION_MODE_DISABLED, config.getDomainEncryptionMode());
 
         // Assert domain config settings
-        config = appConfig.getConfigForHostname("android.com");
+        // This has been explicitly set to the deprecated OPPORTUNISTIC value.
+        config = appConfig.getConfigForHostname("opportunistic.android.com");
         assertEquals(DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC, config.getDomainEncryptionMode());
 
-        config = appConfig.getConfigForHostname("enabled.android.com");
+        config = appConfig.getConfigForHostname("android.com");
         assertEquals(DOMAIN_ENCRYPTION_MODE_ENABLED, config.getDomainEncryptionMode());
 
         config = appConfig.getConfigForHostname("required.android.com");
@@ -651,7 +652,7 @@ public class XmlConfigTests {
 
     @Test
     @EnableCompatChanges({NetworkSecurityConfig.ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO})
-    public void testDomainEncryptionInvalidValues_enabledAppCompat_returnsDefaultOpportunisticMode()
+    public void testDomainEncryptionInvalidValues_enabledAppCompat_returnsDefaultEnabledMode()
             throws Exception {
         XmlConfigSource source = new XmlConfigSource(mContext, R.xml.domain_encryption_invalid,
                                                      TestUtils.makeApplicationInfo());
@@ -661,17 +662,17 @@ public class XmlConfigTests {
         assertNotNull(config);
 
         // Assert default base config setting
-        assertEquals(DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC, config.getDomainEncryptionMode());
+        assertEquals(DOMAIN_ENCRYPTION_MODE_ENABLED, config.getDomainEncryptionMode());
 
         // Assert domain config settings
         config = appConfig.getConfigForHostname("android.com");
-        assertEquals(DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC, config.getDomainEncryptionMode());
+        assertEquals(DOMAIN_ENCRYPTION_MODE_ENABLED, config.getDomainEncryptionMode());
 
         config = appConfig.getConfigForHostname("whitespace.android.com");
-        assertEquals(DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC, config.getDomainEncryptionMode());
+        assertEquals(DOMAIN_ENCRYPTION_MODE_ENABLED, config.getDomainEncryptionMode());
 
         config = appConfig.getConfigForHostname("capitalized.android.com");
-        assertEquals(DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC, config.getDomainEncryptionMode());
+        assertEquals(DOMAIN_ENCRYPTION_MODE_ENABLED, config.getDomainEncryptionMode());
     }
 
     @Test
