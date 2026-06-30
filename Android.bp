@@ -555,8 +555,6 @@ java_sdk_library {
     // Emit nullability annotations from the source to the stub files.
     annotations_enabled: true,
 
-    java_version: "1.9",
-
     sdk_version: "none",
     system_modules: "art-module-public-api-stubs-system-modules",
     dist_group: "android",
