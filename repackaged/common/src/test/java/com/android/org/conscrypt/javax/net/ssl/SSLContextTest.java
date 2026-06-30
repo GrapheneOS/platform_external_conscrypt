@@ -692,6 +692,24 @@ public class SSLContextTest {
                      () -> SSLContext.getInstance("SSLv3", finalDefaultTlsProvider));
     }
 
+    @Test
+    public void test_SSLContext_init_picksUpProviderChanges() throws Exception {
+        SSLContext initialContext = SSLContext.getInstance("Default");
+        assertThrows(KeyManagementException.class, () -> initialContext.init(null, null, null));
+
+        Provider provider = new ThrowExceptionKeyAndTrustManagerFactoryProvider();
+        invokeWithHighestPrioritySecurityProvider(provider, new Callable<Void>() {
+            @Override
+            public Void call() throws Exception {
+                SSLContext newContext = SSLContext.getInstance("Default");
+                assertThrows(KeyManagementException.class, () -> newContext.init(null, null, null));
+                return null;
+            }
+        });
+        SSLContext finalContext = SSLContext.getInstance("Default");
+        assertThrows(KeyManagementException.class, () -> finalContext.init(null, null, null));
+    }
+
     private static void assertContentsInOrder(List<String> expected, String... actual) {
         List<String> actualList = Arrays.asList(actual);
         if (expected.size() != actual.length) {
