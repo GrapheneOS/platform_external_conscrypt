@@ -31,6 +31,11 @@ apex_defaults {
         "framework-conscrypt-nsc-compat-config",
     ],
     jni_libs: ["libjavacrypto"],
+    multilib: {
+        both: {
+            binaries: ["boringssl_self_test"],
+        },
+    },
     key: "apex.conscrypt.key",
     certificate: ":com.android.conscrypt.certificate",
     // Indicates that pre-installed version of this apex can be compressed.
@@ -56,6 +61,13 @@ android_app_certificate {
     certificate: "com.android.conscrypt",
 }
 
+prebuilt_etc {
+    name: "com.android.conscrypt.ld.config.txt",
+    src: "ld.config.txt",
+    filename: "ld.config.txt",
+    installable: false,
+}
+
 // Production APEX
 apex {
     name: "com.android.conscrypt",
@@ -67,7 +79,9 @@ apex {
     ],
     defaults: ["com.android.conscrypt-defaults"],
     manifest: "apex_manifest.json",
+    binaries: ["boringssl_self_test"],
     prebuilts: [
+        "com.android.conscrypt.ld.config.txt",
         "cacerts_apex",
         "current_sdkinfo",
     ],

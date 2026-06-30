@@ -391,6 +391,7 @@ java_library {
         // dependencies.
         android: {
             required: [
+                "boringssl_self_test",
                 "prng_seeder",
             ],
         },
