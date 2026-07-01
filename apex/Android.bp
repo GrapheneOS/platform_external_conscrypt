@@ -27,12 +27,9 @@ apex_defaults {
     androidManifest: ":com.android.conscrypt-androidManifest",
     compile_multilib: "both",
     bootclasspath_fragments: ["com.android.conscrypt-bootclasspath-fragment"],
-    compat_configs: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-        true: [
-            "framework-conscrypt-nsc-compat-config",
-        ],
-        default: [],
-    }),
+    compat_configs: [
+        "framework-conscrypt-nsc-compat-config",
+    ],
     jni_libs: ["libjavacrypto"],
     key: "apex.conscrypt.key",
     certificate: ":com.android.conscrypt.certificate",
@@ -59,7 +56,6 @@ android_app_certificate {
     certificate: "com.android.conscrypt",
 }
 
-
 // Production APEX
 apex {
     name: "com.android.conscrypt",
@@ -84,13 +80,10 @@ apex {
 // Encapsulate the contributions made by the com.android.conscrypt to the bootclasspath.
 bootclasspath_fragment {
     name: "com.android.conscrypt-bootclasspath-fragment",
-    contents: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-        true: [
-            "conscrypt",
-            "framework-conscrypt-nsc",
-        ],
-        default: ["conscrypt"],
-    }),
+    contents: [
+        "conscrypt",
+        "framework-conscrypt-nsc",
+    ],
     apex_available: ["com.android.conscrypt"],
     dex_preopt: {
         profile: "external/conscrypt/apex/boot-image-profile.txt",
@@ -110,35 +103,27 @@ bootclasspath_fragment {
     },
     // The core platform APIs provided by this fragment.
     core_platform_api: {
-        stub_libs: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-            true: [
-                "conscrypt.module.platform.api",
-                "framework-conscrypt-nsc.stubs.module_lib",
-            ],
-            default: [
-                "conscrypt.module.platform.api",
-            ],
-        }),
+        stub_libs: [
+            "conscrypt.module.platform.api",
+            "framework-conscrypt-nsc.stubs.module_lib",
+        ],
     },
     // Additional hidden API flags that override the default flags derived
     // from the api stub libraries.
     hidden_api: {
         max_target_o_low_priority: ["hiddenapi/hiddenapi-max-target-o-low-priority.txt"],
 
-        split_packages: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-            true: [
-                "android.security",
-                // The following packages have moved from platform into
-                // framework-conscrypt-nsc in C. They're not split, but we need to treat
-                // them as such to create signature-patterns.csv files that work for
-                // platforms both before and after the move. Select expressions on release
-                // flags don't work for this (rather we'd need to select on
-                // SOONG_SDK_SNAPSHOT_TARGET_BUILD_RELEASE but that's not supported).
-                "android.security.conscrypt.internal",
-                "android.security.net.config",
-            ],
-            default: [],
-        }),
+        split_packages: [
+            "android.security",
+            // The following packages have moved from platform into
+            // framework-conscrypt-nsc in C. They're not split, but we need to treat
+            // them as such to create signature-patterns.csv files that work for
+            // platforms both before and after the move. Select expressions on release
+            // flags don't work for this (rather we'd need to select on
+            // SOONG_SDK_SNAPSHOT_TARGET_BUILD_RELEASE but that's not supported).
+            "android.security.conscrypt.internal",
+            "android.security.net.config",
+        ],
 
         // The following packages and all their subpackages currently only
         // contain classes from this bootclasspath_fragment. Listing a package
