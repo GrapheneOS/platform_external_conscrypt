@@ -5,11 +5,11 @@
   </base-config>
   <domain-config>
     <domainEncryption mode="opportunistic" />
-    <domain>android.com</domain>
+    <domain>opportunistic.android.com</domain>
   </domain-config>
   <domain-config>
     <domainEncryption mode="enabled" />
-    <domain>enabled.android.com</domain>
+    <domain>android.com</domain>
   </domain-config>
   <domain-config>
     <domainEncryption mode="required" />

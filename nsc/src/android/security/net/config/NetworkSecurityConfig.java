@@ -258,7 +258,7 @@ public final class NetworkSecurityConfig {
     static int defaultDomainEncryptionMode() {
         return (CompatChanges.isChangeEnabled(ENABLE_DEFAULT_ENCRYPTED_CLIENT_HELLO)
                 && encryptedClientHelloPlatform())
-                ? DOMAIN_ENCRYPTION_MODE_OPPORTUNISTIC
+                ? DOMAIN_ENCRYPTION_MODE_ENABLED
                 : DOMAIN_ENCRYPTION_MODE_DISABLED;
     }
 
