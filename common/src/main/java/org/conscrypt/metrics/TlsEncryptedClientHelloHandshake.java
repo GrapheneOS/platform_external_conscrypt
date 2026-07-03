@@ -204,7 +204,9 @@ public class TlsEncryptedClientHelloHandshake {
         }
 
         private UsageReason calculateUsageReason() {
-            if (opts == null) {
+            if (policy == null || opts == null) {
+                // If policy is null, we can't access the NSC settings so no UsageReason can be
+                // determined. This may happen if the socket closes before the policy can be set.
                 // If opts is null, we aren't using ECH so no UsageReason needed.
                 return UsageReason.UNKNOWN;
             }
@@ -221,6 +223,12 @@ public class TlsEncryptedClientHelloHandshake {
         }
 
         private SkipReason calculateSkipReason() {
+            if (policy == null) {
+                // If policy is null, we can't access the NSC settings so no SkipReason can be
+                // determined. This may happen if the socket closes before the policy can be set.
+                return SkipReason.UNKNOWN;
+            }
+
             if (opts == null) {
                 return policy.getDomainEncryptionMode("") == DomainEncryptionMode.DISABLED
                         ? SkipReason.NSC_APP_OPT_OUT
