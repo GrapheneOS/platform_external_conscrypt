@@ -59,8 +59,6 @@
 #include <type_traits>
 #include <vector>
 
-#include "jni.h"
-
 using conscrypt::AppData;
 using conscrypt::BioInputStream;
 using conscrypt::BioOutputStream;
@@ -1238,6 +1236,8 @@ static const EVP_PKEY_ALG* GetAlg(int pkeyType) {
             return EVP_pkey_ed25519();
         case EVP_PKEY_X25519:
             return EVP_pkey_x25519();
+        case EVP_PKEY_ML_DSA_44:
+            return EVP_pkey_ml_dsa_44();
         case EVP_PKEY_ML_DSA_65:
             return EVP_pkey_ml_dsa_65();
         case EVP_PKEY_ML_DSA_87:
@@ -1524,7 +1524,9 @@ static jlong NativeCrypto_EVP_PKEY_from_private_seed(JNIEnv* env, jclass, jint p
     }
 
     const EVP_PKEY_ALG* alg;
-    if (pkeyType == EVP_PKEY_ML_DSA_65) {
+    if (pkeyType == EVP_PKEY_ML_DSA_44) {
+        alg = EVP_pkey_ml_dsa_44();
+    } else if (pkeyType == EVP_PKEY_ML_DSA_65) {
         alg = EVP_pkey_ml_dsa_65();
     } else if (pkeyType == EVP_PKEY_ML_DSA_87) {
         alg = EVP_pkey_ml_dsa_87();
@@ -2878,6 +2880,55 @@ static jint NativeCrypto_ECDSA_verify(JNIEnv* env, jclass, jbyteArray data, jint
     return static_cast<jint>(result);
 }
 
+static jbyteArray NativeCrypto_MLDSA44_public_key_from_seed(JNIEnv* env, jclass,
+                                                            jbyteArray privateKeySeed) {
+    CHECK_ERROR_QUEUE_ON_RETURN;
+
+    ScopedByteArrayRO seedArray(env, privateKeySeed);
+    if (seedArray.get() == nullptr) {
+        JNI_TRACE("NativeCrypto_MLDSA44_public_key_from_seed => privateKeySeed == null");
+        return nullptr;
+    }
+
+    MLDSA44_private_key privateKey;
+    if (!MLDSA44_private_key_from_seed(
+                &privateKey, reinterpret_cast<const uint8_t*>(seedArray.get()), seedArray.size())) {
+        JNI_TRACE("MLDSA44_private_key_from_seed failed");
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "MLDSA44_private_key_from_seed");
+        return nullptr;
+    }
+
+    MLDSA44_public_key publicKey;
+    if (!MLDSA44_public_from_private(&publicKey, &privateKey)) {
+        JNI_TRACE("MLDSA44_public_from_private failed");
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "MLDSA44_public_from_private");
+        return nullptr;
+    }
+
+    ScopedLocalRef<jbyteArray> publicKeyRef(
+            env, env->NewByteArray(static_cast<jsize>(MLDSA44_PUBLIC_KEY_BYTES)));
+    if (publicKeyRef.get() == nullptr) {
+        return nullptr;
+    }
+
+    ScopedByteArrayRW publicKeyArray(env, publicKeyRef.get());
+    if (publicKeyArray.get() == nullptr) {
+        return nullptr;
+    }
+
+    CBB cbb;
+    size_t size;
+    if (!CBB_init_fixed(&cbb, reinterpret_cast<uint8_t*>(publicKeyArray.get()),
+                        MLDSA44_PUBLIC_KEY_BYTES) ||
+        !MLDSA44_marshal_public_key(&cbb, &publicKey) || !CBB_finish(&cbb, nullptr, &size) ||
+        size != MLDSA44_PUBLIC_KEY_BYTES) {
+        JNI_TRACE("Failed to serialize ML-DSA public key.");
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "MLDSA44_marshal_public_key");
+        return nullptr;
+    }
+    return publicKeyRef.release();
+}
+
 static jbyteArray NativeCrypto_MLDSA65_public_key_from_seed(JNIEnv* env, jclass,
                                                             jbyteArray privateKeySeed) {
     CHECK_ERROR_QUEUE_ON_RETURN;
@@ -3045,16 +3096,6 @@ static jbyteArray NativeCrypto_SLHDSA_SHA2_128S_sign(JNIEnv* env, jclass, jbyteA
         return nullptr;
     }
 
-    uint8_t result[SLHDSA_SHA2_128S_SIGNATURE_BYTES];
-    if (!SLHDSA_SHA2_128S_sign(result,
-                               reinterpret_cast<const unsigned char*>(privateKeyArray.get()),
-                               reinterpret_cast<const unsigned char*>(dataArray.get()), dataLen,
-                               /* context */ NULL, /* context_len */ 0)) {
-        JNI_TRACE("SLHDSA_SHA2_128S_sign failed");
-        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "SLHDSA_SHA2_128S_sign");
-        return nullptr;
-    }
-
     ScopedLocalRef<jbyteArray> resultRef(
             env, env->NewByteArray(static_cast<jsize>(SLHDSA_SHA2_128S_SIGNATURE_BYTES)));
     if (resultRef.get() == nullptr) {
@@ -3065,7 +3106,16 @@ static jbyteArray NativeCrypto_SLHDSA_SHA2_128S_sign(JNIEnv* env, jclass, jbyteA
     if (resultArray.get() == nullptr) {
         return nullptr;
     }
-    memcpy(resultArray.get(), result, SLHDSA_SHA2_128S_SIGNATURE_BYTES);
+
+    if (!SLHDSA_SHA2_128S_sign(reinterpret_cast<uint8_t*>(resultArray.get()),
+                               reinterpret_cast<const unsigned char*>(privateKeyArray.get()),
+                               reinterpret_cast<const unsigned char*>(dataArray.get()), dataLen,
+                               /* context */ NULL, /* context_len */ 0)) {
+        JNI_TRACE("SLHDSA_SHA2_128S_sign failed");
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "SLHDSA_SHA2_128S_sign");
+        return nullptr;
+    }
+
     return resultRef.release();
 }
 
@@ -3123,16 +3173,31 @@ static jboolean NativeCrypto_X25519(JNIEnv* env, jclass, jbyteArray outArray,
                   pubkeyArray);
         return JNI_FALSE;
     }
+    if (out.size() != 32) {
+        conscrypt::jniutil::throwException(env, "java/lang/IllegalArgumentException",
+                                           "Output array length != 32");
+        return JNI_FALSE;
+    }
 
     ScopedByteArrayRO privkey(env, privkeyArray);
     if (privkey.get() == nullptr) {
         JNI_TRACE("X25519(%p) => privkey == null", outArray);
         return JNI_FALSE;
     }
+    if (privkey.size() != 32) {
+        conscrypt::jniutil::throwException(env, "java/lang/IllegalArgumentException",
+                                           "Private key array length != 32");
+        return JNI_FALSE;
+    }
 
     ScopedByteArrayRO pubkey(env, pubkeyArray);
     if (pubkey.get() == nullptr) {
         JNI_TRACE("X25519(%p) => pubkey == null", outArray);
+        return JNI_FALSE;
+    }
+    if (pubkey.size() != 32) {
+        conscrypt::jniutil::throwException(env, "java/lang/IllegalArgumentException",
+                                           "Public key array length != 32");
         return JNI_FALSE;
     }
 
@@ -3560,11 +3625,11 @@ static jlong evpDigestSignVerifyInit(JNIEnv* env,
     }
     JNI_TRACE("%s(%p, %p, %p) <- ptr", jniName, mdCtx, md, pkey);
 
-    // Allow md to be null for ED25519, ML_DSA_65, and ML_DSA_87. See
+    // Allow md to be null for ED25519, ML_DSA_44, ML_DSA_65, and ML_DSA_87. See
     // https://github.com/google/boringssl/blob/main/include/openssl/evp.h
     int pkey_id = EVP_PKEY_id(pkey);
-    if (md == nullptr && (pkey_id != EVP_PKEY_ED25519 && pkey_id != EVP_PKEY_ML_DSA_65 &&
-                          pkey_id != EVP_PKEY_ML_DSA_87)) {
+    if (md == nullptr && (pkey_id != EVP_PKEY_ED25519 && pkey_id != EVP_PKEY_ML_DSA_44 &&
+                          pkey_id != EVP_PKEY_ML_DSA_65 && pkey_id != EVP_PKEY_ML_DSA_87)) {
         JNI_TRACE("ctx=%p %s => md == null", mdCtx, jniName);
         conscrypt::jniutil::throwNullPointerException(env, "md == null");
         return 0;
@@ -8380,15 +8445,6 @@ static enum ssl_select_cert_result_t select_certificate_cb(const SSL_CLIENT_HELL
     if (signatureAlgs == nullptr) {
         return ssl_select_cert_error;
     }
-    if (sigalgs_num > 0) {
-        ScopedIntArrayRW sigAlgsRW(env, signatureAlgs);
-        if (sigAlgsRW.get() == nullptr) {
-            return ssl_select_cert_error;
-        }
-        for (size_t i = 0; i < sigalgs_num; i++) {
-            sigAlgsRW[i] = sigalgs[i];
-        }
-    }
     {
         ScopedIntArrayRW sigAlgsRW(env, signatureAlgs);
         if (sigAlgsRW.get() == nullptr) {
@@ -12468,6 +12524,7 @@ static JNINativeMethod sNativeCryptoMethods[] = {
         CONSCRYPT_NATIVE_METHOD(ECDSA_size, "(" REF_EVP_PKEY ")I"),
         CONSCRYPT_NATIVE_METHOD(ECDSA_sign, "([BI[B" REF_EVP_PKEY ")I"),
         CONSCRYPT_NATIVE_METHOD(ECDSA_verify, "([BI[B" REF_EVP_PKEY ")I"),
+        CONSCRYPT_NATIVE_METHOD(MLDSA44_public_key_from_seed, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(MLDSA65_public_key_from_seed, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(MLDSA87_public_key_from_seed, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(SLHDSA_SHA2_128S_generate_key, "([B[B)V"),

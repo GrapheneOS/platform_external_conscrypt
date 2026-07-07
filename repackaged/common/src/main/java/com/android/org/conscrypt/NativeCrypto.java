@@ -262,6 +262,10 @@ public final class NativeCrypto {
     @FastNative
     static native int ECDSA_verify(byte[] data, int dataLen, byte[] sig, NativeRef.EVP_PKEY pkey);
 
+    // --- MLDSA44 --------------------------------------------------------------
+
+    @FastNative static native byte[] MLDSA44_public_key_from_seed(byte[] privateKeySeed);
+
     // --- MLDSA65 --------------------------------------------------------------
 
     @FastNative static native byte[] MLDSA65_public_key_from_seed(byte[] privateKeySeed);

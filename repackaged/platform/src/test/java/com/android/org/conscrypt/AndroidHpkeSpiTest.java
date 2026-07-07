@@ -33,6 +33,12 @@ public class AndroidHpkeSpiTest {
             new String[] {"DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_128_GCM",
                           "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_256_GCM",
                           "DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/CHACHA20POLY1305",
+                          "MLKEM_768/HKDF_SHA256/AES_128_GCM",
+                          "MLKEM_768/HKDF_SHA256/AES_256_GCM",
+                          "MLKEM_768/HKDF_SHA256/CHACHA20POLY1305",
+                          "MLKEM_1024/HKDF_SHA256/AES_128_GCM",
+                          "MLKEM_1024/HKDF_SHA256/AES_256_GCM",
+                          "MLKEM_1024/HKDF_SHA256/CHACHA20POLY1305",
                           "XWING/HKDF_SHA256/AES_128_GCM",
                           "XWING/HKDF_SHA256/AES_256_GCM",
                           "XWING/HKDF_SHA256/CHACHA20POLY1305"};

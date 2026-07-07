@@ -241,10 +241,12 @@ public class MlKemTest {
             assertEquals(keyPair.getPublic(), publicKey);
 
             assertEquals(keyPair.getPrivate(), keyFactory.translateKey(keyPair.getPrivate()));
-            assertEquals(keyPair.getPrivate(),
+            assertEquals(
+                    keyPair.getPrivate(),
                     keyFactory.translateKey(new TestPrivateKey(keyPair.getPrivate().getEncoded())));
             assertEquals(keyPair.getPublic(), keyFactory.translateKey(keyPair.getPublic()));
-            assertEquals(keyPair.getPublic(),
+            assertEquals(
+                    keyPair.getPublic(),
                     keyFactory.translateKey(new TestPublicKey(keyPair.getPublic().getEncoded())));
         }
 
@@ -305,10 +307,12 @@ public class MlKemTest {
             assertEquals(keyPair.getPublic(), publicKey);
 
             assertEquals(keyPair.getPrivate(), keyFactory.translateKey(keyPair.getPrivate()));
-            assertEquals(keyPair.getPrivate(),
+            assertEquals(
+                    keyPair.getPrivate(),
                     keyFactory.translateKey(new TestPrivateKey(keyPair.getPrivate().getEncoded())));
             assertEquals(keyPair.getPublic(), keyFactory.translateKey(keyPair.getPublic()));
-            assertEquals(keyPair.getPublic(),
+            assertEquals(
+                    keyPair.getPublic(),
                     keyFactory.translateKey(new TestPublicKey(keyPair.getPublic().getEncoded())));
         }
 
