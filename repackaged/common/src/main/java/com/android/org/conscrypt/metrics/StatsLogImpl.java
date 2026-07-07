@@ -209,17 +209,18 @@ public final class StatsLogImpl implements StatsLog {
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED,
                   CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_NO_LOG_LIST_AVAILABLE,
                   reason.getId(), store.getCompatVersion(), store.getMajorVersion(),
-                  store.getMinorVersion(), 0, 0, 0, getUid());
+                  store.getMinorVersion(), 0, 0, 0, getUid(), store.getTimestamp());
         } else if (store.getState() == LogStore.State.NON_COMPLIANT) {
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED,
                   CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED__RESULT__RESULT_FAIL_OPEN_LOG_LIST_NOT_COMPLIANT,
                   reason.getId(), store.getCompatVersion(), store.getMajorVersion(),
-                  store.getMinorVersion(), 0, 0, 0, getUid());
+                  store.getMinorVersion(), 0, 0, 0, getUid(), store.getTimestamp());
         } else if (store.getState() == LogStore.State.COMPLIANT) {
             int comp = policyComplianceToMetrics(result, compliance);
             write(CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED, comp, reason.getId(),
                   store.getCompatVersion(), store.getMajorVersion(), store.getMinorVersion(),
-                  result.numCertSCTs(), result.numOCSPSCTs(), result.numTlsSCTs(), getUid());
+                  result.numCertSCTs(), result.numOCSPSCTs(), result.numTlsSCTs(), getUid(),
+                  store.getTimestamp());
         }
     }
 
@@ -300,10 +301,11 @@ public final class StatsLogImpl implements StatsLog {
 
     private void write(int atomId, int verificationResult, int verificationReason,
                        int policyCompatVersion, int majorVersion, int minorVersion,
-                       int numEmbeddedScts, int numOcspScts, int numTlsScts, int uid) {
+                       int numEmbeddedScts, int numOcspScts, int numTlsScts, int uid,
+                       long logListTimestampMillis) {
         ConscryptStatsLog.write(atomId, verificationResult, verificationReason, policyCompatVersion,
                                 majorVersion, minorVersion, numEmbeddedScts, numOcspScts,
-                                numTlsScts, uid);
+                                numTlsScts, uid, logListTimestampMillis);
     }
 
     private void write(int atomId, int origin, int index, int uid) {
