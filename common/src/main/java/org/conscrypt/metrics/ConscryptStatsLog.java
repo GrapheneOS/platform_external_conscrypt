@@ -62,7 +62,7 @@ public final class ConscryptStatsLog {
 
     /**
      * CertificateTransparencyVerificationReported certificate_transparency_verification_reported<br>
-     * Usage: StatsLog.write(StatsLog.CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED, int result, int reason, int policy_compatibility_version, int major_version, int minor_version, int num_cert_scts, int num_ocsp_scts, int num_tls_scts);<br>
+     * Usage: StatsLog.write(StatsLog.CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED, int result, int reason, int policy_compatibility_version, int major_version, int minor_version, int num_cert_scts, int num_ocsp_scts, int num_tls_scts, int uid, long timestamp_millis);<br>
      */
     public static final int CERTIFICATE_TRANSPARENCY_VERIFICATION_REPORTED = 989;
 
@@ -320,7 +320,7 @@ public final class ConscryptStatsLog {
         ReflexiveStatsLog.write(builder.build());
     }
 
-    public static void write(int code, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9) {
+    public static void write(int code, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, long arg10) {
         final ReflexiveStatsEvent.Builder builder = ReflexiveStatsEvent.newBuilder();
         builder.setAtomId(code);
         builder.writeInt(arg1);
@@ -332,6 +332,7 @@ public final class ConscryptStatsLog {
         builder.writeInt(arg7);
         builder.writeInt(arg8);
         builder.writeInt(arg9);
+        builder.writeLong(arg10);
 
         builder.usePooledBuffer();
         ReflexiveStatsLog.write(builder.build());
