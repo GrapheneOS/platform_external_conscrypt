@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.nio.ByteBuffer;
 
 @RunWith(JUnit4.class)
 public class SSLUtilsTest {
@@ -191,6 +192,19 @@ public class SSLUtilsTest {
                            NativeConstants.SSL_SIGN_RSA_PKCS1_SHA1,
                            NativeConstants.SSL_SIGN_ECDSA_SECP521R1_SHA512}));
         assertEquals(Arrays.asList("EC", "RSA"), keyTypes);
+    }
+
+    @Test
+    public void testGetEncryptedPacketLength_oversized() {
+        ByteBuffer buffer = ByteBuffer.allocate(5);
+        buffer.put((byte) 23); // SSL3_RT_APPLICATION_DATA
+        buffer.put((byte) 3);  // majorVersion
+        buffer.put((byte) 3);  // minorVersion
+        buffer.putShort((short) (NativeConstants.SSL3_RT_MAX_PACKET_SIZE
+                - NativeConstants.SSL3_RT_HEADER_LENGTH + 1));
+        buffer.flip();
+
+        assertEquals(-1, SSLUtils.getEncryptedPacketLength(new ByteBuffer[] {buffer}, 0));
     }
 
     @Test
