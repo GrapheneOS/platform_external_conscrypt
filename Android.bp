@@ -391,6 +391,7 @@ java_library {
         // dependencies.
         android: {
             required: [
+                "boringssl_self_test",
                 "prng_seeder",
             ],
         },
@@ -681,11 +682,7 @@ platform_compat_config {
     name: "framework-conscrypt-nsc-compat-config",
     src: ":framework-conscrypt-nsc",
 
-    // Disable when NSC implementation in Conscrypt is not active.
-    enabled: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-        true: true,
-        default: false,
-    }),
+    enabled: true,
 }
 
 // Platform conscrypt crypto JNI library

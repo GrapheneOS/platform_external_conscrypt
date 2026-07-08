@@ -29,10 +29,7 @@ android_test {
     name: "ConscryptNetworkSecurityConfigTests",
     test_suites: ["general-tests"],
 
-    srcs: select(release_flag("RELEASE_CONSCRYPT_NSC"), {
-        true: ["src/**/*.java"],
-        default: [],
-    }),
+    srcs: ["src/**/*.java"],
     certificate: "platform",
     sdk_version: "core_platform",
 
