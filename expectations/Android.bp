@@ -28,3 +28,10 @@ java_library {
         "skippedCtsTest.txt",
     ],
 }
+
+java_library {
+    name: "conscrypt-skippedCtsTest-manual-base-jar",
+    host_supported: true,
+    java_resources: ["skippedCtsTest_manual_base.txt"],
+    sdk_version: "core_current",
+}
