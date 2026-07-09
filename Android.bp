@@ -924,6 +924,7 @@ java_test {
         "bouncycastle-unbundled",
         "bouncycastle-bcpkix-unbundled",
         "bouncycastle-ocsp-unbundled",
+        "conscrypt-expectations-jar",
         "flag-junit",
         "networksecurity-aconfig-flags-lib",
     ],
