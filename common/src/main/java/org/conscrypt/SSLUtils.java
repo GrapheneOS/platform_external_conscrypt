@@ -559,8 +559,8 @@ final class SSLUtils {
 
         // SSLv3 or TLS
         int packetLength = unsignedShort(buffer.getShort(pos + 3)) + SSL3_RT_HEADER_LENGTH;
-        if (packetLength <= SSL3_RT_HEADER_LENGTH) {
-            // Neither SSLv3 or TLSv1 (i.e. SSLv2 or bad data)
+        if (packetLength <= SSL3_RT_HEADER_LENGTH || packetLength > SSL3_RT_MAX_PACKET_SIZE) {
+            // Neither SSLv3 or TLSv1 (i.e. SSLv2 or bad data) or oversized packet
             return -1;
         }
         return packetLength;

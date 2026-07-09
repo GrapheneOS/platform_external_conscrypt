@@ -79,6 +79,7 @@ import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.ManagerFactoryParameters;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
+import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLProtocolException;
@@ -918,6 +919,34 @@ public class SSLSocketTest {
         server.close();
         underlying.close();
         listening.close();
+    }
+
+    @Test
+    public void test_SSLSocket_oversizedTlsRecordHeader_throwsSSLException() throws Exception {
+        try (ServerSocket listening = new ServerSocket(0)) {
+            Future<Void> serverTask = executor.submit(() -> {
+                try (Socket server = listening.accept()) {
+                    byte[] headerAndPayload = new byte[16709];
+                    headerAndPayload[0] = 0x16; // SSL3_RT_HANDSHAKE
+                    headerAndPayload[1] = 0x03; // TLS 1.2 major
+                    headerAndPayload[2] = 0x03; // TLS 1.2 minor
+                    headerAndPayload[3] = (byte) 0xFF; // length high byte (0xFFFF = 65535)
+                    headerAndPayload[4] = (byte) 0xFF; // length low byte
+                    server.getOutputStream().write(headerAndPayload);
+                    server.getOutputStream().flush();
+                    Thread.sleep(500);
+                }
+                return null;
+            });
+
+            SSLSocketFactory sf = (SSLSocketFactory) SSLSocketFactory.getDefault();
+            try (SSLSocket client = (SSLSocket) sf.createSocket(
+                    listening.getInetAddress(), listening.getLocalPort())) {
+                assertThrows(SSLException.class, client::startHandshake);
+            } finally {
+                serverTask.get(5, TimeUnit.SECONDS);
+            }
+        }
     }
 
     @Test
