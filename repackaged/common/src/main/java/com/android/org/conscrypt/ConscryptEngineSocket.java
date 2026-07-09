@@ -936,6 +936,9 @@ class ConscryptEngineSocket extends OpenSSLSocketImpl implements SSLParametersIm
 
                 switch (engineResult.getStatus()) {
                     case BUFFER_UNDERFLOW: {
+                        if (fromSocket.position() == fromSocket.capacity()) {
+                            throw new SSLException("Encrypted packet exceeds buffer capacity");
+                        }
                         if (engineResult.bytesProduced() == 0) {
                             // Need to read more data from the socket.
                             break;

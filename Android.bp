@@ -921,6 +921,7 @@ java_test {
         "bouncycastle-unbundled",
         "bouncycastle-bcpkix-unbundled",
         "bouncycastle-ocsp-unbundled",
+        "conscrypt-expectations-jar",
         "flag-junit",
         "networksecurity-aconfig-flags-lib",
     ],
@@ -941,6 +942,17 @@ java_test {
         },
     },
     java_version: "1.8",
+}
+
+java_genrule {
+    name: "conscrypt-non-cts-tests-txt",
+    srcs: [
+        ":conscrypt-skippedCtsTest-manual-base-jar",
+        ":conscrypt-tests{.jar}",
+    ],
+    tools: ["non-cts-json-generator"],
+    out: ["conscrypt-non-cts-tests.txt"],
+    cmd: "$(location non-cts-json-generator) $(in) > $(out)",
 }
 
 // Conscrypt private tests. These tests relies on private APIs. Prefer adding

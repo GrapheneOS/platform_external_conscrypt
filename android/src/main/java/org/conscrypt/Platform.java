@@ -266,6 +266,16 @@ final public class Platform {
         }
     }
 
+    public static void setSSLParameters(SSLParameters params, SSLParametersImpl impl) {
+        try {
+            setSSLParametersOnImpl(params, impl);
+    } catch (NoSuchMethodException | IllegalAccessException ignored) {
+      // Ignored
+    } catch (InvocationTargetException e) {
+            throw new RuntimeException(e.getCause());
+        }
+    }
+
     public static void setSSLParameters(SSLParameters params, SSLParametersImpl impl,
                                         AbstractConscryptSocket socket) {
         try {
@@ -341,6 +351,16 @@ final public class Platform {
         } catch (NoSuchMethodException | IllegalArgumentException | IllegalAccessException
                  | InvocationTargetException e) {
             // Do nothing.
+        }
+    }
+
+    public static void getSSLParameters(SSLParameters params, SSLParametersImpl impl) {
+        try {
+            getSSLParametersFromImpl(params, impl);
+    } catch (NoSuchMethodException | IllegalAccessException ignored) {
+      // Ignored
+    } catch (InvocationTargetException e) {
+            throw new RuntimeException(e.getCause());
         }
     }
 
