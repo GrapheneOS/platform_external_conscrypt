@@ -246,6 +246,9 @@ final class SSLParametersImpl implements Cloneable {
         this.echConfigList =
                 (sslParams.echConfigList == null) ? null : sslParams.echConfigList.clone();
         this.useSni = sslParams.useSni;
+        this.namedGroups = (sslParams.namedGroups == null) ? null : sslParams.namedGroups.clone();
+        this.sniMatchers = (sslParams.sniMatchers == null) ? null : new ArrayList<>(sslParams.sniMatchers);
+        this.algorithmConstraints = sslParams.algorithmConstraints;
     }
 
     /**

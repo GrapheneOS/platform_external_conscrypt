@@ -80,6 +80,21 @@ The above cipher suites are supported, but not enabled by default.  TLS 1.3
 cipher suites cannot be customized, so there are no cipher suites that are
 supported but not enabled.
 
+### Supported Named Groups
+
+These can be set with `SSLParameters::setNamedGroups` or by setting the system
+property `jdk.tls.namedGroups`.
+
+* `X25519`
+* `P-256` (`secp256r1`)
+* `P-384` (`secp384r1`)
+* `P-521` (`secp521r1`)
+* `X25519MLKEM768`
+* `X25519Kyber768Draft00`
+* `MLKEM1024`
+
+`X25519`, `P-256` and `P-384` are enabled by default.
+
 ## Cryptography
 
 ### Cipher
@@ -163,6 +178,19 @@ Conscrypt's EC AlgorithmParameters implementation only supports named curves.
 ### KeyFactory
 * `EC`
 * `RSA`
+* `XDH`
+* `X25519`
+* `EdDSA`
+* `Ed25519`
+* `ML-DSA`
+* `ML-DSA-44`
+* `ML-DSA-65`
+* `ML-DSA-87`
+* `SLH-DSA-SHA2-128S`
+* `ML-KEM`
+* `ML-KEM-768`
+* `ML-KEM-1024`
+* `XWING`
 
 ### KeyGenerator
 * `AES`
@@ -179,6 +207,19 @@ Conscrypt's EC AlgorithmParameters implementation only supports named curves.
 ### KeyPairGenerator
 * `EC`
 * `RSA`
+* `XDH`
+* `X25519`
+* `EdDSA`
+* `Ed25519`
+* `ML-DSA`
+* `ML-DSA-44`
+* `ML-DSA-65`
+* `ML-DSA-87`
+* `SLH-DSA-SHA2-128S`
+* `ML-KEM`
+* `ML-KEM-768`
+* `ML-KEM-1024`
+* `XWING`
 
 ### Mac
 * `HmacMD5`
@@ -221,15 +262,19 @@ Conscrypt's EC AlgorithmParameters implementation only supports named curves.
 * `SHA512withRSA`
 * `SHA512withECDSA`
 * `SHA512withRSA/PSS`
+* `EdDSA`
+* `Ed25519`
+* `ML-DSA`
+* `ML-DSA-44`
+* `ML-DSA-65`
+* `ML-DSA-87`
+* `SLH-DSA-SHA2-128S`
 
-### Elliptic Curves
+### ECDSA Elliptic Curves
 
-Conscrypt supports the following curves in EC crypto operations (such as ECDSA signatures) and TLS:
+Conscrypt supports the following curves in ECDSA signatures:
 
-| Curve | EC Crypto |  TLS  |
-| ----- | :-------: | :---: |
-| secp224r1 | X |   |
-| prime256v1<br/>(aka secp256r1) | X | X |
-| secp384r1 | X | X |
-| secp521r1 | X |   |
-| x25519 |   | X |
+* `secp224r1`
+* `secp256r1` (`prime256v1`)
+* `secp384r1`
+* `secp521r1`

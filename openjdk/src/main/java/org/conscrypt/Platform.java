@@ -259,6 +259,16 @@ final public class Platform {
         // TODO: figure this out on the RI
     }
 
+    public static void setSSLParameters(SSLParameters params, SSLParametersImpl impl) {
+        if (JAVA_VERSION >= 9) {
+            Java9PlatformUtil.setSSLParameters(params, impl);
+        } else if (JAVA_VERSION >= 8) {
+            Java8PlatformUtil.setSSLParameters(params, impl);
+        } else {
+            impl.setEndpointIdentificationAlgorithm(params.getEndpointIdentificationAlgorithm());
+        }
+    }
+
     static void setSSLParameters(SSLParameters params, SSLParametersImpl impl,
                                  AbstractConscryptSocket socket) {
         if (JAVA_VERSION >= 9) {
@@ -267,6 +277,16 @@ final public class Platform {
             Java8PlatformUtil.setSSLParameters(params, impl, socket);
         } else {
             impl.setEndpointIdentificationAlgorithm(params.getEndpointIdentificationAlgorithm());
+        }
+    }
+
+    public static void getSSLParameters(SSLParameters params, SSLParametersImpl impl) {
+        if (JAVA_VERSION >= 9) {
+            Java9PlatformUtil.getSSLParameters(params, impl);
+        } else if (JAVA_VERSION >= 8) {
+            Java8PlatformUtil.getSSLParameters(params, impl);
+        } else {
+            params.setEndpointIdentificationAlgorithm(impl.getEndpointIdentificationAlgorithm());
         }
     }
 
@@ -735,16 +755,28 @@ final public class Platform {
         return true;
     }
 
-    private static boolean isAndroid() {
-        boolean android;
+    /** {@return the Android SDK int if this is an Android platform, or 0 if it is not} */
+    private static int androidSdkInt() {
+        boolean isAndroid = false;
         try {
             Class.forName("android.app.Application", false, getSystemClassLoader());
-            android = true;
+            isAndroid = true;
         } catch (Throwable ignored) {
             // Failed to load the class uniquely available in Android.
-            android = false;
+            isAndroid = false;
         }
-        return android;
+        if (!isAndroid) {
+            return 0;
+        }
+        int sdkInt = 1;
+        try {
+            Class<?> versionClass =
+                    Class.forName("android.os.Build$VERSION", false, getSystemClassLoader());
+            sdkInt = versionClass.getField("SDK_INT").getInt(null);
+        } catch (ReflectiveOperationException | UnsatisfiedLinkError ignored) {
+            // Ignored
+        }
+        return sdkInt;
     }
 
     static int javaVersion() {
@@ -754,8 +786,9 @@ final public class Platform {
     private static int javaVersion0() {
         final int majorVersion;
 
-        if (isAndroid()) {
-            majorVersion = 6;
+        int androidSdkInt = androidSdkInt();
+        if (androidSdkInt != 0) {
+            majorVersion = androidSdkInt >= 24 ? 8 : 7;
         } else {
             majorVersion = majorVersionFromJavaSpecificationVersion();
         }
