@@ -4,6 +4,9 @@
       "name": "CtsLibcoreTestCases",
       "options": [
         {
+          "instrumentation-arg": "core-test-mode:=presubmit"
+        },
+        {
           "include-filter": "libcore.java.security"
         },
         {
@@ -17,6 +20,9 @@
     {
       "name": "CtsConscryptTestCases",
       "options": [
+        {
+          "instrumentation-arg": "core-test-mode:=presubmit"
+        },
         {
           "include-filter": "com.android.org.conscrypt"
         },
