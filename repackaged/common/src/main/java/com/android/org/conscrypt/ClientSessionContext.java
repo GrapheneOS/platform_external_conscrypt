@@ -28,6 +28,7 @@ import javax.net.ssl.SSLContext;
  * Caches client sessions. Indexes by host and port. Users are typically
  * looking to reuse any session for a given host and port.
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
@@ -55,6 +56,7 @@ public final class ClientSessionContext extends AbstractSessionContext {
      * Conscrypt#setClientSessionCache(SSLContext, SSLClientSessionCache)}.
      */
     @android.compat.annotation.UnsupportedAppUsage
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public void setPersistentCache(SSLClientSessionCache persistentCache) {
         this.persistentCache = persistentCache;

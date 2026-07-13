@@ -84,6 +84,7 @@ import javax.security.auth.x500.X500Principal;
  * gid and that it is world readable but only writable by the system
  * user.
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
@@ -94,6 +95,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
     public static final boolean isSystem(String alias) {
         return alias.startsWith(PREFIX_SYSTEM);
     }
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public static final boolean isUser(String alias) {
         return alias.startsWith(PREFIX_USER);
@@ -148,6 +150,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         }
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public static void setDefaultUserDirectory(File root) {
         PreloadHolder.defaultCaCertsAddedDir = new File(root, "cacerts-added");
@@ -159,6 +162,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
     private final File deletedDir;
 
     @android.compat.annotation.UnsupportedAppUsage
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustedCertificateStore() {
         this(PreloadHolder.defaultCaCertsSystemDir, PreloadHolder.defaultCaCertsAddedDir,
@@ -175,11 +179,13 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         this.deletedDir = deletedDir;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public Certificate getCertificate(String alias) {
         return getCertificate(alias, false);
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public Certificate getCertificate(String alias, boolean includeDeletedSystem) {
         File file = fileForAlias(alias);
@@ -257,6 +263,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         return getCertificateFile(deletedDir, x).exists();
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @SuppressWarnings("JdkObsolete") // Used in public API TrustedCertificateKeyStoreSpi
     public Date getCreationDate(String alias) {
@@ -276,6 +283,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         return new Date(time);
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public Set<String> aliases() {
         Set<String> result = new HashSet<String>();
@@ -284,6 +292,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         return result;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public Set<String> userAliases() {
         Set<String> result = new HashSet<String>();
@@ -304,6 +313,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         }
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public Set<String> allSystemAliases() {
         Set<String> result = new HashSet<String>();
@@ -320,6 +330,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         return result;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public boolean containsAlias(String alias) {
         return containsAlias(alias, false);
@@ -329,11 +340,13 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         return getCertificate(alias, includeDeletedSystem) != null;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public String getCertificateAlias(Certificate c) {
         return getCertificateAlias(c, false);
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public String getCertificateAlias(Certificate c, boolean includeDeletedSystem) {
         if (c == null || !(c instanceof X509Certificate)) {
@@ -358,6 +371,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      * Returns true to indicate that the certificate was added by the
      * user, false otherwise.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public boolean isUserAddedCertificate(X509Certificate cert) {
         return getCertificateFile(addedDir, cert).exists();
@@ -371,6 +385,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      *
      * @VisibleForTesting
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public File getCertificateFile(File dir, final X509Certificate x) {
         // compare X509Certificate.getEncoded values
@@ -392,6 +407,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      * with other differences (for example when switching signature
      * from md2WithRSAEncryption to SHA1withRSA)
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public X509Certificate getTrustAnchor(final X509Certificate c) {
@@ -420,6 +436,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      * TrustManagerImpl} to locate the CA certificate that signed the
      * provided {@code X509Certificate}.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public X509Certificate findIssuer(final X509Certificate c) {
         // match on verified issuer of Certificate
@@ -446,6 +463,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
         return null;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public Set<X509Certificate> findAllIssuers(final X509Certificate c) {
@@ -528,6 +546,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      *             certificates
      */
     @android.compat.annotation.UnsupportedAppUsage
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> getCertificateChain(X509Certificate leaf)
             throws CertificateException {
@@ -626,6 +645,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      * silently ignores the certificate if it already exists in the
      * store.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public void installCertificate(X509Certificate cert) throws IOException, CertificateException {
         if (cert == null) {
@@ -662,6 +682,7 @@ public class TrustedCertificateStore implements ConscryptCertStore {
      * only. Instead, this is used by the {@code KeyChainService} to
      * delete CA certificates.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public void deleteCertificateEntry(String alias) throws IOException, CertificateException {
         if (alias == null) {

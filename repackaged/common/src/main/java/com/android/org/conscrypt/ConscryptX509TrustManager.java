@@ -30,6 +30,7 @@ import java.util.List;
  * These methods can be called by the Android framework. Extend
  * X509TrustManagerExtensions if these need to be visible to apps.
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
@@ -44,6 +45,7 @@ public interface ConscryptX509TrustManager {
      * @throws CertificateException if the chain does not verify correctly.
      * @return the properly ordered chain used for verification as a list of X509Certificates.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, String authType,
                                                     String hostname) throws CertificateException;
@@ -63,6 +65,7 @@ public interface ConscryptX509TrustManager {
      * @throws CertificateException if the chain does not verify correctly.
      * @return the properly ordered chain used for verification as a list of X509Certificates.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, byte[] ocspData,
                                                     byte[] tlsSctData, String authType,
@@ -71,8 +74,8 @@ public interface ConscryptX509TrustManager {
     /**
      * Retrieve the ConscryptNetworkSecurityPolicy attached to this TrustManager.
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
+    @android.annotation.FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     default public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
         return null;
@@ -81,8 +84,8 @@ public interface ConscryptX509TrustManager {
     /**
      * Attach a ConscryptNetworkSecurityPolicy to this TrustManager.
      */
-    @android.annotation.
-    FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
+    @android.annotation.FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_DYNAMIC_NETWORK_SECURITY_POLICY)
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     default public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {}
 }
