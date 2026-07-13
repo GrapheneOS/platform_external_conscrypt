@@ -25,6 +25,7 @@ import java.util.Set;
  * TrustManagerImpl.  This is primarily implemented by the cert store on the
  * Android platform.
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal

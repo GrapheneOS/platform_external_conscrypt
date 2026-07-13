@@ -30,6 +30,7 @@ import javax.net.ssl.SSLSession;
  * session data is dependent upon the caller's implementation and is opaque to
  * the {@code SSLClientSessionCache} implementation.
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 public interface SSLClientSessionCache {

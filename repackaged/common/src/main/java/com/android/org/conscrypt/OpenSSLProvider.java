@@ -31,8 +31,9 @@ import java.security.Provider;
  * algorithms</a></li>
  * </ul>
  */
-@libcore.api.IntraCoreApi
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+@libcore.api.IntraCoreApi
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 public final class OpenSSLProvider extends Provider {
@@ -79,8 +80,9 @@ public final class OpenSSLProvider extends Provider {
     private static final String SIGNATURE_KEY_FORMATS = "PKCS#8|X.509";
 
     @android.compat.annotation.UnsupportedAppUsage
-    @libcore.api.IntraCoreApi
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
+    @libcore.api.IntraCoreApi
     public OpenSSLProvider() {
         this(Platform.getDefaultProviderName());
     }
@@ -607,8 +609,9 @@ public final class OpenSSLProvider extends Provider {
         put("Alg.Alias.CertificateFactory.X.509", "X509");
 
         /* === HPKE === */
-        String baseClass = classExists("android.crypto.hpke.HpkeSpi") ? PREFIX + "AndroidHpkeSpi"
-                                                                      : PREFIX + "HpkeImpl";
+        String baseClass = classExists("android.crypto.hpke.HpkeSpi")
+                ? PREFIX + "AndroidHpkeSpi"
+                : PREFIX + "HpkeImpl";
 
         put("ConscryptHpke.DHKEM_X25519_HKDF_SHA256/HKDF_SHA256/AES_128_GCM",
             baseClass + "$X25519_AES_128");

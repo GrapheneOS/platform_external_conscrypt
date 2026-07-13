@@ -82,6 +82,7 @@ import javax.net.ssl.X509ExtendedTrustManager;
  * @see javax.net.ssl.X509ExtendedTrustManager
  * @see com.android.org.conscrypt.ConscryptX509TrustManager
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
@@ -162,6 +163,7 @@ public final class TrustManagerImpl
      * Creates X509TrustManager based on a keystore
      */
     @android.compat.annotation.UnsupportedAppUsage
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustManagerImpl(KeyStore keyStore) {
         this(keyStore, null);
@@ -174,6 +176,7 @@ public final class TrustManagerImpl
         this(keyStore, manager, null);
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustManagerImpl(KeyStore keyStore, CertPinManager manager,
                             ConscryptCertStore certStore) {
@@ -225,17 +228,17 @@ public final class TrustManagerImpl
         });
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
-    public void
-    setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
+    public void setNetworkSecurityPolicy(ConscryptNetworkSecurityPolicy policy) {
         this.policy = policy;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
-    public ConscryptNetworkSecurityPolicy
-    getNetworkSecurityPolicy() {
+    public ConscryptNetworkSecurityPolicy getNetworkSecurityPolicy() {
         return policy;
     }
 
@@ -273,6 +276,7 @@ public final class TrustManagerImpl
         return trustAnchors;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public void checkClientTrusted(X509Certificate[] chain, String authType)
@@ -298,6 +302,7 @@ public final class TrustManagerImpl
         return session;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public void checkClientTrusted(X509Certificate[] chain, String authType, Socket socket)
@@ -312,6 +317,7 @@ public final class TrustManagerImpl
         checkTrusted(chain, authType, session, parameters, true /* client auth */);
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public void checkClientTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
@@ -333,6 +339,7 @@ public final class TrustManagerImpl
      * For backward compatibility with older Android API that used String for the hostname only.
      */
     @android.compat.annotation.UnsupportedAppUsage
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
     public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, String authType,
@@ -345,13 +352,13 @@ public final class TrustManagerImpl
      * For compatibility with network stacks that cannot provide an SSLSession nor a
      * Socket (e.g., Cronet).
      */
-    @android.annotation.FlaggedApi(com.android.org.conscrypt.flags.Flags
-                                           .FLAG_CERTIFICATE_TRANSPARENCY_CHECKSERVERTRUSTED_API)
+    @android.annotation.FlaggedApi(com.android.org.conscrypt.flags.Flags.FLAG_CERTIFICATE_TRANSPARENCY_CHECKSERVERTRUSTED_API)
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @Override
-    public List<X509Certificate>
-    checkServerTrusted(X509Certificate[] chain, byte[] ocspData, byte[] tlsSctData, String authType,
-                       String hostname) throws CertificateException {
+    public List<X509Certificate> checkServerTrusted(X509Certificate[] chain, byte[] ocspData,
+                                                    byte[] tlsSctData, String authType,
+                                                    String hostname) throws CertificateException {
         return checkTrusted(chain, ocspData, tlsSctData, authType, hostname, false);
     }
 
@@ -360,6 +367,7 @@ public final class TrustManagerImpl
      * <p>
      * Throws {@link CertificateException} when no trusted chain can be found from {@code certs}.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> getTrustedChainForServer(X509Certificate[] certs, String authType,
                                                           Socket socket)
@@ -379,6 +387,7 @@ public final class TrustManagerImpl
      * <p>
      * Throws {@link CertificateException} when no trusted chain can be found from {@code certs}.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public List<X509Certificate> getTrustedChainForServer(X509Certificate[] certs, String authType,
                                                           SSLEngine engine)
@@ -415,6 +424,7 @@ public final class TrustManagerImpl
         return checkTrusted(chain, authType, session, null, false /* client auth */);
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public void handleTrustStorageUpdate() {
         if (acceptedIssuers == null) {
