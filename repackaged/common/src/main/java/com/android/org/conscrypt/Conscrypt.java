@@ -47,6 +47,7 @@ import javax.net.ssl.X509TrustManager;
 /**
  * Core API for creating and configuring all Conscrypt types.
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @SuppressWarnings("unused")
@@ -111,12 +112,9 @@ public final class Conscrypt {
             if (stream != null) {
                 Properties props = new Properties();
                 props.load(stream);
-                major = Integer.parseInt(
-                        props.getProperty("com.android.org.conscrypt.version.major", "-1"));
-                minor = Integer.parseInt(
-                        props.getProperty("com.android.org.conscrypt.version.minor", "-1"));
-                patch = Integer.parseInt(
-                        props.getProperty("com.android.org.conscrypt.version.patch", "-1"));
+                major = Integer.parseInt(props.getProperty("com.android.org.conscrypt.version.major", "-1"));
+                minor = Integer.parseInt(props.getProperty("com.android.org.conscrypt.version.minor", "-1"));
+                patch = Integer.parseInt(props.getProperty("com.android.org.conscrypt.version.patch", "-1"));
             }
         } catch (IOException e) {
             // TODO(prb): This should probably be fatal or have some fallback behaviour
@@ -252,6 +250,7 @@ public final class Conscrypt {
     /**
      * Gets the default X.509 trust manager.
      */
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     @ExperimentalApi
     public static X509TrustManager getDefaultX509TrustManager() throws KeyManagementException {

@@ -36,6 +36,7 @@ import javax.security.auth.x500.X500Principal;
  * Indexes {@code TrustAnchor} instances so they can be found in O(1)
  * time instead of O(N).
  */
+@android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
 @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
@@ -43,6 +44,7 @@ public final class TrustedCertificateIndex {
     private final Map<X500Principal, List<TrustAnchor>> subjectToTrustAnchors =
             new HashMap<X500Principal, List<TrustAnchor>>();
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustedCertificateIndex() {}
 
@@ -56,6 +58,7 @@ public final class TrustedCertificateIndex {
         }
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustAnchor index(X509Certificate cert) {
         TrustAnchor anchor = new TrustAnchor(cert, null);
@@ -104,6 +107,7 @@ public final class TrustedCertificateIndex {
         }
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustAnchor findByIssuerAndSignature(X509Certificate cert) {
         X500Principal issuer = cert.getIssuerX500Principal();
@@ -132,6 +136,7 @@ public final class TrustedCertificateIndex {
         return null;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public TrustAnchor findBySubjectAndPublicKey(X509Certificate cert) {
         X500Principal subject = cert.getSubjectX500Principal();
@@ -178,6 +183,7 @@ public final class TrustedCertificateIndex {
         return null;
     }
 
+    @android.annotation.SystemApi(client = android.annotation.SystemApi.Client.MODULE_LIBRARIES)
     @libcore.api.CorePlatformApi(status = libcore.api.CorePlatformApi.Status.STABLE)
     public Set<TrustAnchor> findAllByIssuerAndSignature(X509Certificate cert) {
         X500Principal issuer = cert.getIssuerX500Principal();
