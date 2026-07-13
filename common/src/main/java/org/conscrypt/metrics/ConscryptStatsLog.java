@@ -320,6 +320,7 @@ public final class ConscryptStatsLog {
         ReflexiveStatsLog.write(builder.build());
     }
 
+    @SuppressWarnings("NewApi")
     public static void write(int code, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9, long arg10) {
         final ReflexiveStatsEvent.Builder builder = ReflexiveStatsEvent.newBuilder();
         builder.setAtomId(code);
