@@ -78,9 +78,7 @@ public class ManifestConfigSource implements ConfigSource {
             if (mConfigSource != null) {
                 return mConfigSource;
             }
-            int configResource = (android.security.Flags.conscryptNetworkSecurityConfig())
-                    ? mApplicationInfo.getNetworkSecurityConfigResourceId()
-                    : 0;
+            int configResource = mApplicationInfo.getNetworkSecurityConfigResourceId();
             ConfigSource source;
             if (configResource != 0) {
                 boolean debugBuild =
