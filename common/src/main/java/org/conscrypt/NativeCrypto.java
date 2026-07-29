@@ -1342,10 +1342,6 @@ public final class NativeCrypto {
 
     @FastNative static native String SSL_get_servername(long ssl, NativeSsl ssl_holder);
 
-    static native void SSL_do_handshake(long ssl, NativeSsl ssl_holder, FileDescriptor fd,
-                                        SSLHandshakeCallbacks shc, int timeoutMillis)
-            throws SSLException, SocketTimeoutException, CertificateException;
-
     @FastNative public static native String SSL_get_current_cipher(long ssl, NativeSsl ssl_holder);
 
     @FastNative public static native String SSL_get_version(long ssl, NativeSsl ssl_holder);
@@ -1357,24 +1353,7 @@ public final class NativeCrypto {
     /** Returns the peer certificate chain. */
     @FastNative static native byte[][] SSL_get0_peer_certificates(long ssl, NativeSsl ssl_holder);
 
-    /**
-     * Reads with the native SSL_read function from the encrypted data stream
-     *
-     * @return -1 if error or the end of the stream is reached.
-     */
-    static native int SSL_read(long ssl, NativeSsl ssl_holder, FileDescriptor fd,
-                               SSLHandshakeCallbacks shc, byte[] b, int off, int len,
-                               int readTimeoutMillis) throws IOException;
-
-    /** Writes with the native SSL_write function to the encrypted data stream. */
-    static native void SSL_write(long ssl, NativeSsl ssl_holder, FileDescriptor fd,
-                                 SSLHandshakeCallbacks shc, byte[] b, int off, int len,
-                                 int writeTimeoutMillis) throws IOException;
-
     @FastNative static native void SSL_interrupt(long ssl, NativeSsl ssl_holder);
-
-    static native void SSL_shutdown(long ssl, NativeSsl ssl_holder, FileDescriptor fd,
-                                    SSLHandshakeCallbacks shc) throws IOException;
 
     @FastNative static native int SSL_get_shutdown(long ssl, NativeSsl ssl_holder);
 

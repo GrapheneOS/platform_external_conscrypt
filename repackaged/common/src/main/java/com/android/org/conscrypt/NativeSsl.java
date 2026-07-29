@@ -490,54 +490,10 @@ final class NativeSsl {
         return keyTypes;
     }
 
-    // TODO(nathanmittler): Remove once after we switch to the engine socket.
-    void doHandshake(FileDescriptor fd, int timeoutMillis)
-            throws CertificateException, IOException {
-        lock.readLock().lock();
-        try {
-            if (isClosed() || fd == null || !fd.valid()) {
-                throw new SocketException("Socket is closed");
-            }
-            NativeCrypto.SSL_do_handshake(ssl, this, fd, handshakeCallbacks, timeoutMillis);
-        } finally {
-            lock.readLock().unlock();
-        }
-    }
-
     int doHandshake() throws IOException {
         lock.readLock().lock();
         try {
             return NativeCrypto.ENGINE_SSL_do_handshake(ssl, this, handshakeCallbacks);
-        } finally {
-            lock.readLock().unlock();
-        }
-    }
-
-    // TODO(nathanmittler): Remove once after we switch to the engine socket.
-    int read(FileDescriptor fd, byte[] buf, int offset, int len, int timeoutMillis)
-            throws IOException {
-        lock.readLock().lock();
-        try {
-            if (isClosed() || fd == null || !fd.valid()) {
-                throw new SocketException("Socket is closed");
-            }
-            return NativeCrypto.SSL_read(ssl, this, fd, handshakeCallbacks, buf, offset, len,
-                                         timeoutMillis);
-        } finally {
-            lock.readLock().unlock();
-        }
-    }
-
-    // TODO(nathanmittler): Remove once after we switch to the engine socket.
-    void write(FileDescriptor fd, byte[] buf, int offset, int len, int timeoutMillis)
-            throws IOException {
-        lock.readLock().lock();
-        try {
-            if (isClosed() || fd == null || !fd.valid()) {
-                throw new SocketException("Socket is closed");
-            }
-            NativeCrypto.SSL_write(ssl, this, fd, handshakeCallbacks, buf, offset, len,
-                                   timeoutMillis);
         } finally {
             lock.readLock().unlock();
         }
@@ -644,11 +600,6 @@ final class NativeSsl {
 
     void interrupt() {
         NativeCrypto.SSL_interrupt(ssl, this);
-    }
-
-    // TODO(nathanmittler): Remove once after we switch to the engine socket.
-    void shutdown(FileDescriptor fd) throws IOException {
-        NativeCrypto.SSL_shutdown(ssl, this, fd, handshakeCallbacks);
     }
 
     void shutdown() throws IOException {
