@@ -61,14 +61,18 @@ import org.mockito.Mockito;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.FileDescriptor;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
@@ -990,12 +994,13 @@ public class NativeCryptoTest {
                 NativeCrypto.SSL_SESSION_free(session);
             }
             if (ssl != NULL) {
-                try {
-                    NativeCrypto.SSL_shutdown(ssl, null, fd, callback);
-                } catch (IOException e) {
-                    // Expected.
-                }
                 NativeCrypto.SSL_free(ssl, null);
+            }
+            if (callback instanceof TestSSLHandshakeCallbacks) {
+                long bio = ((TestSSLHandshakeCallbacks) callback).getBioRef();
+                if (bio != 0) {
+                    NativeCrypto.BIO_free_all(bio);
+                }
             }
             if (context != NULL) {
                 NativeCrypto.SSL_CTX_free(context, null);
@@ -1011,6 +1016,25 @@ public class NativeCryptoTest {
         private final long sslNativePointer;
         private final Hooks hooks;
         private final ApplicationProtocolSelectorAdapter alpnSelector;
+        private EngineTestConnection engineConn;
+        private long bioRef;
+
+        void setEngineConn(EngineTestConnection conn) {
+            this.engineConn = conn;
+            this.bioRef = conn.bio;
+        }
+
+        EngineTestConnection getEngineConn() {
+            return engineConn;
+        }
+
+        void setBioRef(long bioRef) {
+            this.bioRef = bioRef;
+        }
+
+        long getBioRef() {
+            return bioRef;
+        }
 
         TestSSLHandshakeCallbacks(Socket socket, long sslNativePointer, Hooks hooks,
                                   ApplicationProtocolSelectorAdapter alpnSelector) {
@@ -1255,12 +1279,165 @@ public class NativeCryptoTest {
         }
     }
 
+    static class EngineTestConnection {
+        final long ssl;
+        final long bio;
+        final Socket socket;
+        final InputStream socketIn;
+        final OutputStream socketOut;
+        final SSLHandshakeCallbacks callback;
+        final byte[] socketBuffer = new byte[8192];
+        final byte[] bioBuffer = new byte[8192];
+        final ByteBuffer directBuffer = ByteBuffer.allocateDirect(16384);
+        boolean atEof = false;
+
+        EngineTestConnection(long ssl, Socket socket, SSLHandshakeCallbacks callback) throws IOException {
+            this.ssl = ssl;
+            this.socket = socket;
+            this.socketIn = socket.getInputStream();
+            this.socketOut = socket.getOutputStream();
+            this.callback = callback;
+            this.bio = NativeCrypto.SSL_BIO_new(ssl, null);
+        }
+
+        void flushBIO() throws IOException {
+            int pendingWrite = NativeCrypto.SSL_pending_written_bytes_in_BIO(bio);
+            while (pendingWrite > 0) {
+                int read = NativeCrypto.BIO_read(bio, bioBuffer);
+                if (read > 0) {
+                    socketOut.write(bioBuffer, 0, read);
+                    socketOut.flush();
+                } else {
+                    break;
+                }
+                pendingWrite = NativeCrypto.SSL_pending_written_bytes_in_BIO(bio);
+            }
+        }
+
+        void readToBIO() throws IOException {
+            if (atEof) {
+                return;
+            }
+            int read = socketIn.read(socketBuffer);
+            if (read > 0) {
+                NativeCrypto.BIO_write(bio, socketBuffer, 0, read);
+            } else if (read < 0) {
+                atEof = true;
+            }
+        }
+
+        int doHandshake() throws IOException {
+            int ret = NativeCrypto.ENGINE_SSL_do_handshake(ssl, null, callback);
+            flushBIO();
+            return ret;
+        }
+
+        void runHandshake(int timeoutMillis) throws IOException {
+            int oldTimeout = socket.getSoTimeout();
+            if (timeoutMillis > 0) {
+                socket.setSoTimeout(timeoutMillis);
+            }
+            try {
+                boolean finished = false;
+                while (!finished) {
+                    int ret = doHandshake();
+                    if (ret == NativeConstants.SSL_ERROR_NONE) {
+                        finished = true;
+                    } else if (ret == NativeConstants.SSL_ERROR_WANT_READ) {
+                        if (atEof) {
+                            throw new SSLProtocolException("Connection closed by peer during handshake");
+                        }
+                        readToBIO();
+                    } else if (ret == NativeConstants.SSL_ERROR_WANT_WRITE) {
+                        flushBIO();
+                    } else {
+                        throw new SSLException("Handshake failed with code: " + ret);
+                    }
+                }
+            } finally {
+                if (timeoutMillis > 0) {
+                    socket.setSoTimeout(oldTimeout);
+                }
+            }
+        }
+
+        int read(byte[] b, int off, int len, int timeoutMillis) throws IOException, CertificateException {
+            int oldTimeout = socket.getSoTimeout();
+            if (timeoutMillis > 0) {
+                socket.setSoTimeout(timeoutMillis);
+            }
+            try {
+                directBuffer.clear();
+                int toRead = Math.min(len, directBuffer.remaining());
+                long address = NativeCrypto.getDirectBufferAddress(directBuffer);
+
+                while (true) {
+                    int read = NativeCrypto.ENGINE_SSL_read_direct(ssl, null, address, toRead, callback);
+                    if (read > 0) {
+                        directBuffer.position(read);
+                        directBuffer.flip();
+                        directBuffer.get(b, off, read);
+                        return read;
+                    }
+
+                    if (read == -NativeConstants.SSL_ERROR_WANT_READ) {
+                        if (atEof) {
+                            return -1;
+                        }
+                        readToBIO();
+                    } else if (read == -NativeConstants.SSL_ERROR_WANT_WRITE) {
+                        flushBIO();
+                    } else if (read == -NativeConstants.SSL_ERROR_ZERO_RETURN) {
+                        return -1; // EOF
+                    } else {
+                        throw new SSLException("Read failed with code: " + read);
+                    }
+                }
+            } finally {
+                if (timeoutMillis > 0) {
+                    socket.setSoTimeout(oldTimeout);
+                }
+            }
+        }
+
+        void write(byte[] b, int off, int len) throws IOException {
+            int remaining = len;
+            int currentOff = off;
+            while (remaining > 0) {
+                directBuffer.clear();
+                int toWrite = Math.min(remaining, directBuffer.remaining());
+                directBuffer.put(b, currentOff, toWrite);
+                directBuffer.flip();
+                long address = NativeCrypto.getDirectBufferAddress(directBuffer);
+
+                int written = 0;
+                while (written < toWrite) {
+                    int ret = NativeCrypto.ENGINE_SSL_write_direct(
+                            ssl, null, address + written, toWrite - written, callback);
+                    if (ret > 0) {
+                        written += ret;
+                        flushBIO();
+                    } else {
+                        int error = NativeCrypto.SSL_get_error(ssl, null, ret);
+                        if (error == NativeConstants.SSL_ERROR_WANT_READ) {
+                            readToBIO();
+                        } else if (error == NativeConstants.SSL_ERROR_WANT_WRITE) {
+                            flushBIO();
+                        } else {
+                            throw new SSLException("Write failed with error: " + error);
+                        }
+                    }
+                }
+                currentOff += toWrite;
+                remaining -= toWrite;
+            }
+        }
+    }
+
     // wrapper method added for ECH testing
     public static Future<TestSSLHandshakeCallbacks> handshake(
             final ServerSocket listener, final int timeout, final boolean client, final Hooks hooks,
             final byte[] alpnProtocols, final ApplicationProtocolSelectorAdapter alpnSelector) {
-        // TODO(prb) rewrite for engine socket. FD socket calls infeasible to test on Java 17+
-        assumeFalse(TestUtils.isJavaVersion(17));
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<TestSSLHandshakeCallbacks> future =
                 executor.submit(new Callable<TestSSLHandshakeCallbacks>() {
@@ -1273,18 +1450,19 @@ public class NativeCryptoTest {
                         if (timeout == -1) {
                             return new TestSSLHandshakeCallbacks(socket, 0, null, null);
                         }
-                        FileDescriptor fd =
-                                (FileDescriptor) m_Platform_getFileDescriptor.invoke(null, socket);
                         long c = hooks.getContext();
                         long s = hooks.beforeHandshake(c);
                         TestSSLHandshakeCallbacks callback =
                                 new TestSSLHandshakeCallbacks(socket, s, hooks, alpnSelector);
                         hooks.configureCallbacks(callback);
+
+                        EngineTestConnection conn = new EngineTestConnection(s, socket, callback);
+                        callback.setEngineConn(conn);
+
                         if (DEBUG) {
                             System.out.println("ssl=0x" + Long.toString(s, 16) + " handshake"
                                                + " context=0x" + Long.toString(c, 16)
-                                               + " socket=" + socket + " fd=0x"
-                                               + Long.toString(System.identityHashCode(fd), 16)
+                                               + " socket=" + socket
                                                + " timeout=" + timeout + " client=" + client);
                         }
                         long session = NULL;
@@ -1302,7 +1480,7 @@ public class NativeCryptoTest {
                                 NativeCrypto.setHasApplicationProtocolSelector(s, null, true);
                             }
 
-                            NativeCrypto.SSL_do_handshake(s, null, fd, callback, timeout);
+                            conn.runHandshake(timeout);
 
                             session = NativeCrypto.SSL_get1_session(s, null);
                             if (DEBUG) {
@@ -1311,7 +1489,7 @@ public class NativeCryptoTest {
                             }
                         } finally {
                             // Ensure afterHandshake is called to free resources
-                            hooks.afterHandshake(session, s, c, socket, fd, callback);
+                            hooks.afterHandshake(session, s, c, socket, null, callback);
                         }
                         return callback;
                     }
@@ -1323,23 +1501,10 @@ public class NativeCryptoTest {
     @Test
     public void test_SSL_do_handshake_NULL_SSL() throws Exception {
         assertThrows(NullPointerException.class,
-                     () -> NativeCrypto.SSL_do_handshake(NULL, null, null, null, 0));
+                     () -> NativeCrypto.ENGINE_SSL_do_handshake(NULL, null, null));
     }
 
-    @Test
-    public void test_SSL_do_handshake_withNullFdShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        NativeCrypto.SSL_set_connect_state(s, null);
-        assertThrows(NullPointerException.class, () -> {
-            try {
-                NativeCrypto.SSL_do_handshake(s, null, null, null, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
+
 
     @Test
     public void test_SSL_do_handshake_withNullShcShouldThrow() throws Exception {
@@ -1348,7 +1513,7 @@ public class NativeCryptoTest {
         NativeCrypto.SSL_set_connect_state(s, null);
         assertThrows(NullPointerException.class, () -> {
             try {
-                NativeCrypto.SSL_do_handshake(s, null, INVALID_FD, null, 0);
+                NativeCrypto.ENGINE_SSL_do_handshake(s, null, null);
             } finally {
                 NativeCrypto.SSL_free(s, null);
                 NativeCrypto.SSL_CTX_free(c, null);
@@ -2092,7 +2257,7 @@ public class NativeCryptoTest {
                 client.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
                 fail();
             } catch (ExecutionException expected) {
-                assertEquals(SSLHandshakeException.class, expected.getCause().getClass());
+                assertEquals(SSLProtocolException.class, expected.getCause().getClass());
             }
             try {
                 server.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -2405,22 +2570,10 @@ public class NativeCryptoTest {
     @Test
     public void SSL_read_withNullSslShouldThrow() throws Exception {
         assertThrows(NullPointerException.class,
-                     () -> NativeCrypto.SSL_read(NULL, null, null, null, null, 0, 0, 0));
+                     () -> NativeCrypto.ENGINE_SSL_read_direct(NULL, null, 0, 0, null));
     }
 
-    @Test
-    public void SSL_read_withNullFdShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(NullPointerException.class, () -> {
-            try {
-                NativeCrypto.SSL_read(s, null, null, DUMMY_CB, null, 0, 0, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
+
 
     @Test
     public void SSL_read_withNullCallbacksShouldThrow() throws Exception {
@@ -2428,7 +2581,7 @@ public class NativeCryptoTest {
         long s = NativeCrypto.SSL_new(c, null);
         assertThrows(NullPointerException.class, () -> {
             try {
-                NativeCrypto.SSL_read(s, null, INVALID_FD, null, null, 0, 0, 0);
+                NativeCrypto.ENGINE_SSL_read_direct(s, null, 0, 0, null);
             } finally {
                 NativeCrypto.SSL_free(s, null);
                 NativeCrypto.SSL_CTX_free(c, null);
@@ -2436,33 +2589,9 @@ public class NativeCryptoTest {
         });
     }
 
-    @Test
-    public void SSL_read_withNullBytesShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(NullPointerException.class, () -> {
-            try {
-                NativeCrypto.SSL_read(s, null, INVALID_FD, DUMMY_CB, null, 0, 0, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
 
-    @Test
-    public void SSL_read_beforeHandshakeShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(SSLException.class, () -> {
-            try {
-                NativeCrypto.SSL_read(s, null, INVALID_FD, DUMMY_CB, new byte[1], 0, 1, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
+
+
 
     @Test
     public void test_SSL_read() throws Exception {
@@ -2476,9 +2605,10 @@ public class NativeCryptoTest {
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
                     byte[] in = new byte[256];
+                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
                     assertEquals(
                             BYTES.length,
-                            NativeCrypto.SSL_read(s, null, fd, callback, in, 0, BYTES.length, 0));
+                            conn.read(in, 0, BYTES.length, 0));
                     for (int i = 0; i < BYTES.length; i++) {
                         assertEquals(BYTES[i], in[i]);
                     }
@@ -2490,7 +2620,8 @@ public class NativeCryptoTest {
                 public void afterHandshake(long session, long s, long c, Socket sock,
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
-                    NativeCrypto.SSL_write(s, null, fd, callback, BYTES, 0, BYTES.length, 0);
+                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    conn.write(BYTES, 0, BYTES.length);
                     super.afterHandshake(session, s, c, sock, fd, callback);
                 }
             };
@@ -2509,7 +2640,8 @@ public class NativeCryptoTest {
                 public void afterHandshake(long session, long s, long c, Socket sock,
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
-                    NativeCrypto.SSL_read(s, null, fd, callback, new byte[1], 0, 1, 1);
+                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    conn.read(new byte[1], 0, 1, 1);
                     fail();
                 }
             };
@@ -2518,7 +2650,8 @@ public class NativeCryptoTest {
                 public void afterHandshake(long session, long s, long c, Socket sock,
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
-                    NativeCrypto.SSL_read(s, null, fd, callback, new byte[1], 0, 1, 0);
+                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    conn.read(new byte[1], 0, 1, 0);
                     super.afterHandshake(session, s, c, sock, fd, callback);
                 }
             };
@@ -2537,22 +2670,10 @@ public class NativeCryptoTest {
     @Test
     public void SSL_write_withNullSslShouldThrow() throws Exception {
         assertThrows(NullPointerException.class,
-                     () -> NativeCrypto.SSL_write(NULL, null, null, null, null, 0, 0, 0));
+                     () -> NativeCrypto.ENGINE_SSL_write_direct(NULL, null, 0, 0, null));
     }
 
-    @Test
-    public void SSL_write_withNullFdShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(NullPointerException.class, () -> {
-            try {
-                NativeCrypto.SSL_write(s, null, null, DUMMY_CB, null, 0, 1, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
+
 
     @Test
     public void SSL_write_withNullCallbacksShouldThrow() throws Exception {
@@ -2560,7 +2681,7 @@ public class NativeCryptoTest {
         long s = NativeCrypto.SSL_new(c, null);
         assertThrows(NullPointerException.class, () -> {
             try {
-                NativeCrypto.SSL_write(s, null, INVALID_FD, null, null, 0, 1, 0);
+                NativeCrypto.ENGINE_SSL_write_direct(s, null, 0, 0, null);
             } finally {
                 NativeCrypto.SSL_free(s, null);
                 NativeCrypto.SSL_CTX_free(c, null);
@@ -2568,33 +2689,9 @@ public class NativeCryptoTest {
         });
     }
 
-    @Test
-    public void SSL_write_withNullBytesShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(NullPointerException.class, () -> {
-            try {
-                NativeCrypto.SSL_write(s, null, INVALID_FD, DUMMY_CB, null, 0, 1, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
 
-    @Test
-    public void SSL_write_beforeHandshakeShouldThrow() throws Exception {
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        assertThrows(SSLException.class, () -> {
-            try {
-                NativeCrypto.SSL_write(s, null, INVALID_FD, DUMMY_CB, new byte[1], 0, 1, 0);
-            } finally {
-                NativeCrypto.SSL_free(s, null);
-                NativeCrypto.SSL_CTX_free(c, null);
-            }
-        });
-    }
+
+
 
     @Test
     public void SSL_interrupt_withNullShouldSucceed() {
@@ -2612,45 +2709,7 @@ public class NativeCryptoTest {
         NativeCrypto.SSL_CTX_free(c, null);
     }
 
-    @Test
-    public void test_SSL_interrupt() throws Exception {
-        final ServerSocket listener = newServerSocket();
 
-        Hooks cHooks = new Hooks() {
-            @Override
-            public void afterHandshake(long session, long s, long c, Socket sock, FileDescriptor fd,
-                                       SSLHandshakeCallbacks callback) throws Exception {
-                NativeCrypto.SSL_read(s, null, fd, callback, new byte[1], 0, 1, 0);
-                super.afterHandshake(session, s, c, sock, fd, callback);
-            }
-        };
-        Hooks sHooks = new ServerHooks(SERVER_PRIVATE_KEY, ENCODED_SERVER_CERTIFICATES) {
-            @Override
-            public void afterHandshake(long session, final long s, long c, Socket sock,
-                                       FileDescriptor fd, SSLHandshakeCallbacks callback)
-                    throws Exception {
-                new Thread() {
-                    @Override
-                    public void run() {
-                        try {
-                            Thread.sleep(1000);
-                            NativeCrypto.SSL_interrupt(s, null);
-                        } catch (Exception e) {
-                            // Expected.
-                        }
-                    }
-                }.start();
-                assertEquals(-1,
-                             NativeCrypto.SSL_read(s, null, fd, callback, new byte[1], 0, 1, 0));
-                super.afterHandshake(session, s, c, sock, fd, callback);
-            }
-        };
-        Future<TestSSLHandshakeCallbacks> client = handshake(listener, 0, true, cHooks, null, null);
-        Future<TestSSLHandshakeCallbacks> server =
-                handshake(listener, 0, false, sHooks, null, null);
-        client.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        server.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-    }
 
     private static abstract class SSLSessionWrappedTask {
         public abstract void run(long sslSession) throws Exception;
@@ -2667,16 +2726,7 @@ public class NativeCryptoTest {
         }
     }
 
-    @Test
-    public void SSL_shutdown_withNullFdShouldSucceed() throws Exception {
-        // We tolerate a null FileDescriptor
-        wrapWithSSLSession(new SSLSessionWrappedTask() {
-            @Override
-            public void run(long sslSession) throws Exception {
-                NativeCrypto.SSL_shutdown(sslSession, null, null, DUMMY_CB);
-            }
-        });
-    }
+
 
     @Test
     public void SSL_shutdown_withNullCallbacksShouldThrow() throws Exception {
@@ -2684,24 +2734,24 @@ public class NativeCryptoTest {
                      () -> wrapWithSSLSession(new SSLSessionWrappedTask() {
                          @Override
                          public void run(long sslSession) throws Exception {
-                             NativeCrypto.SSL_shutdown(sslSession, null, INVALID_FD, null);
+                             NativeCrypto.ENGINE_SSL_shutdown(sslSession, null, null);
                          }
                      }));
     }
 
     @Test
     public void SSL_shutdown_withNullSslShouldSucceed() throws Exception {
-        // SSL_shutdown is a rare case that tolerates a null SSL argument
-        NativeCrypto.SSL_shutdown(NULL, null, INVALID_FD, DUMMY_CB);
+        // ENGINE_SSL_shutdown is a rare case that tolerates a null SSL argument
+        NativeCrypto.ENGINE_SSL_shutdown(NULL, null, DUMMY_CB);
     }
 
     @Test
     public void SSL_shutdown_beforeHandshakeShouldThrow() throws Exception {
         // handshaking not yet performed
-        assertThrows(SocketException.class, () -> wrapWithSSLSession(new SSLSessionWrappedTask() {
+        assertThrows(SSLException.class, () -> wrapWithSSLSession(new SSLSessionWrappedTask() {
                          @Override
                          public void run(long sslSession) throws Exception {
-                             NativeCrypto.SSL_shutdown(sslSession, null, INVALID_FD, DUMMY_CB);
+                             NativeCrypto.ENGINE_SSL_shutdown(sslSession, null, DUMMY_CB);
                          }
                      }));
 

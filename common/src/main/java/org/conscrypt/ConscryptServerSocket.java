@@ -28,7 +28,7 @@ import javax.net.ssl.SSLServerSocket;
  */
 final class ConscryptServerSocket extends SSLServerSocket {
     private final SSLParametersImpl sslParameters;
-    private boolean useEngineSocket;
+
 
     ConscryptServerSocket(SSLParametersImpl sslParameters) throws IOException {
         this.sslParameters = sslParameters;
@@ -55,7 +55,7 @@ final class ConscryptServerSocket extends SSLServerSocket {
      * Configures the socket to be created for this instance.
      */
     ConscryptServerSocket setUseEngineSocket(boolean useEngineSocket) {
-        this.useEngineSocket = useEngineSocket;
+        // No-op. Engine sockets are always used.
         return this;
     }
 
@@ -171,13 +171,7 @@ final class ConscryptServerSocket extends SSLServerSocket {
 
     @Override
     public Socket accept() throws IOException {
-        final AbstractConscryptSocket socket;
-        if (useEngineSocket) {
-            socket = Platform.createEngineSocket(sslParameters);
-        } else {
-            socket = Platform.createFileDescriptorSocket(sslParameters);
-        }
-
+        final AbstractConscryptSocket socket = Platform.createEngineSocket(sslParameters);
         implAccept(socket);
         return socket;
     }
