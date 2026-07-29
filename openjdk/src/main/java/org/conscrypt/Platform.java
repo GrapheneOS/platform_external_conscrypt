@@ -456,67 +456,7 @@ final public class Platform {
         return new ConscryptEngineSocket(socket, hostname, port, autoClose, sslParameters);
     }
 
-    static ConscryptFileDescriptorSocket createFileDescriptorSocket(SSLParametersImpl sslParameters)
-            throws IOException {
-        if (JAVA_VERSION >= 8) {
-            return new Java8FileDescriptorSocket(sslParameters);
-        }
-        return new ConscryptFileDescriptorSocket(sslParameters);
-    }
 
-    static ConscryptFileDescriptorSocket createFileDescriptorSocket(String hostname, int port,
-                                                                    SSLParametersImpl sslParameters)
-            throws IOException {
-        if (JAVA_VERSION >= 8) {
-            return new Java8FileDescriptorSocket(hostname, port, sslParameters);
-        }
-        return new ConscryptFileDescriptorSocket(hostname, port, sslParameters);
-    }
-
-    static ConscryptFileDescriptorSocket createFileDescriptorSocket(InetAddress address, int port,
-                                                                    SSLParametersImpl sslParameters)
-            throws IOException {
-        if (JAVA_VERSION >= 8) {
-            return new Java8FileDescriptorSocket(address, port, sslParameters);
-        }
-        return new ConscryptFileDescriptorSocket(address, port, sslParameters);
-    }
-
-    static ConscryptFileDescriptorSocket createFileDescriptorSocket(String hostname, int port,
-                                                                    InetAddress clientAddress,
-                                                                    int clientPort,
-                                                                    SSLParametersImpl sslParameters)
-            throws IOException {
-        if (JAVA_VERSION >= 8) {
-            return new Java8FileDescriptorSocket(hostname, port, clientAddress, clientPort,
-                                                 sslParameters);
-        }
-        return new ConscryptFileDescriptorSocket(hostname, port, clientAddress, clientPort,
-                                                 sslParameters);
-    }
-
-    static ConscryptFileDescriptorSocket createFileDescriptorSocket(InetAddress address, int port,
-                                                                    InetAddress clientAddress,
-                                                                    int clientPort,
-                                                                    SSLParametersImpl sslParameters)
-            throws IOException {
-        if (JAVA_VERSION >= 8) {
-            return new Java8FileDescriptorSocket(address, port, clientAddress, clientPort,
-                                                 sslParameters);
-        }
-        return new ConscryptFileDescriptorSocket(address, port, clientAddress, clientPort,
-                                                 sslParameters);
-    }
-
-    static ConscryptFileDescriptorSocket createFileDescriptorSocket(Socket socket, String hostname,
-                                                                    int port, boolean autoClose,
-                                                                    SSLParametersImpl sslParameters)
-            throws IOException {
-        if (JAVA_VERSION >= 8) {
-            return new Java8FileDescriptorSocket(socket, hostname, port, autoClose, sslParameters);
-        }
-        return new ConscryptFileDescriptorSocket(socket, hostname, port, autoClose, sslParameters);
-    }
 
     /**
      * Currently we don't wrap anything from the RI.
