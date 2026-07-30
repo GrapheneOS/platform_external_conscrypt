@@ -92,6 +92,12 @@ public final class NativeCrypto {
 
     // --- DSA/RSA public/private key handling functions -----------------------
 
+    static native byte[] wrap_RSA_private_key_pkcs8(byte[] rawKeyBytes);
+    static native byte[] wrap_RSA_public_key_x509(byte[] rawKeyBytes);
+
+    static native byte[] unwrap_RSA_private_key_pkcs8(byte[] rawKeyBytes);
+    static native byte[] unwrap_RSA_public_key_x509(byte[] rawKeyBytes);
+
     @android.compat.annotation.UnsupportedAppUsage
     @FastNative
     static native long EVP_PKEY_new_RSA(byte[] n, byte[] e, byte[] d, byte[] p, byte[] q,
@@ -422,6 +428,8 @@ public final class NativeCrypto {
     @FastNative
     static native void EVP_PKEY_CTX_set_rsa_oaep_label(long ctx, byte[] label)
             throws InvalidAlgorithmParameterException;
+
+    static native void EVP_PKEY_CTX_set1_signature_context_string(long ctx, byte[] contextString);
 
     // --- Block ciphers -------------------------------------------------------
 
@@ -958,7 +966,22 @@ public final class NativeCrypto {
      */
     @FastNative static native String asn1_read_oid(long cbsRef) throws IOException;
 
-    /** Returns whether or not the given reference has been read completely. */
+    /**
+     * Returns an ASN.1 OID in dotted-decimal notation (eg, "1.3.14.3.2.26" for SHA-1) from the
+     * given reference even if it's not registered in BoringSSL.
+     */
+    static native String asn1_read_oid_raw(long cbsRef) throws IOException;
+
+    /**
+     * Parses an ASN.1 BIT STRING and returns its payload checking that the unused bits
+     * padding byte matches the expected value. Used for Composite ML-DSA keys.
+     */
+    static native byte[] asn1_read_bitstring_payload(long cbsRef, int expectedUnusedBits)
+            throws IOException;
+
+    /**
+     * Returns whether or not the given reference has been read completely.
+     */
     @FastNative static native boolean asn1_read_is_empty(long cbsRef);
 
     /**
@@ -996,7 +1019,14 @@ public final class NativeCrypto {
     @FastNative
     static native void asn1_write_octetstring(long cbbRef, byte[] data) throws IOException;
 
-    /** Writes the given value into the given reference as an ASN.1-encoded integer. */
+    /**
+     * Writes the given data into the given reference as an ASN.1-encoded bit string with 0 padding.
+     */
+    static native void asn1_write_bitstring(long cbbRef, byte[] data) throws IOException;
+
+    /**
+     * Writes the given value into the given reference as an ASN.1-encoded integer.
+     */
     @FastNative static native void asn1_write_uint64(long cbbRef, long value) throws IOException;
 
     /** Writes a NULL value into the given reference. */
@@ -1004,6 +1034,12 @@ public final class NativeCrypto {
 
     /** Writes the given OID (which must be in dotted-decimal notation) into the given reference. */
     @FastNative static native void asn1_write_oid(long cbbRef, String oid) throws IOException;
+
+    /**
+     * Writes the given OID (which must be in dotted-decimal notation) into the given reference
+     * even if it's not registered in BoringSSL.
+     */
+    static native void asn1_write_oid_raw(long cbbRef, String oid) throws IOException;
 
     /**
      * Flushes the given reference, invalidating any child references and completing their
@@ -1542,7 +1578,9 @@ public final class NativeCrypto {
 
     public static native String SSL_get_curve_name(long ssl, NativeSsl sslHolder);
 
-    /** Returns the peer certificate chain. */
+    /**
+     * Returns the peer certificate chain.
+     */
     @FastNative static native byte[][] SSL_get0_peer_certificates(long ssl, NativeSsl ssl_holder);
 
     @FastNative static native void SSL_interrupt(long ssl, NativeSsl ssl_holder);

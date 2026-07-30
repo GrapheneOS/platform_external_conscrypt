@@ -52,7 +52,7 @@ public class OpenSslXwingPublicKey implements PublicKey {
             if (raw.length != PUBLIC_KEY_SIZE_BYTES) {
                 throw new InvalidKeySpecException("Invalid key size");
             }
-        } else if (keySpec.getFormat().equalsIgnoreCase("raw")) {
+        } else if (AddressUtils.asciiEqualsIgnoreCase(keySpec.getFormat(), "raw")) {
             if (encoded.length != PUBLIC_KEY_SIZE_BYTES) {
                 throw new InvalidKeySpecException("Invalid key size");
             }

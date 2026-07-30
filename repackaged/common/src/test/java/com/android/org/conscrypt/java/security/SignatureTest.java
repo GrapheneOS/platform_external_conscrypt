@@ -171,6 +171,8 @@ public class SignatureTest {
             kpAlgorithm = "ED25519";
         } else if (sigAlgorithmUpperCase.startsWith("ML-DSA")) {
             kpAlgorithm = "ML-DSA";
+        } else if (sigAlgorithmUpperCase.startsWith("MLDSA")) {
+            kpAlgorithm = sigAlgorithm;
         } else {
             throw new Exception("Unknown KeyPair algorithm for Signature algorithm "
                                 + sigAlgorithm);
@@ -3208,7 +3210,9 @@ public class SignatureTest {
     private void testSignature_ThreadMisuse(final Signature signature, final PrivateKey key)
             throws Exception {
         final byte[] message = new byte[64];
-        TestUtils.stressTestAllowingExceptions(16, 100, () -> {
+        int threads = signature.getAlgorithm().contains("MLDSA") ? 4 : 16;
+        int iterations = signature.getAlgorithm().contains("MLDSA") ? 20 : 100;
+        TestUtils.stressTestAllowingExceptions(threads, iterations, () -> {
             signature.initSign(key);
             signature.update(message);
             signature.sign();

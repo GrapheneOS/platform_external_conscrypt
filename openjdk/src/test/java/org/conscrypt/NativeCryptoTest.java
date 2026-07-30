@@ -96,6 +96,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import javax.crypto.BadPaddingException;
 import javax.net.ssl.SSLEngine;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
@@ -233,6 +234,328 @@ public class NativeCryptoTest {
         assertEquals(Arrays.deepToString(expected), Arrays.deepToString(actual));
     }
 
+    // Test values from wycheproof/testvectors/rsa_pkcs1_2048_test.json.
+    @Test
+    public void wrap_RSA_private_key_pkcs8_success() throws Exception {
+        byte[] expectedPkcs8 = decodeHex(
+                "308204bd020100300d06092a864886f70d0101010500048204a7308204a30201000282010100b3510a"
+                + "2bcd4ce644c5b594ae5059e12b2f054b658d5da5959a2fdf1871b808bc3df3e628d2792e51aad5c1"
+                + "24b43bda453dca5cde4bcf28e7bd4effba0cb4b742bbb6d5a013cb63d1aa3a89e02627ef5398b52c"
+                + "0cfd97d208abeb8d7c9bce0bbeb019a86ddb589beb29a5b74bf861075c677c81d430f030c265247a"
+                + "f9d3c9140ccb65309d07e0adc1efd15cf17e7b055d7da3868e4648cc3a180f0ee7f8e1e7b18098a3"
+                + "391b4ce7161e98d57af8a947e201a463e2d6bbca8059e5706e9dfed8f4856465ffa712ed1aa18e88"
+                + "8d12dc6aa09ce95ecfca83cc5b0b15db09c8647f5d524c0f2e7620a3416b9623cadc0f097af57326"
+                + "1c98c8400aa12af38e43cad84d0203010001028201001a502d0eea6c7b69e21d5839101f705456ed"
+                + "0ef852fb47fe21071f54c5f33c8ceb066c62d727e32d26c58137329f89d3195325b795264c195d85"
+                + "472f7507dbd0961d2951f935a26b34f0ac24d15490e1128a9b7138915bc7dbfa8fe396357131c543"
+                + "ae9c98507368d9ceb08c1c6198a3eda7aea185a0e976cd42c22d00f003d9f19d96ea4c9afcbfe144"
+                + "1ccc802cfb0689f59d804c6a4e4f404c15174745ed6cb8bc88ef0b33ba0d2a80e35e43bc90f35005"
+                + "2e72016e75b00d357a381c9c0d467069ca660887c987766349fcc43460b4aa516bce079edd87ba16"
+                + "4307b752c277ed9528ad3ba0bf1877349ed3b7966a6c240110409bf4d0fade0c68fdadd847fd0281"
+                + "8100ec125cf37e310a2ff46263b9b2e0629d6390005ec88913d4fb71bd4dd856124498aaeba983d7"
+                + "ba2bd942e64d223feb7a23af4d605efeea6bd70d39afe99d35a3aa15e74a1768778093be0edd4a8d"
+                + "09b2def6dc9b67ff85764625c2e19236db4c401ce30a2572d3ecb4f969b7ad19c522c02d77446567"
+                + "6e1a3776c54d6248348b02818100c2742abcd9897bd4b0b671f973fc82a8f84abf5705ff88dd4194"
+                + "8623afe9dca60dc6543390767feaebeb539576ee8bfa61b5fcbca94a7cef75a09150c540fa9694dd"
+                + "8004ad23718c889049219369c99f4458d4afc148f6f07df87324a96d9cf7b385dd8622414a1832f9"
+                + "f29446f050c2d5a6407649dc41ab70e23b3dcc22c9870281810096a9798d250263400bb627734288"
+                + "1627e07cecdf91187b01b89ff47314188a7c20fb24800156d2c85d5666e8df6ceff9f9804ddfad80"
+                + "ff5767de56ecc029c72bf6c717df9f64daafc29acf9dc7908f9a0ad67e20e8949936ccba18d021a2"
+                + "c4febb04349a2b2047c4901385b6e5d0c691d118b33f81802b32ac272ef09e42fad50281800554f4"
+                + "1b0b87f68a45722b3be0cf4ab1e165034c1a91002ab8f29e9ef9e2dab6fee7b2455bafb42037e9d2"
+                + "f7e533f348a147412fd72080be7c2633f5d802c91c39e6bcece3e675e59995033c55737020dad9e8"
+                + "b30d04b828adfb9304ad54a11a35a4f50709876ac5b118236ba76a4d7c9a291dd9607b169de1d182"
+                + "385691999f0281801c640189d9bfe8c623833210a76c420c6f44e5d760e259916cec2ae2b1564569"
+                + "60fd95e2747660c389562250f055049cfab7e5c3039549384a7a2aaeb1c824d3af709482a8cf9b58"
+                + "7022a00b1f0722db50f33cb26dc20dd2245d5265df61ee2983c938c2167dcee121fc4b4479c237e7"
+                + "28cf633ab60a8c0ecd04fce7e3baa559");
+        byte[] rawKey = decodeHex(
+                "308204a30201000282010100b3510a2bcd4ce644c5b594ae5059e12b2f054b658d5da5959a2fdf1871"
+                + "b808bc3df3e628d2792e51aad5c124b43bda453dca5cde4bcf28e7bd4effba0cb4b742bbb6d5a013"
+                + "cb63d1aa3a89e02627ef5398b52c0cfd97d208abeb8d7c9bce0bbeb019a86ddb589beb29a5b74bf8"
+                + "61075c677c81d430f030c265247af9d3c9140ccb65309d07e0adc1efd15cf17e7b055d7da3868e46"
+                + "48cc3a180f0ee7f8e1e7b18098a3391b4ce7161e98d57af8a947e201a463e2d6bbca8059e5706e9d"
+                + "fed8f4856465ffa712ed1aa18e888d12dc6aa09ce95ecfca83cc5b0b15db09c8647f5d524c0f2e76"
+                + "20a3416b9623cadc0f097af573261c98c8400aa12af38e43cad84d0203010001028201001a502d0e"
+                + "ea6c7b69e21d5839101f705456ed0ef852fb47fe21071f54c5f33c8ceb066c62d727e32d26c58137"
+                + "329f89d3195325b795264c195d85472f7507dbd0961d2951f935a26b34f0ac24d15490e1128a9b71"
+                + "38915bc7dbfa8fe396357131c543ae9c98507368d9ceb08c1c6198a3eda7aea185a0e976cd42c22d"
+                + "00f003d9f19d96ea4c9afcbfe1441ccc802cfb0689f59d804c6a4e4f404c15174745ed6cb8bc88ef"
+                + "0b33ba0d2a80e35e43bc90f350052e72016e75b00d357a381c9c0d467069ca660887c987766349fc"
+                + "c43460b4aa516bce079edd87ba164307b752c277ed9528ad3ba0bf1877349ed3b7966a6c24011040"
+                + "9bf4d0fade0c68fdadd847fd02818100ec125cf37e310a2ff46263b9b2e0629d6390005ec88913d4"
+                + "fb71bd4dd856124498aaeba983d7ba2bd942e64d223feb7a23af4d605efeea6bd70d39afe99d35a3"
+                + "aa15e74a1768778093be0edd4a8d09b2def6dc9b67ff85764625c2e19236db4c401ce30a2572d3ec"
+                + "b4f969b7ad19c522c02d774465676e1a3776c54d6248348b02818100c2742abcd9897bd4b0b671f9"
+                + "73fc82a8f84abf5705ff88dd41948623afe9dca60dc6543390767feaebeb539576ee8bfa61b5fcbc"
+                + "a94a7cef75a09150c540fa9694dd8004ad23718c889049219369c99f4458d4afc148f6f07df87324"
+                + "a96d9cf7b385dd8622414a1832f9f29446f050c2d5a6407649dc41ab70e23b3dcc22c98702818100"
+                + "96a9798d250263400bb6277342881627e07cecdf91187b01b89ff47314188a7c20fb24800156d2c8"
+                + "5d5666e8df6ceff9f9804ddfad80ff5767de56ecc029c72bf6c717df9f64daafc29acf9dc7908f9a"
+                + "0ad67e20e8949936ccba18d021a2c4febb04349a2b2047c4901385b6e5d0c691d118b33f81802b32"
+                + "ac272ef09e42fad50281800554f41b0b87f68a45722b3be0cf4ab1e165034c1a91002ab8f29e9ef9"
+                + "e2dab6fee7b2455bafb42037e9d2f7e533f348a147412fd72080be7c2633f5d802c91c39e6bcece3"
+                + "e675e59995033c55737020dad9e8b30d04b828adfb9304ad54a11a35a4f50709876ac5b118236ba7"
+                + "6a4d7c9a291dd9607b169de1d182385691999f0281801c640189d9bfe8c623833210a76c420c6f44"
+                + "e5d760e259916cec2ae2b156456960fd95e2747660c389562250f055049cfab7e5c3039549384a7a"
+                + "2aaeb1c824d3af709482a8cf9b587022a00b1f0722db50f33cb26dc20dd2245d5265df61ee2983c9"
+                + "38c2167dcee121fc4b4479c237e728cf633ab60a8c0ecd04fce7e3baa559");
+
+        byte[] result = NativeCrypto.wrap_RSA_private_key_pkcs8(rawKey);
+        assertArrayEquals(expectedPkcs8, result);
+    }
+
+    @Test
+    public void wrap_RSA_private_key_pkcs8_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> { NativeCrypto.wrap_RSA_private_key_pkcs8(invalidKey); });
+    }
+
+    // Test value from wycheproof/testvectors/rsa_pkcs1_2048_test.json.
+    @Test
+    public void unwrap_RSA_private_key_pkcs8_success() throws Exception {
+        byte[] expectedRawKey = decodeHex(
+                "308204a30201000282010100b3510a2bcd4ce644c5b594ae5059e12b2f054b658d5da5959a2fdf1871"
+                + "b808bc3df3e628d2792e51aad5c124b43bda453dca5cde4bcf28e7bd4effba0cb4b742bbb6d5a013"
+                + "cb63d1aa3a89e02627ef5398b52c0cfd97d208abeb8d7c9bce0bbeb019a86ddb589beb29a5b74bf8"
+                + "61075c677c81d430f030c265247af9d3c9140ccb65309d07e0adc1efd15cf17e7b055d7da3868e46"
+                + "48cc3a180f0ee7f8e1e7b18098a3391b4ce7161e98d57af8a947e201a463e2d6bbca8059e5706e9d"
+                + "fed8f4856465ffa712ed1aa18e888d12dc6aa09ce95ecfca83cc5b0b15db09c8647f5d524c0f2e76"
+                + "20a3416b9623cadc0f097af573261c98c8400aa12af38e43cad84d0203010001028201001a502d0e"
+                + "ea6c7b69e21d5839101f705456ed0ef852fb47fe21071f54c5f33c8ceb066c62d727e32d26c58137"
+                + "329f89d3195325b795264c195d85472f7507dbd0961d2951f935a26b34f0ac24d15490e1128a9b71"
+                + "38915bc7dbfa8fe396357131c543ae9c98507368d9ceb08c1c6198a3eda7aea185a0e976cd42c22d"
+                + "00f003d9f19d96ea4c9afcbfe1441ccc802cfb0689f59d804c6a4e4f404c15174745ed6cb8bc88ef"
+                + "0b33ba0d2a80e35e43bc90f350052e72016e75b00d357a381c9c0d467069ca660887c987766349fc"
+                + "c43460b4aa516bce079edd87ba164307b752c277ed9528ad3ba0bf1877349ed3b7966a6c24011040"
+                + "9bf4d0fade0c68fdadd847fd02818100ec125cf37e310a2ff46263b9b2e0629d6390005ec88913d4"
+                + "fb71bd4dd856124498aaeba983d7ba2bd942e64d223feb7a23af4d605efeea6bd70d39afe99d35a3"
+                + "aa15e74a1768778093be0edd4a8d09b2def6dc9b67ff85764625c2e19236db4c401ce30a2572d3ec"
+                + "b4f969b7ad19c522c02d774465676e1a3776c54d6248348b02818100c2742abcd9897bd4b0b671f9"
+                + "73fc82a8f84abf5705ff88dd41948623afe9dca60dc6543390767feaebeb539576ee8bfa61b5fcbc"
+                + "a94a7cef75a09150c540fa9694dd8004ad23718c889049219369c99f4458d4afc148f6f07df87324"
+                + "a96d9cf7b385dd8622414a1832f9f29446f050c2d5a6407649dc41ab70e23b3dcc22c98702818100"
+                + "96a9798d250263400bb6277342881627e07cecdf91187b01b89ff47314188a7c20fb24800156d2c8"
+                + "5d5666e8df6ceff9f9804ddfad80ff5767de56ecc029c72bf6c717df9f64daafc29acf9dc7908f9a"
+                + "0ad67e20e8949936ccba18d021a2c4febb04349a2b2047c4901385b6e5d0c691d118b33f81802b32"
+                + "ac272ef09e42fad50281800554f41b0b87f68a45722b3be0cf4ab1e165034c1a91002ab8f29e9ef9"
+                + "e2dab6fee7b2455bafb42037e9d2f7e533f348a147412fd72080be7c2633f5d802c91c39e6bcece3"
+                + "e675e59995033c55737020dad9e8b30d04b828adfb9304ad54a11a35a4f50709876ac5b118236ba7"
+                + "6a4d7c9a291dd9607b169de1d182385691999f0281801c640189d9bfe8c623833210a76c420c6f44"
+                + "e5d760e259916cec2ae2b156456960fd95e2747660c389562250f055049cfab7e5c3039549384a7a"
+                + "2aaeb1c824d3af709482a8cf9b587022a00b1f0722db50f33cb26dc20dd2245d5265df61ee2983c9"
+                + "38c2167dcee121fc4b4479c237e728cf633ab60a8c0ecd04fce7e3baa559");
+        byte[] pkcs8Der = decodeHex(
+                "308204bd020100300d06092a864886f70d0101010500048204a7308204a30201000282010100b3510a"
+                + "2bcd4ce644c5b594ae5059e12b2f054b658d5da5959a2fdf1871b808bc3df3e628d2792e51aad5c1"
+                + "24b43bda453dca5cde4bcf28e7bd4effba0cb4b742bbb6d5a013cb63d1aa3a89e02627ef5398b52c"
+                + "0cfd97d208abeb8d7c9bce0bbeb019a86ddb589beb29a5b74bf861075c677c81d430f030c265247a"
+                + "f9d3c9140ccb65309d07e0adc1efd15cf17e7b055d7da3868e4648cc3a180f0ee7f8e1e7b18098a3"
+                + "391b4ce7161e98d57af8a947e201a463e2d6bbca8059e5706e9dfed8f4856465ffa712ed1aa18e88"
+                + "8d12dc6aa09ce95ecfca83cc5b0b15db09c8647f5d524c0f2e7620a3416b9623cadc0f097af57326"
+                + "1c98c8400aa12af38e43cad84d0203010001028201001a502d0eea6c7b69e21d5839101f705456ed"
+                + "0ef852fb47fe21071f54c5f33c8ceb066c62d727e32d26c58137329f89d3195325b795264c195d85"
+                + "472f7507dbd0961d2951f935a26b34f0ac24d15490e1128a9b7138915bc7dbfa8fe396357131c543"
+                + "ae9c98507368d9ceb08c1c6198a3eda7aea185a0e976cd42c22d00f003d9f19d96ea4c9afcbfe144"
+                + "1ccc802cfb0689f59d804c6a4e4f404c15174745ed6cb8bc88ef0b33ba0d2a80e35e43bc90f35005"
+                + "2e72016e75b00d357a381c9c0d467069ca660887c987766349fcc43460b4aa516bce079edd87ba16"
+                + "4307b752c277ed9528ad3ba0bf1877349ed3b7966a6c240110409bf4d0fade0c68fdadd847fd0281"
+                + "8100ec125cf37e310a2ff46263b9b2e0629d6390005ec88913d4fb71bd4dd856124498aaeba983d7"
+                + "ba2bd942e64d223feb7a23af4d605efeea6bd70d39afe99d35a3aa15e74a1768778093be0edd4a8d"
+                + "09b2def6dc9b67ff85764625c2e19236db4c401ce30a2572d3ecb4f969b7ad19c522c02d77446567"
+                + "6e1a3776c54d6248348b02818100c2742abcd9897bd4b0b671f973fc82a8f84abf5705ff88dd4194"
+                + "8623afe9dca60dc6543390767feaebeb539576ee8bfa61b5fcbca94a7cef75a09150c540fa9694dd"
+                + "8004ad23718c889049219369c99f4458d4afc148f6f07df87324a96d9cf7b385dd8622414a1832f9"
+                + "f29446f050c2d5a6407649dc41ab70e23b3dcc22c9870281810096a9798d250263400bb627734288"
+                + "1627e07cecdf91187b01b89ff47314188a7c20fb24800156d2c85d5666e8df6ceff9f9804ddfad80"
+                + "ff5767de56ecc029c72bf6c717df9f64daafc29acf9dc7908f9a0ad67e20e8949936ccba18d021a2"
+                + "c4febb04349a2b2047c4901385b6e5d0c691d118b33f81802b32ac272ef09e42fad50281800554f4"
+                + "1b0b87f68a45722b3be0cf4ab1e165034c1a91002ab8f29e9ef9e2dab6fee7b2455bafb42037e9d2"
+                + "f7e533f348a147412fd72080be7c2633f5d802c91c39e6bcece3e675e59995033c55737020dad9e8"
+                + "b30d04b828adfb9304ad54a11a35a4f50709876ac5b118236ba76a4d7c9a291dd9607b169de1d182"
+                + "385691999f0281801c640189d9bfe8c623833210a76c420c6f44e5d760e259916cec2ae2b1564569"
+                + "60fd95e2747660c389562250f055049cfab7e5c3039549384a7a2aaeb1c824d3af709482a8cf9b58"
+                + "7022a00b1f0722db50f33cb26dc20dd2245d5265df61ee2983c938c2167dcee121fc4b4479c237e7"
+                + "28cf633ab60a8c0ecd04fce7e3baa559");
+
+        byte[] result = NativeCrypto.unwrap_RSA_private_key_pkcs8(pkcs8Der);
+        assertArrayEquals(expectedRawKey, result);
+    }
+
+    @Test
+    public void unwrap_nonRSA_private_key_pkcs8_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.unwrap_RSA_private_key_pkcs8(invalidKey));
+    }
+
+    // Test values from wycheproof/testvectors/rsa_pss_misc_test.json.
+    @Test
+    public void wrap_RSA_public_key_x509_success() throws Exception {
+        byte[] expectedX509 = decodeHex("30820122300d06092a864886f70d01010105000382010f003082010a02"
+                                        + "82010100b3510a2bcd4ce644c5b"
+                                        + "594ae5059e12b2f054b658d5da5959a2fdf1871b808bc3df3e628d27"
+                                        + "92e51aad5c124b43bda453dca5"
+                                        + "cde4bcf28e7bd4effba0cb4b742bbb6d5a013cb63d1aa3a89e02627e"
+                                        + "f5398b52c0cfd97d208abeb8d7"
+                                        + "c9bce0bbeb019a86ddb589beb29a5b74bf861075c677c81d430f030c"
+                                        + "265247af9d3c9140ccb65309d0"
+                                        + "7e0adc1efd15cf17e7b055d7da3868e4648cc3a180f0ee7f8e1e7b18"
+                                        + "098a3391b4ce7161e98d57af8a"
+                                        + "947e201a463e2d6bbca8059e5706e9dfed8f4856465ffa712ed1aa18"
+                                        + "e888d12dc6aa09ce95ecfca83c"
+                                        + "c5b0b15db09c8647f5d524c0f2e7620a3416b9623cadc0f097af5732"
+                                        + "61c98c8400aa12af38e43cad84"
+                                        + "d0203010001");
+        byte[] rawKey = decodeHex(
+                "3082010a0282010100b3510a2bcd4ce644c5b594ae5059e12b2f054b658d5da5959a2fdf1871b808bc"
+                + "3df3e628d2792e51aad5c124b43bda453dca5cde4bcf28e7bd4effba0cb4b742bbb6d5a013cb63d1"
+                + "aa"
+                + "3a89e02627ef5398b52c0cfd97d208abeb8d7c9bce0bbeb019a86ddb589beb29a5b74bf861075c67"
+                + "7c"
+                + "81d430f030c265247af9d3c9140ccb65309d07e0adc1efd15cf17e7b055d7da3868e4648cc3a180f"
+                + "0e"
+                + "e7f8e1e7b18098a3391b4ce7161e98d57af8a947e201a463e2d6bbca8059e5706e9dfed8f4856465"
+                + "ff"
+                + "a712ed1aa18e888d12dc6aa09ce95ecfca83cc5b0b15db09c8647f5d524c0f2e7620a3416b9623ca"
+                + "dc"
+                + "0f097af573261c98c8400aa12af38e43cad84d0203010001");
+
+        byte[] result = NativeCrypto.wrap_RSA_public_key_x509(rawKey);
+        assertArrayEquals(expectedX509, result);
+    }
+
+    @Test
+    public void wrap_RSA_public_key_x509_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.wrap_RSA_public_key_x509(invalidKey));
+    }
+
+    @Test
+    public void unwrap_RSA_public_key_x509_success() throws Exception {
+        byte[] expectedRawKey = decodeHex(
+                "3082010a0282010100b3510a2bcd4ce644c5b594ae5059e12b2f054b658d5da5959a2fdf1871b808bc"
+                + "3df3e628d2792e51aad5c124b43bda453dca5cde4bcf28e7bd4effba0cb4b742bbb6d5a013cb63d1"
+                + "aa"
+                + "3a89e02627ef5398b52c0cfd97d208abeb8d7c9bce0bbeb019a86ddb589beb29a5b74bf861075c67"
+                + "7c"
+                + "81d430f030c265247af9d3c9140ccb65309d07e0adc1efd15cf17e7b055d7da3868e4648cc3a180f"
+                + "0e"
+                + "e7f8e1e7b18098a3391b4ce7161e98d57af8a947e201a463e2d6bbca8059e5706e9dfed8f4856465"
+                + "ff"
+                + "a712ed1aa18e888d12dc6aa09ce95ecfca83cc5b0b15db09c8647f5d524c0f2e7620a3416b9623ca"
+                + "dc"
+                + "0f097af573261c98c8400aa12af38e43cad84d0203010001");
+        byte[] x509Key = decodeHex("30820122300d06092a864886f70d01010105000382010f003082010a02"
+                                   + "82010100b3510a2bcd4ce644c5b"
+                                   + "594ae5059e12b2f054b658d5da5959a2fdf1871b808bc3df3e628d27"
+                                   + "92e51aad5c124b43bda453dca5"
+                                   + "cde4bcf28e7bd4effba0cb4b742bbb6d5a013cb63d1aa3a89e02627e"
+                                   + "f5398b52c0cfd97d208abeb8d7"
+                                   + "c9bce0bbeb019a86ddb589beb29a5b74bf861075c677c81d430f030c"
+                                   + "265247af9d3c9140ccb65309d0"
+                                   + "7e0adc1efd15cf17e7b055d7da3868e4648cc3a180f0ee7f8e1e7b18"
+                                   + "098a3391b4ce7161e98d57af8a"
+                                   + "947e201a463e2d6bbca8059e5706e9dfed8f4856465ffa712ed1aa18"
+                                   + "e888d12dc6aa09ce95ecfca83c"
+                                   + "c5b0b15db09c8647f5d524c0f2e7620a3416b9623cadc0f097af5732"
+                                   + "61c98c8400aa12af38e43cad84"
+                                   + "d0203010001");
+
+        byte[] result = NativeCrypto.unwrap_RSA_public_key_x509(x509Key);
+        assertArrayEquals(expectedRawKey, result);
+    }
+
+    @Test
+    public void unwrap_nonRSA_public_key_x509_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.unwrap_RSA_public_key_x509(invalidKey));
+    }
+
+    @Test
+    public void EVP_PKEY_new_RSA_invalidParameters_throwsBoringSSLErrorAndClearsQueue()
+            throws Exception {
+        RSAPrivateCrtKey privKey = TEST_RSA_KEY;
+
+        RuntimeException ex = assertThrows(
+                RuntimeException.class,
+                ()
+                        -> new NativeRef.EVP_PKEY(NativeCrypto.EVP_PKEY_new_RSA(
+                                // we mixed the order of the arguments to make an invalid key.
+                                privKey.getPrivateExponent().toByteArray(),
+                                privKey.getPublicExponent().toByteArray(),
+                                privKey.getModulus().toByteArray(),
+                                privKey.getPrimeP().toByteArray(),
+                                privKey.getPrimeQ().toByteArray(),
+                                privKey.getPrimeExponentP().toByteArray(),
+                                privKey.getPrimeExponentQ().toByteArray(),
+                                privKey.getCrtCoefficient().toByteArray())));
+        // check that the exception message contains the error message from BoringSSL.
+        assertTrue(ex.getMessage().contains("OPENSSL_internal:"));
+
+        // check that the error was cleared from the queue. We do this by trying to
+        // open an invalid AEAD ciphertext, which should throw a BadPaddingException.
+        // If the error was not cleared, this throws a RuntimeException instead.
+        byte[] encodedKey = new byte[32];
+        byte[] iv = new byte[12];
+        byte[] in = new byte[100];
+        byte[] aad = new byte[100];
+        byte[] output = new byte[100];
+        long evpAead = NativeCrypto.EVP_aead_chacha20_poly1305();
+        assertThrows(BadPaddingException.class,
+                     ()
+                             -> NativeCrypto.EVP_AEAD_CTX_open(evpAead, encodedKey, 16, output, 0,
+                                                               iv, in, 0, in.length, aad));
+    }
+
+    @Test
+    public void setApplicationProtocols_invalid_clearsErrorQueue() throws Exception {
+        long sslCtx = NativeCrypto.SSL_CTX_new();
+        long ssl = NativeCrypto.SSL_new(sslCtx, null);
+        try {
+            assertThrows(SSLException.class,
+                         ()
+                                 -> NativeCrypto.setApplicationProtocols(
+                                         ssl, null, true, new byte[] {(byte) 255, 0, 0}));
+
+            byte[] encodedKey = new byte[32];
+            byte[] iv = new byte[12];
+            byte[] in = new byte[100];
+            byte[] aad = new byte[100];
+            byte[] output = new byte[100];
+            long evpAead = NativeCrypto.EVP_aead_chacha20_poly1305();
+            assertThrows(BadPaddingException.class,
+                         ()
+                                 -> NativeCrypto.EVP_AEAD_CTX_open(evpAead, encodedKey, 16, output,
+                                                                   0, iv, in, 0, in.length, aad));
+        } finally {
+            NativeCrypto.SSL_free(ssl, null);
+            NativeCrypto.SSL_CTX_free(sslCtx, null);
+        }
+    }
+
+    @Test
+    public void get_cipher_names_invalid_clearsErrorQueue() throws Exception {
+        IllegalArgumentException e =
+                assertThrows(IllegalArgumentException.class,
+                             () -> NativeCrypto.get_cipher_names("INVALID_CIPHER_NAME"));
+        assertTrue(e.getMessage().contains("Unable to"));
+
+        byte[] encodedKey = new byte[32];
+        byte[] iv = new byte[12];
+        byte[] in = new byte[100];
+        byte[] aad = new byte[100];
+        byte[] output = new byte[100];
+        long evpAead = NativeCrypto.EVP_aead_chacha20_poly1305();
+        assertThrows(BadPaddingException.class,
+                     ()
+                             -> NativeCrypto.EVP_AEAD_CTX_open(evpAead, encodedKey, 16, output, 0,
+                                                               iv, in, 0, in.length, aad));
+    }
+
     @Test
     public void EVP_PKEY_cmp_BothNullParameters() throws Exception {
         assertThrows(NullPointerException.class, () -> NativeCrypto.EVP_PKEY_cmp(null, null));
@@ -358,17 +681,13 @@ public class NativeCryptoTest {
         NativeCrypto.SSL_set1_groups(s, null, new int[] {NativeConstants.NID_secp384r1});
         NativeCrypto.SSL_set1_groups(s, null, new int[] {NativeConstants.NID_secp521r1});
         NativeCrypto.SSL_set1_groups(s, null, new int[] {NativeConstants.NID_X25519MLKEM768});
-        NativeCrypto.SSL_set1_groups(s, null,
-                                     new int[] {NativeConstants.NID_X25519Kyber768Draft00});
         NativeCrypto.SSL_set1_groups(s, null, new int[] {NativeConstants.NID_ML_KEM_1024});
 
         NativeCrypto.SSL_set1_groups(
                 s, null,
                 new int[] {NativeConstants.NID_X25519, NativeConstants.NID_X9_62_prime256v1,
                            NativeConstants.NID_secp384r1, NativeConstants.NID_secp521r1,
-                           NativeConstants.NID_X25519MLKEM768,
-                           NativeConstants.NID_X25519Kyber768Draft00,
-                           NativeConstants.NID_ML_KEM_1024});
+                           NativeConstants.NID_X25519MLKEM768, NativeConstants.NID_ML_KEM_1024});
 
         NativeCrypto.SSL_free(s, null);
         NativeCrypto.SSL_CTX_free(c, null);
@@ -482,6 +801,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_ech_grease_only() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         final byte[] key = readTestFile("boringssl-ech-private-key.bin");
@@ -528,20 +850,11 @@ public class NativeCryptoTest {
         assertTrue(serverCallback.serverCertificateRequestedInvoked);
     }
 
-    /** Convenient debug print for ECH Config Lists */
-    private void printEchConfigList(String msg, byte[] buf) {
-        int blen = buf.length;
-        System.out.print(msg + " (" + blen + "):\n    ");
-        for (int i = 0; i < blen; i++) {
-            if ((i != 0) && (i % 16 == 0))
-                System.out.print("\n    ");
-            System.out.print(String.format("%02x:", Byte.toUnsignedInt(buf[i])));
-        }
-        System.out.print("\n");
-    }
-
     @Test
     public void test_SSL_do_handshake_ech_client_server() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         final byte[] key = readTestFile("boringssl-ech-private-key.bin");
@@ -1430,6 +1743,8 @@ public class NativeCryptoTest {
     }
 
     // wrapper method added for ECH testing
+    // Note: This method only works for pre Java 17 as it uses FD sockets.
+    // TODO(b/502061834): Rewrite this for engine sockets to make it work on Java 17+.
     public static Future<TestSSLHandshakeCallbacks> handshake(
             final ServerSocket listener, final int timeout, final boolean client, final Hooks hooks,
             final byte[] alpnProtocols, final ApplicationProtocolSelectorAdapter alpnSelector) {
@@ -1516,6 +1831,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_normal() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // normal client and server case
         final ServerSocket listener = newServerSocket();
         Hooks cHooks = new Hooks();
@@ -1541,10 +1859,14 @@ public class NativeCryptoTest {
         assertTrue(serverCallback.handshakeCompletedCalled);
         assertFalse(clientCallback.serverCertificateRequestedInvoked);
         assertTrue(serverCallback.serverCertificateRequestedInvoked);
+        assertNotNull(serverCallback.serverSignatureAlgs);
     }
 
     @Test
     public void test_SSL_do_handshake_reusedSession() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // normal client and server case
         final ServerSocket listener = newServerSocket();
 
@@ -1629,6 +1951,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_optional_client_certificate() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // optional client certificate case
         final ServerSocket listener = newServerSocket();
 
@@ -1685,6 +2010,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_missing_required_certificate() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // required client certificate negative case
         final ServerSocket listener = newServerSocket();
         try {
@@ -1713,6 +2041,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_client_timeout() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // client timeout
         final ServerSocket listener = newServerSocket();
         Socket serverSocket = null;
@@ -1736,6 +2067,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_server_timeout() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // server timeout
         final ServerSocket listener = newServerSocket();
         Socket clientSocket = null;
@@ -1759,6 +2093,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_psk_normal() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // normal TLS-PSK client and server case
         final ServerSocket listener = newServerSocket();
         Hooks cHooks = new ClientHooks();
@@ -1795,6 +2132,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_psk_with_identity_and_hint() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // normal TLS-PSK client and server case where the server provides the client with a PSK
         // identity hint, and the client provides the server with a PSK identity.
         final ServerSocket listener = newServerSocket();
@@ -1836,6 +2176,9 @@ public class NativeCryptoTest {
     @SuppressWarnings("deprecation") // PSKKeyManager is deprecated but still needs testing.
     public void test_SSL_do_handshake_with_psk_with_identity_and_hint_of_max_length()
             throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // normal TLS-PSK client and server case where the server provides the client with a PSK
         // identity hint, and the client provides the server with a PSK identity.
         final ServerSocket listener = newServerSocket();
@@ -1875,6 +2218,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_psk_key_mismatch() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
         ClientHooks cHooks = new ClientHooks();
         ServerHooks sHooks = new ServerHooks();
@@ -1896,6 +2242,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_psk_with_no_client_key() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
         ClientHooks cHooks = new ClientHooks();
         ServerHooks sHooks = new ServerHooks();
@@ -1917,6 +2266,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_psk_with_no_server_key() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
         ClientHooks cHooks = new ClientHooks();
         ServerHooks sHooks = new ServerHooks();
@@ -1939,6 +2291,9 @@ public class NativeCryptoTest {
     @Test
     @SuppressWarnings("deprecation") // PSKKeyManager is deprecated but still needs testing.
     public void test_SSL_do_handshake_with_psk_key_too_long() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
         ClientHooks cHooks = new ClientHooks() {
             @Override
@@ -1966,6 +2321,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_ocsp_response() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final byte[] OCSP_TEST_DATA = new byte[] {1, 2, 3, 4};
 
         final ServerSocket listener = newServerSocket();
@@ -2008,6 +2366,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_do_handshake_with_sct_extension() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // Fake SCT extension has a length of overall extension (unsigned 16-bit).
         // Each SCT entry has a length (unsigned 16-bit) and data.
         final byte[] SCT_TEST_DATA = new byte[] {0, 6, 0, 4, 1, 2, 3, 4};
@@ -2089,6 +2450,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_set_session() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         long c = NativeCrypto.SSL_CTX_new();
         long s = NativeCrypto.SSL_new(c, null);
         NativeCrypto.SSL_set_session(s, null, NULL);
@@ -2191,6 +2555,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_set_session_creation_enabled() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         long c = NativeCrypto.SSL_CTX_new();
         long s = NativeCrypto.SSL_new(c, null);
         NativeCrypto.SSL_set_session_creation_enabled(s, null, false);
@@ -2301,6 +2668,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_set_tlsext_host_name() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final String hostname = "www.android.com";
         long c = NativeCrypto.SSL_CTX_new();
         long s = NativeCrypto.SSL_new(c, null);
@@ -2340,6 +2710,9 @@ public class NativeCryptoTest {
 
     @Test
     public void alpnWithProtocolListShouldSucceed() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final byte[] clientAlpnProtocols =
                 SSLUtils.encodeProtocols(new String[] {"http/1.1", "foo", "spdy/2"});
         final byte[] serverAlpnProtocols =
@@ -2377,6 +2750,9 @@ public class NativeCryptoTest {
 
     @Test
     public void alpnWithProtocolListShouldFail() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final byte[] clientAlpnProtocols =
                 SSLUtils.encodeProtocols(new String[] {"http/1.1", "foo", "spdy/2"});
         final byte[] serverAlpnProtocols =
@@ -2414,6 +2790,9 @@ public class NativeCryptoTest {
 
     @Test
     public void alpnWithServerProtocolSelectorShouldSucceed() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final byte[] clientAlpnProtocols =
                 SSLUtils.encodeProtocols(new String[] {"http/1.1", "foo", "spdy/2"});
 
@@ -2456,6 +2835,9 @@ public class NativeCryptoTest {
 
     @Test
     public void alpnWithServerProtocolSelectorShouldFail() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final byte[] clientAlpnProtocols =
                 SSLUtils.encodeProtocols(new String[] {"http/1.1", "foo", "spdy/2"});
 
@@ -2520,6 +2902,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_get0_peer_certificates() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         Hooks cHooks = new Hooks() {
@@ -2541,6 +2926,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_cipher_names() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
         Hooks cHooks = new Hooks();
         Hooks sHooks = new ServerHooks(SERVER_PRIVATE_KEY, ENCODED_SERVER_CERTIFICATES);
@@ -2582,6 +2970,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_read() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         // normal case
@@ -2689,8 +3080,6 @@ public class NativeCryptoTest {
         }
     }
 
-
-
     @Test
     public void SSL_shutdown_withNullCallbacksShouldThrow() throws Exception {
         assertThrows(NullPointerException.class,
@@ -2744,6 +3133,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_SESSION_session_id() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         Hooks cHooks = new Hooks() {
@@ -2771,6 +3163,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_SESSION_get_time() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         // TODO(prb) seems to fail regularly on Windows with time < System.currentTimeMillis()
         assumeFalse("Skipping SSLSession_getCreationTime() test on Windows", isWindows());
 
@@ -2804,6 +3199,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_SESSION_get_version() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         Hooks cHooks = new Hooks() {
@@ -2830,6 +3228,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_SSL_SESSION_cipher() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         Hooks cHooks = new Hooks() {
@@ -2868,6 +3269,9 @@ public class NativeCryptoTest {
 
     @Test
     public void test_i2d_SSL_SESSION() throws Exception {
+        // This test only works on older versions of Java, see b/502061834.
+        assumeFalse(TestUtils.isJavaVersion(17));
+
         final ServerSocket listener = newServerSocket();
 
         Hooks cHooks = new Hooks() {
@@ -3082,7 +3486,8 @@ public class NativeCryptoTest {
     @Test
     public void mldsaPrivateKey_fromAndToSeed_works() throws Exception {
         for (int keyType :
-             new int[] {NativeConstants.EVP_PKEY_ML_DSA_65, NativeConstants.EVP_PKEY_ML_DSA_87}) {
+             new int[] {NativeConstants.EVP_PKEY_ML_DSA_44, NativeConstants.EVP_PKEY_ML_DSA_65,
+                        NativeConstants.EVP_PKEY_ML_DSA_87}) {
             byte[] seed = new byte[32];
             NativeCrypto.RAND_bytes(seed);
             NativeRef.EVP_PKEY privateKey =
@@ -3097,7 +3502,8 @@ public class NativeCryptoTest {
     @Test
     public void evpKeyFromPrivateSeed_invalidSeedLength_throws() throws Exception {
         for (int keyType :
-             new int[] {NativeConstants.EVP_PKEY_ML_DSA_65, NativeConstants.EVP_PKEY_ML_DSA_87}) {
+             new int[] {NativeConstants.EVP_PKEY_ML_DSA_44, NativeConstants.EVP_PKEY_ML_DSA_65,
+                        NativeConstants.EVP_PKEY_ML_DSA_87}) {
             final byte[] shortSeed = new byte[31];
             assertThrows(ParsingException.class,
                          ()
@@ -3266,6 +3672,41 @@ public class NativeCryptoTest {
                 NativeCrypto.EVP_DigestVerify(ctx, sig, 0, sig.length, data, 0, data.length);
 
         assertTrue(result);
+    }
+
+    @Test
+    public void mldsa44_evpDigestSign_works() throws Exception {
+        byte[] seed = new byte[32];
+        byte[] data = new byte[100];
+
+        NativeRef.EVP_PKEY privateKey = new NativeRef.EVP_PKEY(
+                NativeCrypto.EVP_PKEY_from_private_seed(NativeConstants.EVP_PKEY_ML_DSA_44, seed));
+
+        NativeRef.EVP_MD_CTX ctx = new NativeRef.EVP_MD_CTX(NativeCrypto.EVP_MD_CTX_create());
+
+        NativeCrypto.EVP_DigestSignInit(ctx, 0, privateKey);
+        byte[] sig = NativeCrypto.EVP_DigestSign(ctx, data, 0, data.length);
+        assertEquals(2420, sig.length);
+
+        // verify that sig is correct
+        byte[] rawPublicKey = NativeCrypto.MLDSA44_public_key_from_seed(seed);
+        NativeRef.EVP_PKEY publicKey =
+                new NativeRef.EVP_PKEY(NativeCrypto.EVP_PKEY_from_raw_public_key(
+                        NativeConstants.EVP_PKEY_ML_DSA_44, rawPublicKey));
+        NativeCrypto.EVP_DigestVerifyInit(ctx, 0, publicKey);
+        boolean result =
+                NativeCrypto.EVP_DigestVerify(ctx, sig, 0, sig.length, data, 0, data.length);
+        assertTrue(result);
+
+        // also verify that EVP_PKEY_get_raw_public_key works
+        byte[] rawPublicKeyCopy = NativeCrypto.EVP_PKEY_get_raw_public_key(publicKey);
+        assertArrayEquals(rawPublicKey, rawPublicKeyCopy);
+
+        // check that parsing with the wrong key type fails.
+        assertThrows(ParsingException.class,
+                     ()
+                             -> new NativeRef.EVP_PKEY(NativeCrypto.EVP_PKEY_from_raw_public_key(
+                                     NativeConstants.EVP_PKEY_ML_DSA_87, rawPublicKey)));
     }
 
     @Test
@@ -3704,6 +4145,93 @@ public class NativeCryptoTest {
     }
 
     @Test
+    public void EVP_PKEY_CTX_set1_signature_context_string_nullPkeyCtxThrows() throws Exception {
+        assertThrows(
+                NullPointerException.class,
+                () -> NativeCrypto.EVP_PKEY_CTX_set1_signature_context_string(NULL, new byte[0]));
+    }
+
+    @Test
+    public void EVP_PKEY_CTX_set1_signature_context_string_works() throws Exception {
+        // Test case from wycheproof/testvectors_v1/mldsa_44_sign_seed_test.json.
+        byte[] seed = TestUtils.decodeHex(
+                "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a");
+        NativeRef.EVP_PKEY privateKey = new NativeRef.EVP_PKEY(
+                NativeCrypto.EVP_PKEY_from_private_seed(NativeConstants.EVP_PKEY_ML_DSA_44, seed));
+        byte[] contextStr = TestUtils.decodeHex("436f6e74657874");
+        byte[] data = TestUtils.decodeHex("48656c6c6f20776f726c64");
+        byte[] expectedSig = TestUtils.decodeHex(
+                "e11d24772c24efc107ae3abb0149817436f11684d3548748cba19fc0b373ddcb7c8f68f00407d96457"
+                + "0c155a9a34823d5b33345a2bb4dfc43d2e178331bc6573f39d634239230cfc160bf03f41d176854d"
+                + "fee5be915ed6c3f4112fff50d8effcc457708261e715fdf0676831989a15cbd16b92fc97bec06c75"
+                + "919c114c167d2bfae8d7dfa384068c0d96a8e6039e755f9b90cb57b4b0e678854a88a8fada69b91b"
+                + "bbea873f81a7489c0e3612774e8a00370b9b9650331bd2184b9037ce340d82b39436dab990f0c176"
+                + "b90421e71fd182bc07ed70e54587bf2b92c038e8794aded666a6c9cdb29d8747c223967c5a283d3b"
+                + "e2946584202a021c5264e04587b3c60bb5ec7a73e2d4d7caf4619e388d1beff4ec4bf7d104fee347"
+                + "65ab6a51108660f052a05d16aa46efc49d46ff42d65bbc6521d8a18c8cbe104de453367bae5c72b4"
+                + "3854def8222480746003fc8ec4efa2d122965ef9e0e5b3d68c9069af54ef4511036a079d9bb67a43"
+                + "eabec138d37eeaa918bf14815159b0216352a354110d5c835ea9631075317ba617085f2d86215c09"
+                + "c288a584add2809bcc7f50f9071fee5ea2fc08020f2a106fad222155155018f67162855ce6243287"
+                + "24b659c645cc30c6382c6fdf48e1c9e8499bf6f8ccd63f06113e3262efd0800d2619d59cd8966d84"
+                + "7c2de3854634f3b5e83f84e66cac84e1013b93fe3869f270380ccf8c26591a2635cfa048d1955516"
+                + "560c95ce0c39b0cd7c12c3234b13939386adcf557118f21811c3595151919da2bce155f9c6300703"
+                + "a7209fcd893305486df90a828bc551f23878b72f04fe471ed75982175b74ce135fbdf0c786acdefb"
+                + "09829afdaf7eab308cd8c181345e8f713afd5b433a6be59a4e70b421c216a02a16bf0e9276309922"
+                + "11d48d71ac0aec3d0626d84456303c3f35c132571eeafa0106cc7ff333e0d2dcd9352b3cdf36a8fe"
+                + "c2a750e5c8ebfeed52a94e5f41c1d295ddc01de6ddbf9df9970460f33fb362b0b94fac9b496459c6"
+                + "ca989e90d53ec8944d1518d7fcc21f1adca0bac93df266820dfbe9c7cbce4b762340ef8ea6464d26"
+                + "c5fd4f2b67b9776548b567d7426511aa9c2fdd19d85206130ab6cf6d7f5115dcb7f53b628b99ed8f"
+                + "a1bd6055764f950deeabae276b419370c4700cd37ca2a34b387d644d4e0ef6a380a5e2d2f32376b4"
+                + "b8752bfc3003c2b67111105b775fd21c3e5ae678f79975097e6c63e759eae6b14d60c9778b4bc31a"
+                + "aa4c9f4fa4911688dc390047aa11f9a998baa652eb9be561cb4039bd9801fd62eedb6f568ff4189d"
+                + "ffa4c9a7bc11d9faf26499285098043fe699b565545a930d9ce8f5247eea4c5f6df27f3e050b8d01"
+                + "eee5dd1058efe65190eebeaa0742515d9f8f36bd29e6d84e56d9e41c1a551d3ce6ad7e8967872abd"
+                + "60488d4172c56006eb2db95cb25743287a1d73fb3a36ca4d7f7dce22fd2baf10ad47aeacf82b37da"
+                + "fad7c06a6795be40bd6abfc8f998219f2a0e58531c8ccd1bf3ce66b960741a2da9d36971bad67ee4"
+                + "d75e660e0805e889eab0f0be62b38439476ec289e77176341461b474f66f44120f784de5490529a1"
+                + "f6f013eac2dfbdea11275733f1b1723357740a903085e09e8d61a2e2c84f26ddf95fe630a398329e"
+                + "48cd58cbf358b98b839c7f17893b6e913ee286c976bea3a0bbc58177ce0a35a28c5bb4ac6d9d5ffd"
+                + "b9dc626555a55bea17386237d8ccf2ef60a31393b1f49a37329598f706eeeca9c2d0b02ef13dfa6b"
+                + "b9f1e84517aa51d7d7e85ffbdacf23892962d231f67c142df49d6236630bdb50dad047bc84fec4f5"
+                + "17758c3f54c77f5f25fe78a12db9e4dd766198d6014b35cdbab0257cc50c7f9dfa5ac0a88c7d107c"
+                + "8f6bb50dee4d7a3e35cc54fb12572d901f02f4e8bf15cb6fef1910fcd5d54530dbca4046bd9ba303"
+                + "9c4ff97bcbfb6d00a16c1f902a25005c30d3d0d96a9d7116b15f81699614afe0aa448973b6da55c1"
+                + "8f20395a15d2ac53c5725e45711f9b3050ca8f409d4776b568afa8d6657668e7d6d3553d23bdbe09"
+                + "cd1957fc5c76fb733b237e60073dfff5d64ad3f03d3116fe1db0ee27c36b9671b0efa079cb0ae055"
+                + "8023ac6a0aa36f1f2d887805658131398f78b4c2fb2e0bfc4a37e444015879f0db10abd5b56d5993"
+                + "a3ccc0798651c0b85b658285cd00e898be4406a431e29d861379c26ed26cee7f23c05fba0519fa6d"
+                + "0336120dffd6d441d7de14233ff6c345425b852e1cbef6ac4d442e6f121975b912b9e60538b5efe7"
+                + "4c3df3861671b54d96d1d512725fe63b511c4d90261577f8a992746cfe6a4e1426a3d9fcbdb3098a"
+                + "626681ed5c41c3158667708c321a515a978c47c337b1d9cdf6be83fae368d57843baaea2b8b7a943"
+                + "98a8fcdb3b3e39c55a8feceae53f4b2b8967f5a7f671d7cff584596682ed7436979ee9e8610bdcdd"
+                + "0c065b39e22b3fefdb8ebbe7ea59ddb2058980f8c186ec95428a8cea2c41376312a073543283f2c8"
+                + "a970b11f1f31dc531748292cf198c63b2f21996f2bf769d397083f5f7c2da8952b38a199a2fa2698"
+                + "e156cc5550f123d99d4f65852fab97e184f0f615ac419af60c236f4e1c3c209b4eda22ec47c963d6"
+                + "b5318031cda0b1ce9dd0876b0a011d9d1a8a1233c38538581401dcb8766c4c9147d257828a0068a9"
+                + "1e458e3a312e398c2b1affcbd7a702efdcb3f79a28d131667545f2ac3d04fefee0228f257e689a85"
+                + "fb92f528d901768a2dfda51f65ad31e1b781759cde2a44adf0a4b84639a8160bf863445f94a04ab7"
+                + "885fa247fe057c161246f1202bad84345aea9e34b77ef93fe01d090f49e1ba3e214acfea26bc04e4"
+                + "bb2ef2f4fa2af4751a873573ee273d8ab7f1d59aad74c8da98232e2562966b6816f01c1db37c0b5a"
+                + "55710011656ff76f8eb4bbba1e5875e954f1dc43bbd0d77b09cfbc57890acedf796507d31fee6330"
+                + "5cc97209964cc7897befd20db3d6203a317bc8769b8b0081016f2180eb3b40d24ac1458d0afb8034"
+                + "b8babe87c91ead17f25715104be58a526409e8f5053b67e48d7de17a2f81f68a679a6d9192120eda"
+                + "7564c7970c88d4aa266f7063d6b24de7b402c69d9d14f8d51b3bdff45e952c45ead4e729d195f930"
+                + "870fda380f64085011fff63caca5e79d1dae0b2b0dad7e01c4b7b2714b20d3bb69dcee4fe9e04124"
+                + "20b55abba95bacbc1b1fe498474d8d3a5396968b057b8b5081ddb57eaae581da0a1b482879cdc1bd"
+                + "a82fe83d4007375831cf06bcd334ac42c780cb91121eb4021f39f9292a6a023b1010b35d378a7986"
+                + "01cd4a6cfebc0f45b1e7879a8f884e3d465a6680a0b8cbd5e0f210111a40464a586184859299a5e3"
+                + "29384751b5c5c6eceef1ff1d3864879398a1b5b7cbd8000000000000000000000000000000000000"
+                + "0000000000000000000000000000000b19242f");
+        NativeRef.EVP_MD_CTX ctx = new NativeRef.EVP_MD_CTX(NativeCrypto.EVP_MD_CTX_create());
+        long pkeyCtxVerify = NativeCrypto.EVP_DigestVerifyInit(ctx, 0, privateKey);
+
+        NativeCrypto.EVP_PKEY_CTX_set1_signature_context_string(pkeyCtxVerify, contextStr);
+
+        assertTrue(NativeCrypto.EVP_DigestVerify(ctx, expectedSig, 0, expectedSig.length, data, 0,
+                                                 data.length));
+    }
+
+    @Test
     public void EVP_PKEY_CTX_set_rsa_mgf1_md_NullPkeyCtx() throws Exception {
         assertThrows(NullPointerException.class,
                      () -> NativeCrypto.EVP_PKEY_CTX_set_rsa_mgf1_md(NULL, EvpMdRef.SHA256.EVP_MD));
@@ -3995,6 +4523,7 @@ public class NativeCryptoTest {
         }
     }
 
+    @Test
     public void hpkeWithXwing_publicKeyFromSeedSealOpen_success() throws Exception {
         byte[] privateKey =
                 decodeHex("7f9c2ba4e88f827d616045507605853ed73b8093f6efbc88eb1a6eacfa66ef26");
@@ -4166,6 +4695,23 @@ public class NativeCryptoTest {
     }
 
     @Test
+    public void mldsa44_public_key_from_seed_works() throws Exception {
+        byte[] privateKeySeed =
+                decodeHex("7C9935A0B07694AA0C6D10E4DB6B1ADD2FD81A25CCB148032DCD739936737F2D");
+
+        byte[] publicKey = NativeCrypto.MLDSA44_public_key_from_seed(privateKeySeed);
+        assertEquals(1312, publicKey.length);
+
+        byte[] privateKeySeedTooShort = Arrays.copyOf(privateKeySeed, privateKeySeed.length - 1);
+        assertThrows(RuntimeException.class,
+                     () -> NativeCrypto.MLDSA44_public_key_from_seed(privateKeySeedTooShort));
+
+        byte[] privateKeySeedTooLong = Arrays.copyOf(privateKeySeed, privateKeySeed.length + 1);
+        assertThrows(RuntimeException.class,
+                     () -> NativeCrypto.MLDSA44_public_key_from_seed(privateKeySeedTooLong));
+    }
+
+    @Test
     public void mldsa65_public_key_from_seed_works() throws Exception {
         byte[] privateKeySeed =
                 decodeHex("7C9935A0B07694AA0C6D10E4DB6B1ADD2FD81A25CCB148032DCD739936737F2D");
@@ -4288,5 +4834,208 @@ public class NativeCryptoTest {
         assertThrows(
                 RuntimeException.class,
                 () -> NativeCrypto.SLHDSA_SHA2_128S_generate_key(publicKeyTooLong, privateKey));
+    }
+
+    @Test
+    public void x25519_testVector1FromRfc7748_works() throws Exception {
+        // Test vector from RFC 7748, Section 6.1 (Alice's side)
+        byte[] privateKey =
+                decodeHex("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a");
+        byte[] expectedOutput =
+                decodeHex("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a");
+        byte[] base = new byte[32];
+        base[0] = 9;
+
+        byte[] out = new byte[32];
+        boolean success = NativeCrypto.X25519(out, privateKey, base);
+
+        assertTrue(success);
+        assertArrayEquals(expectedOutput, out);
+    }
+
+    @Test
+    public void x25519_testVector2FromRfc7748_works() throws Exception {
+        // Test vector from RFC 7748, Section 6.1 (Bob's side)
+        byte[] privateKey =
+                decodeHex("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb");
+        byte[] expectedOutput =
+                decodeHex("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f");
+        byte[] base = new byte[32];
+        base[0] = 9;
+
+        byte[] out = new byte[32];
+        boolean success = NativeCrypto.X25519(out, privateKey, base);
+
+        assertTrue(success);
+        assertArrayEquals(expectedOutput, out);
+    }
+
+    @Test
+    public void x25519_invalidInputSize_throwsIllegalArgumentException() throws Exception {
+        assertThrows(IllegalArgumentException.class,
+                     () -> NativeCrypto.X25519(new byte[31], new byte[32], new byte[32]));
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> NativeCrypto.X25519(new byte[32], new byte[31], new byte[32]));
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> NativeCrypto.X25519(new byte[32], new byte[32], new byte[31]));
+    }
+
+    @Test
+    public void x25519_nullInput_throwsIllegalArgumentException() throws Exception {
+        assertThrows(NullPointerException.class,
+                     () -> NativeCrypto.X25519(null, new byte[32], new byte[32]));
+
+        assertThrows(NullPointerException.class,
+                     () -> NativeCrypto.X25519(new byte[32], null, new byte[32]));
+
+        assertThrows(NullPointerException.class,
+                     () -> NativeCrypto.X25519(new byte[32], new byte[32], null));
+    }
+    @Test
+    public void asn1_read_oid_raw_works() throws Exception {
+        byte[] validOid = decodeHex("06082b06010505070627");
+        long cbs = NativeCrypto.asn1_read_init(validOid);
+        try {
+            assertEquals("1.3.6.1.5.5.7.6.39", NativeCrypto.asn1_read_oid_raw(cbs));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_oid_raw_wrongOidTag_throws() throws Exception {
+        // OID tag byte 0x07 instead of 0x06.
+        byte[] invalidTag = decodeHex("07082b06010505070627");
+        long cbs = NativeCrypto.asn1_read_init(invalidTag);
+        try {
+            assertThrows(IOException.class, () -> NativeCrypto.asn1_read_oid_raw(cbs));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_oid_raw_wrongOidLength_tooLong_throws() throws Exception {
+        // OID length byte 0x13 instead of 0x08.
+        byte[] invalidLong = decodeHex("06132b06010505070627");
+        long cbs = NativeCrypto.asn1_read_init(invalidLong);
+        try {
+            assertThrows(IOException.class, () -> NativeCrypto.asn1_read_oid_raw(cbs));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_oid_raw_wrongOidLength_tooShort_succeedsButLeavesData() throws Exception {
+        // OID length byte 0x01 instead of 0x08.
+        byte[] invalidShort = decodeHex("06012b06010505070627");
+        long cbs = NativeCrypto.asn1_read_init(invalidShort);
+        try {
+            // "06 01 2b" successfully parses as OID "1.3", leaving the rest of the bytes.
+            assertEquals("1.3", NativeCrypto.asn1_read_oid_raw(cbs));
+            assertEquals(false, NativeCrypto.asn1_read_is_empty(cbs));
+        } finally {
+        }
+    }
+    @Test
+    public void asn1_write_oid_raw_works() throws Exception {
+        long cbb = NativeCrypto.asn1_write_init();
+        try {
+            NativeCrypto.asn1_write_oid_raw(cbb, "1.3.6.1.5.5.7.6.39");
+            byte[] encoded = NativeCrypto.asn1_write_finish(cbb);
+            cbb = 0;
+            assertArrayEquals(decodeHex("06082b06010505070627"), encoded);
+        } finally {
+            if (cbb != 0) {
+                NativeCrypto.asn1_write_free(cbb);
+            }
+        }
+    }
+
+    @Test
+    public void asn1_write_oid_raw_invalidOid_throws() throws Exception {
+        long cbb = NativeCrypto.asn1_write_init();
+        try {
+            assertThrows(IOException.class,
+                         () -> NativeCrypto.asn1_write_oid_raw(cbb, "1.3.notanoid"));
+        } finally {
+            NativeCrypto.asn1_write_free(cbb);
+        }
+    }
+
+    @Test
+    public void asn1_write_bitstring_works() throws Exception {
+        long cbb = NativeCrypto.asn1_write_init();
+        try {
+            NativeCrypto.asn1_write_bitstring(cbb, new byte[] {(byte) 0xaa});
+            byte[] encoded = NativeCrypto.asn1_write_finish(cbb);
+            cbb = 0;
+            assertArrayEquals(decodeHex("030200aa"), encoded);
+        } finally {
+            if (cbb != 0) {
+                NativeCrypto.asn1_write_free(cbb);
+            }
+        }
+    }
+
+    @Test
+    public void asn1_read_bitstring_payload_works() throws Exception {
+        byte[] bitString = decodeHex("030200aa"); // TAG 03, LEN 02, Padding 00, Payload aa
+        long cbs = NativeCrypto.asn1_read_init(bitString);
+        try {
+            assertArrayEquals(new byte[] {(byte) 0xaa},
+                              NativeCrypto.asn1_read_bitstring_payload(cbs, 0));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_bitstring_payload_wrongTag_throws() throws Exception {
+        byte[] invalidTag = decodeHex("040200aa"); // OCTET STRING 04 instead of BIT STRING 03
+        long cbs = NativeCrypto.asn1_read_init(invalidTag);
+        try {
+            assertThrows(IOException.class, () -> NativeCrypto.asn1_read_bitstring_payload(cbs, 0));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_bitstring_payload_wrongLength_throws() throws Exception {
+        byte[] invalidLong = decodeHex("031300aa");
+        long cbs = NativeCrypto.asn1_read_init(invalidLong);
+        try {
+            assertThrows(IOException.class, () -> NativeCrypto.asn1_read_bitstring_payload(cbs, 0));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_bitstring_payload_wrongPadding_throws() throws Exception {
+        // Encoded expects 0 padding, but the actual bytes specify 1 unused bit padding.
+        byte[] invalidPadding = decodeHex("030201aa");
+        long cbs = NativeCrypto.asn1_read_init(invalidPadding);
+        try {
+            assertThrows(IOException.class, () -> NativeCrypto.asn1_read_bitstring_payload(cbs, 0));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
+    }
+
+    @Test
+    public void asn1_read_bitstring_payload_mismatchedExpectedPadding_throws() throws Exception {
+        byte[] bitString = decodeHex("030200aa"); // Encoded padding is 0.
+        long cbs = NativeCrypto.asn1_read_init(bitString);
+        try {
+            // But we tell the parser to explicitly expect padding 1.
+            assertThrows(IOException.class, () -> NativeCrypto.asn1_read_bitstring_payload(cbs, 1));
+        } finally {
+            NativeCrypto.asn1_read_free(cbs);
+        }
     }
 }
