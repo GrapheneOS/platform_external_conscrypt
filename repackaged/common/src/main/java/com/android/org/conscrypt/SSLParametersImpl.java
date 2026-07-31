@@ -584,9 +584,9 @@ final class SSLParametersImpl implements Cloneable {
     private boolean isSniEnabledByDefault() {
         try {
             String enableSNI = System.getProperty("jsse.enableSNIExtension", "true");
-            if ("true".equalsIgnoreCase(enableSNI)) {
+            if (AddressUtils.asciiEqualsIgnoreCase(enableSNI, "true")) {
                 return true;
-            } else if ("false".equalsIgnoreCase(enableSNI)) {
+            } else if (AddressUtils.asciiEqualsIgnoreCase(enableSNI, "false")) {
                 return false;
             } else {
                 throw new RuntimeException(

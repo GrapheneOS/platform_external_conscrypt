@@ -112,27 +112,6 @@ public class AndroidHpkeSpi
     }
 
     @android.annotation.Hide // This class is not part of the Android public SDK API
-    public static class XwingHkdfSha256Aes128Gcm extends AndroidHpkeSpi {
-        public XwingHkdfSha256Aes128Gcm() {
-            super(new HpkeImpl.XwingHkdfSha256Aes128Gcm());
-        }
-    }
-
-    @android.annotation.Hide // This class is not part of the Android public SDK API
-    public static class XwingHkdfSha256Aes256Gcm extends AndroidHpkeSpi {
-        public XwingHkdfSha256Aes256Gcm() {
-            super(new HpkeImpl.XwingHkdfSha256Aes256Gcm());
-        }
-    }
-
-    @android.annotation.Hide // This class is not part of the Android public SDK API
-    public static class XwingHkdfSha256ChaCha20Poly1305 extends AndroidHpkeSpi {
-        public XwingHkdfSha256ChaCha20Poly1305() {
-            super(new HpkeImpl.XwingHkdfSha256ChaCha20Poly1305());
-        }
-    }
-
-    @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlKem768HkdfSha256Aes128Gcm extends AndroidHpkeSpi {
         public MlKem768HkdfSha256Aes128Gcm() {
             super(new HpkeImpl.MlKem768HkdfSha256Aes128Gcm());
@@ -171,6 +150,27 @@ public class AndroidHpkeSpi
     public static class MlKem1024HkdfSha256ChaCha20Poly1305 extends AndroidHpkeSpi {
         public MlKem1024HkdfSha256ChaCha20Poly1305() {
             super(new HpkeImpl.MlKem1024HkdfSha256ChaCha20Poly1305());
+        }
+    }
+
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class XwingHkdfSha256Aes128Gcm extends AndroidHpkeSpi {
+        public XwingHkdfSha256Aes128Gcm() {
+            super(new HpkeImpl.XwingHkdfSha256Aes128Gcm());
+        }
+    }
+
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class XwingHkdfSha256Aes256Gcm extends AndroidHpkeSpi {
+        public XwingHkdfSha256Aes256Gcm() {
+            super(new HpkeImpl.XwingHkdfSha256Aes256Gcm());
+        }
+    }
+
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class XwingHkdfSha256ChaCha20Poly1305 extends AndroidHpkeSpi {
+        public XwingHkdfSha256ChaCha20Poly1305() {
+            super(new HpkeImpl.XwingHkdfSha256ChaCha20Poly1305());
         }
     }
 }

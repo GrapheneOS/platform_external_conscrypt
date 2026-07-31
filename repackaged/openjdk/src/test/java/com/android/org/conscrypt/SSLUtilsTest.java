@@ -28,11 +28,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.nio.ByteBuffer;
 
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
@@ -99,6 +99,29 @@ public class SSLUtilsTest {
         byte[] encoded = getExpectedEncodedBytes(protocols);
         String[] strings = SSLUtils.decodeProtocols(encoded);
         assertArrayEquals(toStrings(protocols), strings);
+    }
+
+    @Test
+    public void decodeProtocolsWithLongLengthsShouldSucceed() {
+        byte[][] protocols = new byte[][] {
+                newValidProtocol(128),
+                newValidProtocol(255),
+        };
+        byte[] encoded = getExpectedEncodedBytes(protocols);
+        String[] strings = SSLUtils.decodeProtocols(encoded);
+        assertArrayEquals(toStrings(protocols), strings);
+    }
+
+    @Test
+    public void decodeProtocolsWithInvalidLengthShouldThrow() {
+        assertThrows(IllegalArgumentException.class,
+                     () -> SSLUtils.decodeProtocols(new byte[] {1}));
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> SSLUtils.decodeProtocols(new byte[] {2, 'a'}));
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> SSLUtils.decodeProtocols(new byte[] {1, 'a', 5, 'b'}));
     }
 
     @Test

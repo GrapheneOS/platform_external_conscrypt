@@ -21,8 +21,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -91,6 +91,8 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.PBEParameterSpec;
 import javax.crypto.spec.PSource;
 import javax.crypto.spec.SecretKeySpec;
+
+import tests.util.ServiceTester;
 
 @RunWith(JUnit4.class)
 public final class CipherTest {
@@ -1047,7 +1049,7 @@ public final class CipherTest {
         Set<String> seenBaseCipherNames = new HashSet<>();
         Set<String> seenCiphersWithModeAndPadding = new HashSet<>();
 
-        Provider[] providers = Security.getProviders();
+        Provider[] providers = ServiceTester.getProviders();
         for (Provider provider : providers) {
             Set<Provider.Service> services = provider.getServices();
             for (Provider.Service service : services) {
@@ -3837,16 +3839,17 @@ public final class CipherTest {
         for (CipherTestParam testVector : testVectors) {
             ArrayList<Provider> providers = new ArrayList<>();
 
-            Provider[] providerArray = Security.getProviders("Cipher." + testVector.transformation);
+            Provider[] providerArray =
+                    ServiceTester.getProviders("Cipher." + testVector.transformation);
             if (providerArray != null) {
                 Collections.addAll(providers, providerArray);
             }
 
             if (testVector.transformation.indexOf('/') > 0) {
-                Provider[] baseTransformProviderArray =
-                        Security.getProviders("Cipher."
-                                              + testVector.transformation.substring(
-                                                      0, testVector.transformation.indexOf('/')));
+                Provider[] baseTransformProviderArray = ServiceTester.getProviders(
+                        "Cipher."
+                        + testVector.transformation.substring(
+                                0, testVector.transformation.indexOf('/')));
                 if (baseTransformProviderArray != null) {
                     Collections.addAll(providers, baseTransformProviderArray);
                 }
@@ -4644,7 +4647,7 @@ public final class CipherTest {
         /* Find all providers that provide ARC4. We must have at least one! */
         Map<String, String> filter = new HashMap<>();
         filter.put("Cipher.ARC4", "");
-        Provider[] providers = Security.getProviders(filter);
+        Provider[] providers = ServiceTester.getProviders(filter);
         assertTrue("There must be security providers of Cipher.ARC4", providers.length > 0);
 
         /* Keep track of this for later error messages */
@@ -4688,7 +4691,7 @@ public final class CipherTest {
 
     @Test
     public void testAES_keyConstrained() throws Exception {
-        Provider[] providers = Security.getProviders();
+        Provider[] providers = ServiceTester.getProviders();
         for (Provider p : providers) {
             if (isBuggyProvider(p.getName())) {
                 continue;
