@@ -924,6 +924,7 @@ java_test {
         "conscrypt-expectations-jar",
         "flag-junit",
         "networksecurity-aconfig-flags-lib",
+        "truth",
     ],
     jarjar_rules: "test-support/aconfig-flags-repackage-for-test-jarjar-rules.txt",
     javacflags: [
@@ -1013,6 +1014,7 @@ java_test_host {
     exclude_srcs: [
         "openjdk/src/test/java/org/conscrypt/ConscryptOpenJdkSuite.java",
         "openjdk/src/test/java/org/conscrypt/ConscryptAndroidSuite.java",
+        "openjdk/src/test/java/org/conscrypt/ConscryptAndroidWithoutTlsSuite.java",
         "openjdk/src/test/java/org/conscrypt/ConscryptTest.java",
         "openjdk/src/test/java/org/conscrypt/RenegotiationTest.java",
     ],

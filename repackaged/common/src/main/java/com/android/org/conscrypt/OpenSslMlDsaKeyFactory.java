@@ -17,8 +17,6 @@
 
 package com.android.org.conscrypt;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.KeyFactorySpi;
@@ -29,7 +27,6 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.KeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
-import java.util.Arrays;
 
 /** An implementation of a {@link KeyFactorySpi} for MLDSA keys based on BoringSSL. */
 @android.annotation.Hide // This class is not part of the Android public SDK API
@@ -57,10 +54,7 @@ public abstract class OpenSslMlDsaKeyFactory extends KeyFactorySpi {
         }
     }
 
-
-    /**
-     * ML-DSA-44
-     */
+    /** ML-DSA-44 */
     @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa44 extends OpenSslMlDsaKeyFactory {
         public MlDsa44() {
@@ -158,7 +152,7 @@ public abstract class OpenSslMlDsaKeyFactory extends KeyFactorySpi {
                                               + keySpec.getClass().getName());
         }
         EncodedKeySpec encodedKeySpec = (EncodedKeySpec) keySpec;
-        if (encodedKeySpec.getFormat().equalsIgnoreCase("raw")) {
+        if (AddressUtils.asciiEqualsIgnoreCase(encodedKeySpec.getFormat(), "raw")) {
             byte[] raw = encodedKeySpec.getEncoded();
             return makePublicKeyFromRaw(raw, defaultAlgorithm);
         }

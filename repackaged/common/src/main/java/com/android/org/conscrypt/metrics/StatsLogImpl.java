@@ -299,7 +299,6 @@ public final class StatsLogImpl implements StatsLog {
                                 majorVersion, minorVersion);
     }
 
-    @SuppressWarnings("NewApi")
     private void write(int atomId, int verificationResult, int verificationReason,
                        int policyCompatVersion, int majorVersion, int minorVersion,
                        int numEmbeddedScts, int numOcspScts, int numTlsScts, int uid,

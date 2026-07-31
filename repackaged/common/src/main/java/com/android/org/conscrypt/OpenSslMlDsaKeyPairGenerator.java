@@ -33,9 +33,7 @@ public class OpenSslMlDsaKeyPairGenerator extends KeyPairGenerator {
         super(algorithm);
     }
 
-    /**
-     * ML-DSA-44
-     */
+    /** ML-DSA-44 */
     @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class MlDsa44 extends OpenSslMlDsaKeyPairGenerator {
         public MlDsa44() {

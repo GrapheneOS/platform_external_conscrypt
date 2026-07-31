@@ -75,6 +75,8 @@ import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.TrustManagerFactorySpi;
 import javax.net.ssl.X509KeyManager;
 
+import tests.util.ServiceTester;
+
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
 public class SSLContextTest {
@@ -323,7 +325,7 @@ public class SSLContextTest {
     public void test_SSLContext_getProvider() throws Exception {
         Provider provider = SSLContext.getDefault().getProvider();
         assertNotNull(provider);
-        assertEquals(StandardNames.JSSE_PROVIDER_NAME, provider.getName());
+        assertEquals("OpenSSLProvider", provider.getClass().getSimpleName());
     }
 
     @Test
@@ -679,7 +681,7 @@ public class SSLContextTest {
         // Find the default provider for TLS and verify that it does NOT support SSLv3.
         Provider defaultTlsProvider = null;
         for (String protocol : new String[] {"SSLContext.TLSv1.2", "SSLContext.TLSv1"}) {
-            for (Provider p : Security.getProviders()) {
+            for (Provider p : ServiceTester.getProviders()) {
                 if (p.get(protocol) != null) {
                     defaultTlsProvider = p;
                     break;

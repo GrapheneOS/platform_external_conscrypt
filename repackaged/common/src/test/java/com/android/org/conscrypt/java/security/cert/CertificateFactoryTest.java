@@ -669,7 +669,7 @@ public class CertificateFactoryTest {
         List<X509Certificate> duplicatedCerts = new ArrayList<>(certs);
         duplicatedCerts.add(cert2.certificate);
 
-        Provider[] providers = Security.getProviders("CertificateFactory.X509");
+        Provider[] providers = ServiceTester.getProviders("CertificateFactory.X509");
         for (Provider p : providers) {
             final CertificateFactory cf = CertificateFactory.getInstance("X.509", p);
 

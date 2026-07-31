@@ -69,6 +69,10 @@ final class OpenSSLSocketFactoryImpl extends SSLSocketFactory {
         // No-op. Engine sockets are always used.
     }
 
+    void setNamedGroups(String[] namedGroups) {
+        sslParameters.setNamedGroups(namedGroups);
+    }
+
     @Override
     public String[] getDefaultCipherSuites() {
         return sslParameters.getEnabledCipherSuites();

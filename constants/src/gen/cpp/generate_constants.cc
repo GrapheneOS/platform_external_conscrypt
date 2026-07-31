@@ -70,7 +70,6 @@ int main(int argc, char** argv) {
     CONST(NID_secp384r1);
     CONST(NID_secp521r1);
     CONST(NID_X25519MLKEM768);
-    CONST(NID_X25519Kyber768Draft00);
     CONST(NID_ML_KEM_1024);
 
     CONST(RSA_PKCS1_PADDING);
