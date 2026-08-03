@@ -80,10 +80,8 @@ public class ConscryptNetworkSecurityPolicy implements NetworkSecurityPolicy {
 
     @Override
     public DomainEncryptionMode getDomainEncryptionMode(String hostname) {
-        // Domain encryption is enabled if it is supported by the platform AND
-        // the API is available in libcore.
-        if (org.conscrypt.net.flags.Flags.encryptedClientHelloPlatform()
-            && com.android.libcore.Flags.networkSecurityPolicyEchApi()) {
+        // Domain encryption is only supported on SDK 37+. This check is exclusive.
+        if (Platform.isSdkGreater(36)) {
             return platformToConscryptEncryptionMode(policy.getDomainEncryptionMode(hostname));
         }
         return DomainEncryptionMode.UNKNOWN;
