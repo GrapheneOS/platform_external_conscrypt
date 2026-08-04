@@ -39,10 +39,6 @@ public class OpenSslCompositeMlDsaPrivateKeyTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip EC keys until we add support for them.
-            if (algName.contains("EC")) {
-                continue;
-            }
             CompositeMlDsaAlgorithm compositeMlDsaAlgorithm =
                     CompositeMlDsaAlgorithm.fromName(algName);
             byte[] rawKey = TestUtils.decodeBase64(tv.getString("sk"));

@@ -607,14 +607,13 @@ public class SSLEngineVersionCompatibilityTest {
                                    .build();
         // tls_unique isn't supported in TLS 1.3
         assumeTlsV1_2Connection();
-        TestSSLEnginePair pair =
-                TestSSLEnginePair.create(c, new TestSSLEnginePair.Hooks() {
-                    @Override
-                    void beforeBeginHandshake(SSLEngine client, SSLEngine server) {
-                        assertNull(Conscrypt.getTlsUnique(client));
-                        assertNull(Conscrypt.getTlsUnique(server));
-                    }
-                });
+        TestSSLEnginePair pair = TestSSLEnginePair.create(c, new TestSSLEnginePair.Hooks() {
+            @Override
+            void beforeBeginHandshake(SSLEngine client, SSLEngine server) {
+                assertNull(Conscrypt.getTlsUnique(client));
+                assertNull(Conscrypt.getTlsUnique(server));
+            }
+        });
         try {
             assertConnected(pair);
 
@@ -635,18 +634,17 @@ public class SSLEngineVersionCompatibilityTest {
                                    .clientProtocol(clientVersion)
                                    .serverProtocol(serverVersion)
                                    .build();
-        TestSSLEnginePair pair =
-                TestSSLEnginePair.create(c, new TestSSLEnginePair.Hooks() {
-                    @Override
-                    void beforeBeginHandshake(SSLEngine client, SSLEngine server) {
-                        try {
-                            assertNull(Conscrypt.exportKeyingMaterial(client, "FOO", null, 20));
-                            assertNull(Conscrypt.exportKeyingMaterial(server, "FOO", null, 20));
-                        } catch (SSLException e) {
-                            throw new RuntimeException(e);
-                        }
-                    }
-                });
+        TestSSLEnginePair pair = TestSSLEnginePair.create(c, new TestSSLEnginePair.Hooks() {
+            @Override
+            void beforeBeginHandshake(SSLEngine client, SSLEngine server) {
+                try {
+                    assertNull(Conscrypt.exportKeyingMaterial(client, "FOO", null, 20));
+                    assertNull(Conscrypt.exportKeyingMaterial(server, "FOO", null, 20));
+                } catch (SSLException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        });
         try {
             assertConnected(pair);
 

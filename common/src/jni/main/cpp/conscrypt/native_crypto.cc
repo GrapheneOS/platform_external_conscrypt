@@ -824,10 +824,66 @@ void init_engine_globals() {
 #define THROW_SOCKETTIMEOUTEXCEPTION (-3)
 #define THROWN_EXCEPTION (-4)
 
-/**
- * private static native int EVP_PKEY_new_RSA(byte[] n, byte[] e, byte[] d,
- * byte[] p, byte[] q);
- */
+static jbyteArray NativeCrypto_wrap_EC_private_key_pkcs8(JNIEnv* env, jclass,
+                                                         jbyteArray rawKeyBytes) {
+    CHECK_ERROR_QUEUE_ON_RETURN;
+    JNI_TRACE("NativeCrypto_wrap_EC_private_key_pkcs8");
+    if (rawKeyBytes == nullptr) {
+        conscrypt::jniutil::throwNullPointerException(env, "rawKeyBytes == null");
+        return nullptr;
+    }
+
+    ScopedByteArrayRO bytes(env, rawKeyBytes);
+    if (bytes.get() == nullptr) {
+        return nullptr;
+    }
+
+    CBS cbs;
+    CBS_init(&cbs, reinterpret_cast<const uint8_t*>(bytes.get()), bytes.size());
+    bssl::UniquePtr<EC_KEY> ec_key(EC_KEY_parse_private_key(&cbs, nullptr));
+    if (!ec_key || CBS_len(&cbs) != 0) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(
+                env, "Error parsing EC private key", conscrypt::jniutil::throwParsingException);
+        return nullptr;
+    }
+
+    bssl::UniquePtr<EVP_PKEY> pkey(EVP_PKEY_new());
+    if (!pkey) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EVP_PKEY_new failed");
+        return nullptr;
+    }
+
+    if (!EVP_PKEY_assign_EC_KEY(pkey.get(), ec_key.get())) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EVP_PKEY_assign_EC_KEY");
+        return nullptr;
+    }
+    ec_key.release();  // pkey now owns the ec_key
+
+    bssl::ScopedCBB cbb;
+    if (!CBB_init(cbb.get(), 0)) {
+        conscrypt::jniutil::throwOutOfMemory(env, "CBB_init failed");
+        return nullptr;
+    }
+    if (!EVP_marshal_private_key(cbb.get(), pkey.get())) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EVP_marshal_private_key");
+        return nullptr;
+    }
+
+    uint8_t* out_data;
+    size_t out_len;
+    if (!CBB_finish(cbb.get(), &out_data, &out_len)) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "CBB_finish");
+        return nullptr;
+    }
+    bssl::UniquePtr<uint8_t> free_data(out_data);
+
+    jbyteArray result = env->NewByteArray(out_len);
+    if (result != nullptr) {
+        env->SetByteArrayRegion(result, 0, out_len, reinterpret_cast<jbyte*>(out_data));
+    }
+    return result;
+}
+
 static jbyteArray NativeCrypto_wrap_RSA_private_key_pkcs8(JNIEnv* env, jclass,
                                                           jbyteArray rawKeyBytes) {
     CHECK_ERROR_QUEUE_ON_RETURN;
@@ -923,6 +979,89 @@ static jbyteArray NativeCrypto_wrap_RSA_public_key_x509(JNIEnv* env, jclass,
         return nullptr;
     }
     rsa.release();  // pkey now owns the rsa
+
+    bssl::ScopedCBB cbb;
+    if (!CBB_init(cbb.get(), 0)) {
+        conscrypt::jniutil::throwOutOfMemory(env, "CBB_init failed");
+        return nullptr;
+    }
+    if (!EVP_marshal_public_key(cbb.get(), pkey.get())) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EVP_marshal_public_key");
+        return nullptr;
+    }
+
+    uint8_t* out_data;
+    size_t out_len;
+    if (!CBB_finish(cbb.get(), &out_data, &out_len)) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "CBB_finish");
+        return nullptr;
+    }
+    bssl::UniquePtr<uint8_t> free_data(out_data);
+
+    jbyteArray result = env->NewByteArray(out_len);
+    if (result == nullptr) {
+        return nullptr;
+    }
+    env->SetByteArrayRegion(result, 0, out_len, reinterpret_cast<const jbyte*>(out_data));
+    return result;
+}
+
+static jbyteArray NativeCrypto_wrap_EC_public_key_x509(JNIEnv* env, jclass, jbyteArray rawKeyBytes,
+                                                       jstring curveNameJava) {
+    CHECK_ERROR_QUEUE_ON_RETURN;
+    JNI_TRACE("NativeCrypto_wrap_EC_public_key_x509");
+    if (rawKeyBytes == nullptr) {
+        conscrypt::jniutil::throwNullPointerException(env, "rawKeyBytes == null");
+        return nullptr;
+    }
+    if (curveNameJava == nullptr) {
+        conscrypt::jniutil::throwNullPointerException(env, "curveName == null");
+        return nullptr;
+    }
+
+    ScopedUtfChars curveName(env, curveNameJava);
+    if (curveName.c_str() == nullptr) {
+        return nullptr;
+    }
+
+    int nid = OBJ_sn2nid(curveName.c_str());
+    if (nid == NID_undef) {
+        conscrypt::jniutil::throwParsingException(
+                env, "Error parsing EC public key: unknown curve name");
+        return nullptr;
+    }
+
+    ScopedByteArrayRO bytes(env, rawKeyBytes);
+    if (bytes.get() == nullptr) {
+        return nullptr;
+    }
+
+    bssl::UniquePtr<EC_KEY> ec(EC_KEY_new_by_curve_name(nid));
+    if (!ec) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env,
+                                                             "EC_KEY_new_by_curve_name failed");
+        return nullptr;
+    }
+
+    const uint8_t* ptr = reinterpret_cast<const uint8_t*>(bytes.get());
+    EC_KEY* raw_ec = ec.get();
+    if (!o2i_ECPublicKey(&raw_ec, &ptr, bytes.size())) {
+        conscrypt::jniutil::throwParsingException(env, "Error parsing EC public key");
+        ERR_clear_error();
+        return nullptr;
+    }
+
+    bssl::UniquePtr<EVP_PKEY> pkey(EVP_PKEY_new());
+    if (!pkey) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EVP_PKEY_new failed");
+        return nullptr;
+    }
+
+    if (!EVP_PKEY_assign_EC_KEY(pkey.get(), ec.get())) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EVP_PKEY_assign_EC_KEY");
+        return nullptr;
+    }
+    ec.release();  // pkey now owns the ec_key
 
     bssl::ScopedCBB cbb;
     if (!CBB_init(cbb.get(), 0)) {
@@ -1062,6 +1201,112 @@ static jbyteArray NativeCrypto_unwrap_RSA_public_key_x509(JNIEnv* env, jclass,
     return result;
 }
 
+static jbyteArray NativeCrypto_unwrap_EC_private_key_pkcs8(JNIEnv* env, jclass,
+                                                           jbyteArray rawKeyBytes) {
+    CHECK_ERROR_QUEUE_ON_RETURN;
+    JNI_TRACE("NativeCrypto_unwrap_EC_private_key_pkcs8");
+    if (rawKeyBytes == nullptr) {
+        conscrypt::jniutil::throwNullPointerException(env, "rawKeyBytes == null");
+        return nullptr;
+    }
+
+    ScopedByteArrayRO bytes(env, rawKeyBytes);
+    if (bytes.get() == nullptr) {
+        return nullptr;
+    }
+
+    CBS cbs;
+    CBS_init(&cbs, reinterpret_cast<const uint8_t*>(bytes.get()), bytes.size());
+    bssl::UniquePtr<EVP_PKEY> pkey(EVP_parse_private_key(&cbs));
+    if (!pkey || CBS_len(&cbs) != 0) {
+        conscrypt::jniutil::throwParsingException(env, "Error parsing PKCS#8 private key");
+        ERR_clear_error();
+        return nullptr;
+    }
+
+    EC_KEY* ec = EVP_PKEY_get0_EC_KEY(pkey.get());
+    if (ec == nullptr) {
+        conscrypt::jniutil::throwParsingException(env, "Key is not an EC key");
+        ERR_clear_error();
+        return nullptr;
+    }
+
+    bssl::ScopedCBB cbb;
+    if (!CBB_init(cbb.get(), 0)) {
+        conscrypt::jniutil::throwOutOfMemory(env, "CBB_init failed");
+        return nullptr;
+    }
+    if (!EC_KEY_marshal_private_key(cbb.get(), ec, EC_PKEY_NO_PUBKEY)) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "EC_KEY_marshal_private_key");
+        return nullptr;
+    }
+
+    uint8_t* out_data;
+    size_t out_len;
+    if (!CBB_finish(cbb.get(), &out_data, &out_len)) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "CBB_finish");
+        return nullptr;
+    }
+    bssl::UniquePtr<uint8_t> free_data(out_data);
+
+    jbyteArray result = env->NewByteArray(out_len);
+    if (result == nullptr) {
+        return nullptr;
+    }
+    env->SetByteArrayRegion(result, 0, out_len, reinterpret_cast<const jbyte*>(out_data));
+    return result;
+}
+
+static jbyteArray NativeCrypto_unwrap_EC_public_key_x509(JNIEnv* env, jclass,
+                                                         jbyteArray rawKeyBytes) {
+    CHECK_ERROR_QUEUE_ON_RETURN;
+    JNI_TRACE("NativeCrypto_unwrap_EC_public_key_x509");
+    if (rawKeyBytes == nullptr) {
+        conscrypt::jniutil::throwNullPointerException(env, "rawKeyBytes == null");
+        return nullptr;
+    }
+
+    ScopedByteArrayRO bytes(env, rawKeyBytes);
+    if (bytes.get() == nullptr) {
+        return nullptr;
+    }
+
+    CBS cbs;
+    CBS_init(&cbs, reinterpret_cast<const uint8_t*>(bytes.get()), bytes.size());
+    bssl::UniquePtr<EVP_PKEY> pkey(EVP_parse_public_key(&cbs));
+    if (!pkey || CBS_len(&cbs) != 0) {
+        conscrypt::jniutil::throwParsingException(env, "Error parsing X.509 SPKI public key");
+        ERR_clear_error();
+        return nullptr;
+    }
+
+    EC_KEY* ec = EVP_PKEY_get0_EC_KEY(pkey.get());
+    if (ec == nullptr) {
+        conscrypt::jniutil::throwParsingException(env, "Key is not an EC key");
+        ERR_clear_error();
+        return nullptr;
+    }
+
+    uint8_t* out_data = nullptr;
+    int out_len = i2o_ECPublicKey(ec, &out_data);
+    if (out_len <= 0) {
+        conscrypt::jniutil::throwExceptionFromBoringSSLError(env, "i2o_ECPublicKey");
+        return nullptr;
+    }
+    bssl::UniquePtr<uint8_t> free_data(out_data);
+
+    jbyteArray result = env->NewByteArray(out_len);
+    if (result == nullptr) {
+        return nullptr;
+    }
+    env->SetByteArrayRegion(result, 0, out_len, reinterpret_cast<const jbyte*>(out_data));
+    return result;
+}
+
+/**
+ * private static native int EVP_PKEY_new_RSA(byte[] n, byte[] e, byte[] d,
+ * byte[] p, byte[] q);
+ */
 static jlong NativeCrypto_EVP_PKEY_new_RSA(JNIEnv* env, jclass, jbyteArray n, jbyteArray e,
                                            jbyteArray d, jbyteArray p, jbyteArray q,
                                            jbyteArray dmp1, jbyteArray dmq1, jbyteArray iqmp) {
@@ -8351,183 +8596,6 @@ static void info_callback_LOG(const SSL* s, int where, int ret) {
     }
 }
 
-#ifdef _WIN32
-
-/**
- * Dark magic helper function that checks, for a given SSL session, whether it
- * can SSL_read() or SSL_write() without blocking. Takes into account any
- * concurrent attempts to close the SSLSocket from the Java side. This is
- * needed to get rid of the hangs that occur when thread #1 closes the SSLSocket
- * while thread #2 is sitting in a blocking read or write. The type argument
- * specifies whether we are waiting for readability or writability. It expects
- * to be passed either SSL_ERROR_WANT_READ or SSL_ERROR_WANT_WRITE, since we
- * only need to wait in case one of these problems occurs.
- *
- * @param env
- * @param type Either SSL_ERROR_WANT_READ or SSL_ERROR_WANT_WRITE
- * @param fdObject The FileDescriptor, since appData->fileDescriptor should be
- * NULL
- * @param appData The application data structure with mutex info etc.
- * @param timeout_millis The timeout value for select call, with the special
- * value 0 meaning no timeout at all (wait indefinitely). Note: This is the Java
- * semantics of the timeout value, not the usual select() semantics.
- * @return THROWN_EXCEPTION on close socket, 0 on timeout, -1 on error, and 1 on
- * success
- */
-static int sslSelect(JNIEnv* env, int type, jobject fdObject, AppData* appData,
-                     int timeout_millis) {
-    int result = -1;
-
-    NetFd fd(env, fdObject);
-    do {
-        if (fd.isClosed()) {
-            result = THROWN_EXCEPTION;
-            break;
-        }
-
-        WSAEVENT events[2];
-        events[0] = appData->interruptEvent;
-        events[1] = WSACreateEvent();
-        if (events[1] == WSA_INVALID_EVENT) {
-            JNI_TRACE("sslSelect failure in WSACreateEvent: %d", WSAGetLastError());
-            break;
-        }
-
-        if (WSAEventSelect(fd.get(), events[1],
-                           (type == SSL_ERROR_WANT_READ ? FD_READ : FD_WRITE) | FD_CLOSE) ==
-            SOCKET_ERROR) {
-            JNI_TRACE("sslSelect failure in WSAEventSelect: %d", WSAGetLastError());
-            break;
-        }
-
-        JNI_TRACE("sslSelect type=%s fd=%d appData=%p timeout_millis=%d",
-                  (type == SSL_ERROR_WANT_READ) ? "READ" : "WRITE", fd.get(), appData,
-                  timeout_millis);
-
-        int rc = WSAWaitForMultipleEvents(
-                2, events, FALSE, timeout_millis == 0 ? WSA_INFINITE : timeout_millis, FALSE);
-        if (rc == WSA_WAIT_FAILED) {
-            JNI_TRACE("WSAWaitForMultipleEvents failed: %d", WSAGetLastError());
-            result = -1;
-        } else if (rc == WSA_WAIT_TIMEOUT) {
-            result = 0;
-        } else {
-            result = 1;
-        }
-        WSACloseEvent(events[1]);
-    } while (0);
-
-    JNI_TRACE("sslSelect type=%s fd=%d appData=%p timeout_millis=%d => %d",
-              (type == SSL_ERROR_WANT_READ) ? "READ" : "WRITE", fd.get(), appData, timeout_millis,
-              result);
-
-    std::lock_guard<std::mutex> appDataLock(appData->mutex);
-    appData->waitingThreads--;
-
-    return result;
-}
-
-#else   // !defined(_WIN32)
-
-/**
- * Dark magic helper function that checks, for a given SSL session, whether it
- * can SSL_read() or SSL_write() without blocking. Takes into account any
- * concurrent attempts to close the SSLSocket from the Java side. This is
- * needed to get rid of the hangs that occur when thread #1 closes the SSLSocket
- * while thread #2 is sitting in a blocking read or write. The type argument
- * specifies whether we are waiting for readability or writability. It expects
- * to be passed either SSL_ERROR_WANT_READ or SSL_ERROR_WANT_WRITE, since we
- * only need to wait in case one of these problems occurs.
- *
- * @param env
- * @param type Either SSL_ERROR_WANT_READ or SSL_ERROR_WANT_WRITE
- * @param fdObject The FileDescriptor, since appData->fileDescriptor should be
- * nullptr
- * @param appData The application data structure with mutex info etc.
- * @param timeout_millis The timeout value for poll call, with the special value
- *                0 meaning no timeout at all (wait indefinitely). Note: This is
- *                the Java semantics of the timeout value, not the usual
- *                poll() semantics.
- * @return The result of the inner poll() call,
- * THROW_SOCKETEXCEPTION if a SocketException was thrown, -1 on
- * additional errors
- */
-static int sslSelect(JNIEnv* env, int type, jobject fdObject, AppData* appData,
-                     int timeout_millis) {
-    // This loop is an expanded version of the NET_FAILURE_RETRY
-    // macro. It cannot simply be used in this case because poll
-    // cannot be restarted without recreating the pollfd structure.
-    int result;
-    struct pollfd fds[2];
-    do {
-        NetFd fd(env, fdObject);
-        if (fd.isClosed()) {
-            result = THROWN_EXCEPTION;
-            break;
-        }
-        int intFd = fd.get();
-        JNI_TRACE("sslSelect type=%s fd=%d appData=%p timeout_millis=%d",
-                  (type == SSL_ERROR_WANT_READ) ? "READ" : "WRITE", intFd, appData, timeout_millis);
-
-        memset(&fds, 0, sizeof(fds));
-        fds[0].fd = intFd;
-        if (type == SSL_ERROR_WANT_READ) {
-            fds[0].events = POLLIN | POLLPRI;
-        } else {
-            fds[0].events = POLLOUT | POLLPRI;
-        }
-
-        fds[1].fd = appData->fdsEmergency[0];
-        fds[1].events = POLLIN | POLLPRI;
-
-        // Converting from Java semantics to Posix semantics.
-        if (timeout_millis <= 0) {
-            timeout_millis = -1;
-        }
-
-        CompatibilityCloseMonitor monitor(intFd);
-
-        result = poll(fds, sizeof(fds) / sizeof(fds[0]), timeout_millis);
-        JNI_TRACE("sslSelect %s fd=%d appData=%p timeout_millis=%d => %d",
-                  (type == SSL_ERROR_WANT_READ) ? "READ" : "WRITE", fd.get(), appData,
-                  timeout_millis, result);
-        if (result == -1) {
-            if (fd.isClosed()) {
-                result = THROWN_EXCEPTION;
-                break;
-            }
-            if (errno != EINTR) {
-                break;
-            }
-        }
-    } while (result == -1);
-
-    std::lock_guard<std::mutex> appDataLock(appData->mutex);
-
-    if (result > 0) {
-        // We have been woken up by a token in the emergency pipe. We
-        // can't be sure the token is still in the pipe at this point
-        // because it could have already been read by the thread that
-        // originally wrote it if it entered sslSelect and acquired
-        // the mutex before we did. Thus we cannot safely read from
-        // the pipe in a blocking way (so we make the pipe
-        // non-blocking at creation).
-        if (fds[1].revents & POLLIN) {
-            char token;
-            do {
-                CONSCRYPT_UNUSED int n = read(appData->fdsEmergency[0], &token, 1);
-            } while (errno == EINTR);
-        }
-    }
-
-    // Tell the world that there is now one thread less waiting for the
-    // underlying network.
-    appData->waitingThreads--;
-
-    return result;
-}
-#endif  // !defined(_WIN32)
-
 /**
  * Helper function that wakes up a thread blocked in select(), in case there is
  * one. Is being called by sslRead() and sslWrite() as well as by JNI glue
@@ -10155,8 +10223,6 @@ static void NativeCrypto_setHasApplicationProtocolSelector(JNIEnv* env, jclass, 
     }
 }
 
-
-
 static jstring NativeCrypto_SSL_get_current_cipher(JNIEnv* env, jclass, jlong ssl_address,
                                                    CONSCRYPT_UNUSED jobject ssl_holder) {
     CHECK_ERROR_QUEUE_ON_RETURN;
@@ -10258,14 +10324,6 @@ static jobjectArray NativeCrypto_SSL_get0_peer_certificates(JNIEnv* env, jclass,
     return array.release();
 }
 
-
-
-
-
-
-
-
-
 /**
  * Interrupt any pending I/O before closing the socket.
  */
@@ -10291,8 +10349,6 @@ static void NativeCrypto_SSL_interrupt(JNIEnv* env, jclass, jlong ssl_address,
         sslNotify(appData);
     }
 }
-
-
 
 static jint NativeCrypto_SSL_get_shutdown(JNIEnv* env, jclass, jlong ssl_address,
                                           CONSCRYPT_UNUSED jobject ssl_holder) {
@@ -12048,10 +12104,14 @@ static JNINativeMethod sNativeCryptoMethods[] = {
         CONSCRYPT_NATIVE_METHOD(CMAC_UpdateDirect, "(" REF_CMAC_CTX "JI)V"),
         CONSCRYPT_NATIVE_METHOD(CMAC_Final, "(" REF_CMAC_CTX ")[B"),
         CONSCRYPT_NATIVE_METHOD(CMAC_Reset, "(" REF_CMAC_CTX ")V"),
+        CONSCRYPT_NATIVE_METHOD(wrap_EC_private_key_pkcs8, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(wrap_RSA_private_key_pkcs8, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(wrap_RSA_public_key_x509, "([B)[B"),
+        CONSCRYPT_NATIVE_METHOD(wrap_EC_public_key_x509, "([BLjava/lang/String;)[B"),
         CONSCRYPT_NATIVE_METHOD(unwrap_RSA_private_key_pkcs8, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(unwrap_RSA_public_key_x509, "([B)[B"),
+        CONSCRYPT_NATIVE_METHOD(unwrap_EC_private_key_pkcs8, "([B)[B"),
+        CONSCRYPT_NATIVE_METHOD(unwrap_EC_public_key_x509, "([B)[B"),
         CONSCRYPT_NATIVE_METHOD(EVP_PKEY_new_RSA, "([B[B[B[B[B[B[B[B)J"),
         CONSCRYPT_NATIVE_METHOD(EVP_PKEY_new_EC_KEY, "(" REF_EC_GROUP REF_EC_POINT "[B)J"),
         CONSCRYPT_NATIVE_METHOD(EVP_PKEY_type, "(" REF_EVP_PKEY ")I"),

@@ -415,8 +415,6 @@ final public class Platform {
         return new Java8EngineSocket(socket, hostname, port, autoClose, sslParameters);
     }
 
-
-
     /**
      * Wrap the SocketFactory with the platform wrapper if needed for compatability.
      * For the platform-bundled library we never need to wrap.

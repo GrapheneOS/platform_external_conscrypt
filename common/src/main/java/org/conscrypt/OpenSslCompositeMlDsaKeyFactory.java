@@ -58,6 +58,13 @@ public abstract class OpenSslCompositeMlDsaKeyFactory extends KeyFactorySpi {
         }
     }
 
+    /** Key factory for MLDSA44-ECDSA-P256-SHA256. */
+    public static class Mldsa44EcdsaP256Sha256 extends OpenSslCompositeMlDsaKeyFactory {
+        public Mldsa44EcdsaP256Sha256() {
+            super(CompositeMlDsaAlgorithm.MLDSA44_ECDSA_P256_SHA256);
+        }
+    }
+
     /** Key factory for MLDSA65-RSA3072-PSS-SHA512. */
     public static class Mldsa65Rsa3072PssSha512 extends OpenSslCompositeMlDsaKeyFactory {
         public Mldsa65Rsa3072PssSha512() {
@@ -86,10 +93,31 @@ public abstract class OpenSslCompositeMlDsaKeyFactory extends KeyFactorySpi {
         }
     }
 
+    /** Key factory for MLDSA65-ECDSA-P256-SHA512. */
+    public static class Mldsa65EcdsaP256Sha512 extends OpenSslCompositeMlDsaKeyFactory {
+        public Mldsa65EcdsaP256Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA65_ECDSA_P256_SHA512);
+        }
+    }
+
+    /** Key factory for MLDSA65-ECDSA-P384-SHA512. */
+    public static class Mldsa65EcdsaP384Sha512 extends OpenSslCompositeMlDsaKeyFactory {
+        public Mldsa65EcdsaP384Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA65_ECDSA_P384_SHA512);
+        }
+    }
+
     /** Key factory for MLDSA65-Ed25519-SHA512. */
     public static class Mldsa65Ed25519Sha512 extends OpenSslCompositeMlDsaKeyFactory {
         public Mldsa65Ed25519Sha512() {
             super(CompositeMlDsaAlgorithm.MLDSA65_ED25519_SHA512);
+        }
+    }
+
+    /** Key factory for MLDSA87-ECDSA-P384-SHA512. */
+    public static class Mldsa87EcdsaP384Sha512 extends OpenSslCompositeMlDsaKeyFactory {
+        public Mldsa87EcdsaP384Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA87_ECDSA_P384_SHA512);
         }
     }
 
@@ -104,6 +132,13 @@ public abstract class OpenSslCompositeMlDsaKeyFactory extends KeyFactorySpi {
     public static class Mldsa87Rsa4096PssSha512 extends OpenSslCompositeMlDsaKeyFactory {
         public Mldsa87Rsa4096PssSha512() {
             super(CompositeMlDsaAlgorithm.MLDSA87_RSA4096_PSS_SHA512);
+        }
+    }
+
+    /** Key factory for MLDSA87-ECDSA-P521-SHA512. */
+    public static class Mldsa87EcdsaP521Sha512 extends OpenSslCompositeMlDsaKeyFactory {
+        public Mldsa87EcdsaP521Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA87_ECDSA_P521_SHA512);
         }
     }
 

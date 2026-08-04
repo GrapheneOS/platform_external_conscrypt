@@ -95,10 +95,6 @@ public class OpenSslCompositeMlDsaPublicKeyTest {
             String algName = tv.getString("tcid");
             assertThat(algName.startsWith("id-")).isTrue();
             algName = algName.substring(3);
-            // Temporarily skip EC keys until we add support for them.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             CompositeMlDsaAlgorithm compositeMlDsaAlgorithm =
                     CompositeMlDsaAlgorithm.fromName(algName);
             byte[] rawKey = TestUtils.decodeBase64(tv.getString("pk"));
@@ -119,10 +115,6 @@ public class OpenSslCompositeMlDsaPublicKeyTest {
             String algName = tv.getString("tcid");
             assertThat(algName.startsWith("id-")).isTrue();
             algName = algName.substring(3);
-            // Temporarily skip EC keys until we add support for them.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] spkiBytes = TestUtils.decodeBase64(tv.getString("pkx509"));
             byte[] rawBytes = TestUtils.decodeBase64(tv.getString("pk"));
             OpenSslCompositeMlDsaPublicKey publicKey = new OpenSslCompositeMlDsaPublicKey(

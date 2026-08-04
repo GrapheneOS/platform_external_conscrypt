@@ -523,10 +523,8 @@ final class NativeSsl {
 
     private void enableEchBasedOnPolicy(String hostname) throws SSLException {
         EchOptions opts = parameters.getEchOptions(hostname);
-        echHandshakeBuilder
-            .setEchOptions(opts)
-            .setHostname(hostname)
-            .setPolicy(parameters.getPolicy());
+        echHandshakeBuilder.setEchOptions(opts).setHostname(hostname).setPolicy(
+                parameters.getPolicy());
 
         if (opts == null) {
             return;
