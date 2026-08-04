@@ -31,16 +31,18 @@ import org.junit.runners.JUnit4;
 
 import java.security.InvalidKeyException;
 import java.security.Key;
+import java.security.KeyFactory;
+import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
+import java.security.Provider;
 import java.security.PublicKey;
 import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.KeyFactory;
-import java.security.NoSuchAlgorithmException;
-import java.security.Provider;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
+
+import javax.crypto.spec.DESKeySpec;
 
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
@@ -86,11 +88,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] pkBytes = TestUtils.decodeBase64(tv.getString("pk"));
             RawKeySpec rawKeySpec = new RawKeySpec(pkBytes);
             KeyFactory keyFactory = getInstance(algName);
@@ -110,11 +107,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] skBytes = TestUtils.decodeBase64(tv.getString("sk"));
             RawKeySpec rawKeySpec = new RawKeySpec(skBytes);
             KeyFactory keyFactory = getInstance(algName);
@@ -134,11 +126,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] pkBytes = TestUtils.decodeBase64(tv.getString("pk"));
             KeyFactory keyFactory = getInstance(algName);
             OpenSslCompositeMlDsaPublicKey publicKey = new OpenSslCompositeMlDsaPublicKey(
@@ -158,11 +145,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] skBytes = TestUtils.decodeBase64(tv.getString("sk"));
             KeyFactory keyFactory = getInstance(algName);
             OpenSslCompositeMlDsaPrivateKey privateKey = new OpenSslCompositeMlDsaPrivateKey(
@@ -182,11 +164,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] pkcs8Bytes = TestUtils.decodeBase64(tv.getString("skpkcs8"));
             byte[] rawBytes = TestUtils.decodeBase64(tv.getString("sk"));
             KeyFactory keyFactory = getInstance(algName);
@@ -204,16 +181,11 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
     }
 
     @Test
-    public void getKeySpec_worksForPublicKey_X509() throws Exception {
+    public void getKeySpec_worksForPublicKey_x509() throws Exception {
         for (TestVector tv : TestUtils.readTestVectors("crypto/composite_mldsa.txt")) {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] x509Bytes = Base64.getDecoder().decode(tv.getString("pkx509"));
             byte[] rawBytes = Base64.getDecoder().decode(tv.getString("pk"));
             KeyFactory keyFactory = getInstance(algName);
@@ -236,11 +208,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] pkBytes = TestUtils.decodeBase64(tv.getString("pk"));
             byte[] skBytes = TestUtils.decodeBase64(tv.getString("sk"));
             OpenSslCompositeMlDsaPublicKey publicKey = new OpenSslCompositeMlDsaPublicKey(
@@ -263,8 +230,7 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
                 new OpenSslMlDsaPrivateKey(new byte[32], MlDsaAlgorithm.ML_DSA_44);
         KeyFactory keyFactory = KeyFactory.getInstance("MLDSA44-Ed25519-SHA512", PROVIDER);
 
-        assertThrows(InvalidKeyException.class,
-                     () -> keyFactory.translateKey(mlDsaPrivateKey));
+        assertThrows(InvalidKeyException.class, () -> keyFactory.translateKey(mlDsaPrivateKey));
     }
 
     @Test
@@ -273,15 +239,9 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             KeyFactory keyFactory = getInstance(algName);
 
-            assertThrows(InvalidKeySpecException.class,
-                         () -> keyFactory.generatePublic(null));
+            assertThrows(InvalidKeySpecException.class, () -> keyFactory.generatePublic(null));
         }
     }
 
@@ -291,15 +251,9 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             KeyFactory keyFactory = getInstance(algName);
 
-            assertThrows(InvalidKeySpecException.class,
-                         () -> keyFactory.generatePrivate(null));
+            assertThrows(InvalidKeySpecException.class, () -> keyFactory.generatePrivate(null));
         }
     }
 
@@ -309,11 +263,21 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
+            KeyFactory keyFactory = getInstance(algName);
+            DESKeySpec unsupportedKeySpec =
+                    new DESKeySpec(TestUtils.decodeBase64(tv.getString("pkx509")));
+
+            assertThrows(InvalidKeySpecException.class,
+                         () -> keyFactory.generatePublic(unsupportedKeySpec));
+        }
+    }
+
+    @Test
+    public void generatePublic_invalidKeySpecValue_throws() throws Exception {
+        for (TestVector tv : TestUtils.readTestVectors("crypto/composite_mldsa.txt")) {
+            String algName = tv.getString("tcid");
+            assertThat(algName).startsWith("id-");
+            algName = algName.substring(3);
             KeyFactory keyFactory = getInstance(algName);
             X509EncodedKeySpec x509Spec =
                     new X509EncodedKeySpec(TestUtils.decodeBase64(tv.getString("pk")));
@@ -329,11 +293,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] pkcs8Bytes = TestUtils.decodeBase64(tv.getString("skpkcs8"));
             byte[] rawBytes = TestUtils.decodeBase64(tv.getString("sk"));
             PKCS8EncodedKeySpec pkcs8Spec = new PKCS8EncodedKeySpec(pkcs8Bytes);
@@ -354,15 +313,27 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             KeyFactory keyFactory = getInstance(algName);
             PKCS8EncodedKeySpec pkcs8Spec =
                     new PKCS8EncodedKeySpec(TestUtils.decodeBase64(tv.getString("sk")));
 
             assertThrows(InvalidKeySpecException.class,
                          () -> keyFactory.generatePrivate(pkcs8Spec));
+        }
+    }
+
+    @Test
+    public void generatePrivate_unsupportedKeySpec_throws() throws Exception {
+        for (TestVector tv : TestUtils.readTestVectors("crypto/composite_mldsa.txt")) {
+            String algName = tv.getString("tcid");
+            assertThat(algName).startsWith("id-");
+            algName = algName.substring(3);
+            KeyFactory keyFactory = getInstance(algName);
+            DESKeySpec unsupportedKeySpec =
+                    new DESKeySpec(TestUtils.decodeBase64(tv.getString("skpkcs8")));
+
+            assertThrows(InvalidKeySpecException.class,
+                         () -> keyFactory.generatePrivate(unsupportedKeySpec));
         }
     }
 
@@ -472,11 +443,6 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             byte[] pkX509Bytes = TestUtils.decodeBase64(tv.getString("pkx509"));
             byte[] rawBytes = TestUtils.decodeBase64(tv.getString("pk"));
             X509EncodedKeySpec x509Spec = new X509EncodedKeySpec(pkX509Bytes);
@@ -497,18 +463,12 @@ public class OpenSslCompositeMlDsaKeyFactoryTest {
             String algName = tv.getString("tcid");
             assertThat(algName).startsWith("id-");
             algName = algName.substring(3);
-            // Temporarily skip ECDSA algorithms. We'll remove this check once the support
-            // is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
             KeyFactory keyFactory = getInstance(algName);
             // using `pk` (raw) as invalid X.509 SPKI encoded byte array
             X509EncodedKeySpec x509Spec =
                     new X509EncodedKeySpec(TestUtils.decodeBase64(tv.getString("pk")));
 
-            assertThrows(InvalidKeySpecException.class,
-                         () -> keyFactory.generatePublic(x509Spec));
+            assertThrows(InvalidKeySpecException.class, () -> keyFactory.generatePublic(x509Spec));
         }
     }
 

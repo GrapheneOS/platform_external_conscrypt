@@ -38,7 +38,7 @@ public class OpenSslCompositeMlDsaPublicKey implements PublicKey {
     private final byte[] classicRawKey;
 
     public OpenSslCompositeMlDsaPublicKey(byte[] rawKey, CompositeMlDsaAlgorithm algorithm)
-            throws IllegalArgumentException {
+            throws IllegalArgumentException, InvalidKeySpecException {
         this.algorithm = algorithm;
         int mlLen = algorithm.getMlDsaAlgorithm().publicKeySize();
         byte[] mlDsaRaw = Arrays.copyOf(rawKey, mlLen);
@@ -50,7 +50,7 @@ public class OpenSslCompositeMlDsaPublicKey implements PublicKey {
 
     private static PublicKey createClassicPublicKey(CompositeMlDsaAlgorithm algorithm,
                                                     byte[] rawClassicKey)
-            throws IllegalArgumentException {
+            throws IllegalArgumentException, InvalidKeySpecException {
         if (algorithm.getClassicAlgorithm().equals("Ed25519")) {
             if (rawClassicKey.length != 32) {
                 throw new IllegalArgumentException("Invalid Ed25519 public key length: "
@@ -66,6 +66,11 @@ public class OpenSslCompositeMlDsaPublicKey implements PublicKey {
             } catch (InvalidKeySpecException e) {
                 throw new IllegalArgumentException(e);
             }
+        } else if (algorithm.getClassicAlgorithm().equals("EC")) {
+            return OpenSSLKey.getPublicKey(
+                    new X509EncodedKeySpec(NativeCrypto.wrap_EC_public_key_x509(
+                            rawClassicKey, algorithm.getEcCurve())),
+                    NativeConstants.EVP_PKEY_EC);
         } else {
             throw new IllegalArgumentException("Unsupported classic algorithm: "
                                                + algorithm.getClassicAlgorithm());

@@ -224,10 +224,10 @@ public class SSLUtilsTest {
     public void testGetEncryptedPacketLength_oversized() {
         ByteBuffer buffer = ByteBuffer.allocate(5);
         buffer.put((byte) 23); // SSL3_RT_APPLICATION_DATA
-        buffer.put((byte) 3);  // majorVersion
-        buffer.put((byte) 3);  // minorVersion
+        buffer.put((byte) 3); // majorVersion
+        buffer.put((byte) 3); // minorVersion
         buffer.putShort((short) (NativeConstants.SSL3_RT_MAX_PACKET_SIZE
-                - NativeConstants.SSL3_RT_HEADER_LENGTH + 1));
+                                 - NativeConstants.SSL3_RT_HEADER_LENGTH + 1));
         buffer.flip();
 
         assertEquals(-1, SSLUtils.getEncryptedPacketLength(new ByteBuffer[] {buffer}, 0));

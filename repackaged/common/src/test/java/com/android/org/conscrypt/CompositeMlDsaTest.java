@@ -21,13 +21,22 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
 
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.PrivateKey;
 import java.security.Provider;
+import java.security.PublicKey;
 import java.security.Signature;
 import java.security.SignatureException;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @RunWith(JUnit4.class)
@@ -45,10 +54,6 @@ public class CompositeMlDsaTest {
             String algName = tv.getString("tcid");
             assertTrue(algName.startsWith("id-"));
             algName = algName.substring(3);
-            // Temporarily skip ECDSA. We'll remove this check once the support is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
 
             CompositeMlDsaAlgorithm alg = CompositeMlDsaAlgorithm.fromName(algName);
             Signature signature = getInstance(alg);
@@ -73,10 +78,6 @@ public class CompositeMlDsaTest {
             String algName = tv.getString("tcid");
             assertTrue(algName.startsWith("id-"));
             algName = algName.substring(3);
-            // Temporarily skip ECDSA. We'll remove this check once the support is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
 
             CompositeMlDsaAlgorithm alg = CompositeMlDsaAlgorithm.fromName(algName);
             Signature signature = getInstance(alg);
@@ -307,10 +308,6 @@ public class CompositeMlDsaTest {
             String algName = tv.getString("tcid");
             assertTrue(algName.startsWith("id-"));
             algName = algName.substring(3);
-            // Temporarily skip ECDSA. We'll remove this check once the support is in.
-            if (algName.contains("ECDSA")) {
-                continue;
-            }
 
             CompositeMlDsaAlgorithm alg = CompositeMlDsaAlgorithm.fromName(algName);
             Signature verifier = Signature.getInstance(algName, PROVIDER);
@@ -338,5 +335,43 @@ public class CompositeMlDsaTest {
     public void verifyWithoutInit_throws() throws Exception {
         Signature signature = Signature.getInstance("MLDSA44-Ed25519-SHA512", PROVIDER);
         assertThrows(SignatureException.class, () -> signature.verify(new byte[0]));
+    }
+
+    private void testSignVerifyRoundTripWithJce(String algName) throws Exception {
+        CompositeMlDsaAlgorithm alg = CompositeMlDsaAlgorithm.fromName(algName);
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance(alg.getName(), PROVIDER);
+        KeyPair kp = kpg.generateKeyPair();
+
+        KeyFactory kf = KeyFactory.getInstance(alg.getName(), PROVIDER);
+        PublicKey publicKey =
+                kf.generatePublic(new X509EncodedKeySpec(kp.getPublic().getEncoded()));
+        PrivateKey privateKey =
+                kf.generatePrivate(new PKCS8EncodedKeySpec(kp.getPrivate().getEncoded()));
+
+        Signature signer = getInstance(alg);
+        signer.initSign(privateKey);
+        byte[] message = "test message".getBytes(UTF_8);
+        signer.update(message);
+        byte[] sig = signer.sign();
+
+        Signature verifier = getInstance(alg);
+        verifier.initVerify(publicKey);
+        verifier.update(message);
+        assertTrue(verifier.verify(sig));
+    }
+
+    @Test
+    public void testSignVerifyRoundTripEd25519() throws Exception {
+        testSignVerifyRoundTripWithJce("MLDSA44-Ed25519-SHA512");
+    }
+
+    @Test
+    public void testSignVerifyRoundTripRsa() throws Exception {
+        testSignVerifyRoundTripWithJce("MLDSA65-RSA3072-PSS-SHA512");
+    }
+
+    @Test
+    public void testSignVerifyRoundTripEcdsa() throws Exception {
+        testSignVerifyRoundTripWithJce("MLDSA87-ECDSA-P521-SHA512");
     }
 }

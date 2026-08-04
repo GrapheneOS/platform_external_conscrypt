@@ -57,6 +57,14 @@ public abstract class OpenSslCompositeMlDsaKeyPairGenerator extends KeyPairGener
         }
     }
 
+    /** Key pair generator for MLDSA44-ECDSA-P256-SHA256. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa44EcdsaP256Sha256 extends OpenSslCompositeMlDsaKeyPairGenerator {
+        public Mldsa44EcdsaP256Sha256() {
+            super(CompositeMlDsaAlgorithm.MLDSA44_ECDSA_P256_SHA256);
+        }
+    }
+
     /** Key pair generator for MLDSA65-RSA3072-PSS-SHA512. */
     @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Mldsa65Rsa3072PssSha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
@@ -97,6 +105,22 @@ public abstract class OpenSslCompositeMlDsaKeyPairGenerator extends KeyPairGener
         }
     }
 
+    /** Key pair generator for MLDSA65-ECDSA-P256-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa65EcdsaP256Sha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
+        public Mldsa65EcdsaP256Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA65_ECDSA_P256_SHA512);
+        }
+    }
+
+    /** Key pair generator for MLDSA65-ECDSA-P384-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa65EcdsaP384Sha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
+        public Mldsa65EcdsaP384Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA65_ECDSA_P384_SHA512);
+        }
+    }
+
     /** Key pair generator for MLDSA87-RSA3072-PSS-SHA512. */
     @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Mldsa87Rsa3072PssSha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
@@ -110,6 +134,22 @@ public abstract class OpenSslCompositeMlDsaKeyPairGenerator extends KeyPairGener
     public static class Mldsa87Rsa4096PssSha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
         public Mldsa87Rsa4096PssSha512() {
             super(CompositeMlDsaAlgorithm.MLDSA87_RSA4096_PSS_SHA512);
+        }
+    }
+
+    /** Key pair generator for MLDSA87-ECDSA-P384-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa87EcdsaP384Sha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
+        public Mldsa87EcdsaP384Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA87_ECDSA_P384_SHA512);
+        }
+    }
+
+    /** Key pair generator for MLDSA87-ECDSA-P521-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa87EcdsaP521Sha512 extends OpenSslCompositeMlDsaKeyPairGenerator {
+        public Mldsa87EcdsaP521Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA87_ECDSA_P521_SHA512);
         }
     }
 
@@ -149,6 +189,8 @@ public abstract class OpenSslCompositeMlDsaKeyPairGenerator extends KeyPairGener
                 kpg = new OpenSslEdDsaKeyPairGenerator();
             } else if (fullAlgorithm.getClassicAlgorithm().equals("RSA")) {
                 kpg = new OpenSSLRSAKeyPairGenerator();
+            } else if (fullAlgorithm.getClassicAlgorithm().equals("EC")) {
+                kpg = new OpenSSLECKeyPairGenerator();
             } else {
                 throw new IllegalStateException("Unsupported classic algorithm: "
                                                 + fullAlgorithm.getClassicAlgorithm());
@@ -167,9 +209,15 @@ public abstract class OpenSslCompositeMlDsaKeyPairGenerator extends KeyPairGener
             if (fullAlgorithm.getClassicAlgorithm().equals("Ed25519")) {
                 classicRawPublicKeyBytes =
                         NativeCrypto.EVP_PKEY_get_raw_public_key(classicPublicKey.getNativeRef());
-            } else {
+            } else if (fullAlgorithm.getClassicAlgorithm().equals("RSA")) {
                 classicRawPublicKeyBytes = NativeCrypto.unwrap_RSA_public_key_x509(
                         NativeCrypto.EVP_marshal_public_key(classicPublicKey.getNativeRef()));
+            } else if (fullAlgorithm.getClassicAlgorithm().equals("EC")) {
+                classicRawPublicKeyBytes = NativeCrypto.unwrap_EC_public_key_x509(
+                        NativeCrypto.EVP_marshal_public_key(classicPublicKey.getNativeRef()));
+            } else {
+                throw new IllegalStateException("Unsupported classic algorithm: "
+                                                + fullAlgorithm.getClassicAlgorithm());
             }
 
             // Assemble composite public key bytes.
@@ -183,9 +231,15 @@ public abstract class OpenSslCompositeMlDsaKeyPairGenerator extends KeyPairGener
             if (fullAlgorithm.getClassicAlgorithm().equals("Ed25519")) {
                 classicRawSecretKeyBytes =
                         NativeCrypto.EVP_PKEY_get_raw_private_key(classicPrivateKey.getNativeRef());
-            } else {
+            } else if (fullAlgorithm.getClassicAlgorithm().equals("RSA")) {
                 classicRawSecretKeyBytes = NativeCrypto.unwrap_RSA_private_key_pkcs8(
                         NativeCrypto.EVP_marshal_private_key(classicPrivateKey.getNativeRef()));
+            } else if (fullAlgorithm.getClassicAlgorithm().equals("EC")) {
+                classicRawSecretKeyBytes = NativeCrypto.unwrap_EC_private_key_pkcs8(
+                        NativeCrypto.EVP_marshal_private_key(classicPrivateKey.getNativeRef()));
+            } else {
+                throw new IllegalStateException("Unsupported classic algorithm: "
+                                                + fullAlgorithm.getClassicAlgorithm());
             }
 
             // Assemble composite private key bytes.

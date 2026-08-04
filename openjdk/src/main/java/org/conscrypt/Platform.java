@@ -456,8 +456,6 @@ final public class Platform {
         return new ConscryptEngineSocket(socket, hostname, port, autoClose, sslParameters);
     }
 
-
-
     /**
      * Currently we don't wrap anything from the RI.
      */
