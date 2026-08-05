@@ -30,7 +30,6 @@ import javax.net.ssl.SSLServerSocket;
 final class ConscryptServerSocket extends SSLServerSocket {
     private final SSLParametersImpl sslParameters;
 
-
     ConscryptServerSocket(SSLParametersImpl sslParameters) throws IOException {
         this.sslParameters = sslParameters;
     }

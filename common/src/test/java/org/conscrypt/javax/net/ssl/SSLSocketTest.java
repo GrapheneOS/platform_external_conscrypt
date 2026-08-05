@@ -943,8 +943,8 @@ public class SSLSocketTest {
             });
 
             SSLSocketFactory sf = (SSLSocketFactory) SSLSocketFactory.getDefault();
-            try (SSLSocket client = (SSLSocket) sf.createSocket(
-                    listening.getInetAddress(), listening.getLocalPort())) {
+            try (SSLSocket client = (SSLSocket) sf.createSocket(listening.getInetAddress(),
+                                                                listening.getLocalPort())) {
                 assertThrows(SSLException.class, client::startHandshake);
             } finally {
                 serverTask.get(5, TimeUnit.SECONDS);

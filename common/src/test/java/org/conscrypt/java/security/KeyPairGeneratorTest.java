@@ -184,13 +184,18 @@ public class KeyPairGeneratorTest {
         putKeySize("MLDSA44-RSA2048-PSS-SHA256", -1);
         putKeySize("MLDSA44-RSA2048-PKCS15-SHA256", -1);
         putKeySize("MLDSA44-Ed25519-SHA512", -1);
+        putKeySize("MLDSA44-ECDSA-P256-SHA256", -1);
         putKeySize("MLDSA65-RSA3072-PSS-SHA512", -1);
         putKeySize("MLDSA65-RSA3072-PKCS15-SHA512", -1);
         putKeySize("MLDSA65-RSA4096-PSS-SHA512", -1);
         putKeySize("MLDSA65-RSA4096-PKCS15-SHA512", -1);
         putKeySize("MLDSA65-Ed25519-SHA512", -1);
+        putKeySize("MLDSA65-ECDSA-P256-SHA512", -1);
+        putKeySize("MLDSA65-ECDSA-P384-SHA512", -1);
         putKeySize("MLDSA87-RSA3072-PSS-SHA512", -1);
         putKeySize("MLDSA87-RSA4096-PSS-SHA512", -1);
+        putKeySize("MLDSA87-ECDSA-P384-SHA512", -1);
+        putKeySize("MLDSA87-ECDSA-P521-SHA512", -1);
     }
 
     /** Elliptic Curve Crypto named curves that should be supported. */

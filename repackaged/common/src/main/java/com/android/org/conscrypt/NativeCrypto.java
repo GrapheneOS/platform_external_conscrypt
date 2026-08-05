@@ -199,6 +199,14 @@ public final class NativeCrypto {
 
     // --- EC functions --------------------------
 
+    static native byte[] wrap_EC_private_key_pkcs8(byte[] rawKeyBytes);
+
+    static native byte[] wrap_EC_public_key_x509(byte[] rawKeyBytes, String curveName);
+
+    static native byte[] unwrap_EC_private_key_pkcs8(byte[] rawKeyBytes);
+
+    static native byte[] unwrap_EC_public_key_x509(byte[] rawKeyBytes);
+
     @FastNative
     static native long EVP_PKEY_new_EC_KEY(NativeRef.EC_GROUP groupRef,
                                            NativeRef.EC_POINT pubkeyRef, byte[] privkey);

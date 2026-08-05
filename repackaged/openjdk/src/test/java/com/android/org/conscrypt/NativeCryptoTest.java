@@ -316,6 +316,25 @@ public class NativeCryptoTest {
                      () -> { NativeCrypto.wrap_RSA_private_key_pkcs8(invalidKey); });
     }
 
+    @Test
+    public void wrap_EC_private_key_pkcs8_success() throws Exception {
+        byte[] expectedPkcs8 = decodeHex(
+                "3041020100301306072a8648ce3d020106082a8648ce3d030107042730250201010420b94e7609a7"
+                + "176abafbd4a34fabae42b091e44d9e46e67fca566c2a188a63c65f");
+        byte[] rawKey = decodeHex("30310201010420b94e7609a7176abafbd4a34fabae42b091e44d9e46e67fca56"
+                                  + "6c2a188a63c65fa00a06082a8648ce3d030107");
+
+        byte[] result = NativeCrypto.wrap_EC_private_key_pkcs8(rawKey);
+        assertArrayEquals(expectedPkcs8, result);
+    }
+
+    @Test
+    public void wrap_EC_private_key_pkcs8_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.wrap_EC_private_key_pkcs8(invalidKey));
+    }
+
     // Test value from wycheproof/testvectors/rsa_pkcs1_2048_test.json.
     @Test
     public void unwrap_RSA_private_key_pkcs8_success() throws Exception {
@@ -394,6 +413,26 @@ public class NativeCryptoTest {
                      () -> NativeCrypto.unwrap_RSA_private_key_pkcs8(invalidKey));
     }
 
+    @Test
+    public void unwrap_EC_private_key_pkcs8_success() throws Exception {
+        byte[] expectedRawKey =
+                decodeHex("30310201010420b94e7609a7176abafbd4a34fabae42b091e44d9e46e67fca56"
+                          + "6c2a188a63c65fa00a06082a8648ce3d030107");
+        byte[] pkcs8Der = decodeHex(
+                "3041020100301306072a8648ce3d020106082a8648ce3d030107042730250201010420b94e7609a7"
+                + "176abafbd4a34fabae42b091e44d9e46e67fca566c2a188a63c65f");
+
+        byte[] result = NativeCrypto.unwrap_EC_private_key_pkcs8(pkcs8Der);
+        assertArrayEquals(expectedRawKey, result);
+    }
+
+    @Test
+    public void unwrap_nonEC_private_key_pkcs8_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.unwrap_EC_private_key_pkcs8(invalidKey));
+    }
+
     // Test values from wycheproof/testvectors/rsa_pss_misc_test.json.
     @Test
     public void wrap_RSA_public_key_x509_success() throws Exception {
@@ -437,6 +476,36 @@ public class NativeCryptoTest {
                      () -> NativeCrypto.wrap_RSA_public_key_x509(invalidKey));
     }
 
+    // Test values from third_party/wycheproof/testvectors/ecdsa_secp256r1_sha256_test.json.
+    @Test
+    public void wrap_EC_public_key_x509_success() throws Exception {
+        byte[] expectedX509 = decodeHex(
+                "3059301306072a8648ce3d020106082a8648ce3d030107034200"
+                + "042927b10512bae3eddcfe467828128bad2903269919f7086069c8c4df6c732838c7787964"
+                + "eaac00e5921fb1498a60f4606766b3d9685001558d1a974e7341513e");
+        byte[] rawKey =
+                decodeHex("042927b10512bae3eddcfe467828128bad2903269919f7086069c8c4df6c732838c77879"
+                          + "64eaac00e5921fb1498a60f4606766b3d9685001558d1a974e7341513e");
+        byte[] result = NativeCrypto.wrap_EC_public_key_x509(rawKey, "prime256v1");
+        assertArrayEquals(expectedX509, result);
+    }
+
+    @Test
+    public void wrap_EC_public_key_x509_wrong_key_fails() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.wrap_EC_public_key_x509(invalidKey, "prime256v1"));
+    }
+
+    @Test
+    public void wrap_EC_public_key_x509_wrong_curve_fails() throws Exception {
+        byte[] rawKey =
+                decodeHex("042927b10512bae3eddcfe467828128bad2903269919f7086069c8c4df6c732838c77879"
+                          + "64eaac00e5921fb1498a60f4606766b3d9685001558d1a974e7341513e");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.wrap_EC_public_key_x509(rawKey, "unknowncurve"));
+    }
+
     @Test
     public void unwrap_RSA_public_key_x509_success() throws Exception {
         byte[] expectedRawKey = decodeHex(
@@ -477,6 +546,28 @@ public class NativeCryptoTest {
         byte[] invalidKey = decodeHex("1234567890abcdef");
         assertThrows(ParsingException.class,
                      () -> NativeCrypto.unwrap_RSA_public_key_x509(invalidKey));
+    }
+
+    // Test values from third_party/wycheproof/testvectors/ecdsa_secp256r1_sha256_test.json.
+    @Test
+    public void unwrap_EC_public_key_x509_success() throws Exception {
+        byte[] expectedRawKey =
+                decodeHex("042927b10512bae3eddcfe467828128bad2903269919f7086069c8c4df6c732838c77879"
+                          + "64eaac00e5921fb1498a60f4606766b3d9685001558d1a974e7341513e");
+        byte[] x509Key = decodeHex(
+                "3059301306072a8648ce3d020106082a8648ce3d030107034200"
+                + "042927b10512bae3eddcfe467828128bad2903269919f7086069c8c4df6c732838c7787964"
+                + "eaac00e5921fb1498a60f4606766b3d9685001558d1a974e7341513e");
+
+        byte[] result = NativeCrypto.unwrap_EC_public_key_x509(x509Key);
+        assertArrayEquals(expectedRawKey, result);
+    }
+
+    @Test
+    public void unwrap_nonEC_public_key_x509_fail() throws Exception {
+        byte[] invalidKey = decodeHex("1234567890abcdef");
+        assertThrows(ParsingException.class,
+                     () -> NativeCrypto.unwrap_EC_public_key_x509(invalidKey));
     }
 
     @Test
@@ -1604,7 +1695,8 @@ public class NativeCryptoTest {
         final ByteBuffer directBuffer = ByteBuffer.allocateDirect(16384);
         boolean atEof = false;
 
-        EngineTestConnection(long ssl, Socket socket, SSLHandshakeCallbacks callback) throws IOException {
+        EngineTestConnection(long ssl, Socket socket, SSLHandshakeCallbacks callback)
+                throws IOException {
             this.ssl = ssl;
             this.socket = socket;
             this.socketIn = socket.getInputStream();
@@ -1658,7 +1750,8 @@ public class NativeCryptoTest {
                         finished = true;
                     } else if (ret == NativeConstants.SSL_ERROR_WANT_READ) {
                         if (atEof) {
-                            throw new SSLProtocolException("Connection closed by peer during handshake");
+                            throw new SSLProtocolException(
+                                    "Connection closed by peer during handshake");
                         }
                         readToBIO();
                     } else if (ret == NativeConstants.SSL_ERROR_WANT_WRITE) {
@@ -1674,7 +1767,8 @@ public class NativeCryptoTest {
             }
         }
 
-        int read(byte[] b, int off, int len, int timeoutMillis) throws IOException, CertificateException {
+        int read(byte[] b, int off, int len, int timeoutMillis)
+                throws IOException, CertificateException {
             int oldTimeout = socket.getSoTimeout();
             if (timeoutMillis > 0) {
                 socket.setSoTimeout(timeoutMillis);
@@ -1685,7 +1779,8 @@ public class NativeCryptoTest {
                 long address = NativeCrypto.getDirectBufferAddress(directBuffer);
 
                 while (true) {
-                    int read = NativeCrypto.ENGINE_SSL_read_direct(ssl, null, address, toRead, callback);
+                    int read = NativeCrypto.ENGINE_SSL_read_direct(ssl, null, address, toRead,
+                                                                   callback);
                     if (read > 0) {
                         directBuffer.position(read);
                         directBuffer.flip();
@@ -1725,8 +1820,8 @@ public class NativeCryptoTest {
 
                 int written = 0;
                 while (written < toWrite) {
-                    int ret = NativeCrypto.ENGINE_SSL_write_direct(
-                            ssl, null, address + written, toWrite - written, callback);
+                    int ret = NativeCrypto.ENGINE_SSL_write_direct(ssl, null, address + written,
+                                                                   toWrite - written, callback);
                     if (ret > 0) {
                         written += ret;
                         flushBIO();
@@ -1777,8 +1872,8 @@ public class NativeCryptoTest {
                         if (DEBUG) {
                             System.out.println("ssl=0x" + Long.toString(s, 16) + " handshake"
                                                + " context=0x" + Long.toString(c, 16)
-                                               + " socket=" + socket
-                                               + " timeout=" + timeout + " client=" + client);
+                                               + " socket=" + socket + " timeout=" + timeout
+                                               + " client=" + client);
                         }
                         long session = NULL;
                         try {
@@ -1818,8 +1913,6 @@ public class NativeCryptoTest {
         assertThrows(NullPointerException.class,
                      () -> NativeCrypto.ENGINE_SSL_do_handshake(NULL, null, null));
     }
-
-
 
     @Test
     public void test_SSL_do_handshake_withNullShcShouldThrow() throws Exception {
@@ -2961,8 +3054,6 @@ public class NativeCryptoTest {
                      () -> NativeCrypto.ENGINE_SSL_read_direct(NULL, null, 0, 0, null));
     }
 
-
-
     @Test
     public void SSL_read_withNullCallbacksShouldThrow() throws Exception {
         long c = NativeCrypto.SSL_CTX_new();
@@ -2976,10 +3067,6 @@ public class NativeCryptoTest {
             }
         });
     }
-
-
-
-
 
     @Test
     public void test_SSL_read() throws Exception {
@@ -2996,10 +3083,9 @@ public class NativeCryptoTest {
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
                     byte[] in = new byte[256];
-                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
-                    assertEquals(
-                            BYTES.length,
-                            conn.read(in, 0, BYTES.length, 0));
+                    EngineTestConnection conn =
+                            ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    assertEquals(BYTES.length, conn.read(in, 0, BYTES.length, 0));
                     for (int i = 0; i < BYTES.length; i++) {
                         assertEquals(BYTES[i], in[i]);
                     }
@@ -3011,7 +3097,8 @@ public class NativeCryptoTest {
                 public void afterHandshake(long session, long s, long c, Socket sock,
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
-                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    EngineTestConnection conn =
+                            ((TestSSLHandshakeCallbacks) callback).getEngineConn();
                     conn.write(BYTES, 0, BYTES.length);
                     super.afterHandshake(session, s, c, sock, fd, callback);
                 }
@@ -3031,7 +3118,8 @@ public class NativeCryptoTest {
                 public void afterHandshake(long session, long s, long c, Socket sock,
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
-                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    EngineTestConnection conn =
+                            ((TestSSLHandshakeCallbacks) callback).getEngineConn();
                     conn.read(new byte[1], 0, 1, 1);
                     fail();
                 }
@@ -3041,7 +3129,8 @@ public class NativeCryptoTest {
                 public void afterHandshake(long session, long s, long c, Socket sock,
                                            FileDescriptor fd, SSLHandshakeCallbacks callback)
                         throws Exception {
-                    EngineTestConnection conn = ((TestSSLHandshakeCallbacks) callback).getEngineConn();
+                    EngineTestConnection conn =
+                            ((TestSSLHandshakeCallbacks) callback).getEngineConn();
                     conn.read(new byte[1], 0, 1, 0);
                     super.afterHandshake(session, s, c, sock, fd, callback);
                 }
@@ -3078,22 +3167,6 @@ public class NativeCryptoTest {
         });
     }
 
-    @Test
-    public void SSL_interrupt_withNullShouldSucceed() {
-        // SSL_interrupt is a rare case that tolerates a null SSL argument
-        NativeCrypto.SSL_interrupt(NULL, null);
-    }
-
-    @Test
-    public void SSL_interrupt_withoutHandshakeShouldSucceed() throws Exception {
-        // also works without handshaking
-        long c = NativeCrypto.SSL_CTX_new();
-        long s = NativeCrypto.SSL_new(c, null);
-        NativeCrypto.SSL_interrupt(s, null);
-        NativeCrypto.SSL_free(s, null);
-        NativeCrypto.SSL_CTX_free(c, null);
-    }
-
     private static abstract class SSLSessionWrappedTask {
         public abstract void run(long sslSession) throws Exception;
     }
@@ -3122,7 +3195,7 @@ public class NativeCryptoTest {
 
     @Test
     public void SSL_shutdown_withNullSslShouldSucceed() throws Exception {
-        // ENGINE_SSL_shutdown is a rare case that tolerates a null SSL argument
+        // SSL_shutdown is a rare case that tolerates a null SSL argument
         NativeCrypto.ENGINE_SSL_shutdown(NULL, null, DUMMY_CB);
     }
 

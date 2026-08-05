@@ -269,9 +269,9 @@ final public class Platform {
     public static void setSSLParameters(SSLParameters params, SSLParametersImpl impl) {
         try {
             setSSLParametersOnImpl(params, impl);
-    } catch (NoSuchMethodException | IllegalAccessException ignored) {
-      // Ignored
-    } catch (InvocationTargetException e) {
+        } catch (NoSuchMethodException | IllegalAccessException ignored) {
+            // Ignored
+        } catch (InvocationTargetException e) {
             throw new RuntimeException(e.getCause());
         }
     }
@@ -357,9 +357,9 @@ final public class Platform {
     public static void getSSLParameters(SSLParameters params, SSLParametersImpl impl) {
         try {
             getSSLParametersFromImpl(params, impl);
-    } catch (NoSuchMethodException | IllegalAccessException ignored) {
-      // Ignored
-    } catch (InvocationTargetException e) {
+        } catch (NoSuchMethodException | IllegalAccessException ignored) {
+            // Ignored
+        } catch (InvocationTargetException e) {
             throw new RuntimeException(e.getCause());
         }
     }
@@ -582,8 +582,6 @@ final public class Platform {
         }
         return new ConscryptEngineSocket(socket, hostname, port, autoClose, sslParameters);
     }
-
-
 
     /**
      * Wrap the SocketFactory with the platform wrapper if needed for compatability.

@@ -66,6 +66,14 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
         }
     }
 
+    /** Signature for MLDSA44-ECDSA-P256-SHA256. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa44EcdsaP256Sha256 extends OpenSslSignatureCompositeMlDsa {
+        public Mldsa44EcdsaP256Sha256() {
+            super(CompositeMlDsaAlgorithm.MLDSA44_ECDSA_P256_SHA256);
+        }
+    }
+
     /** Signature for MLDSA65-RSA3072-PSS-SHA512. */
     @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Mldsa65Rsa3072PssSha512 extends OpenSslSignatureCompositeMlDsa {
@@ -106,6 +114,22 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
         }
     }
 
+    /** Signature for MLDSA65-ECDSA-P256-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa65EcdsaP256Sha512 extends OpenSslSignatureCompositeMlDsa {
+        public Mldsa65EcdsaP256Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA65_ECDSA_P256_SHA512);
+        }
+    }
+
+    /** Signature for MLDSA65-ECDSA-P384-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa65EcdsaP384Sha512 extends OpenSslSignatureCompositeMlDsa {
+        public Mldsa65EcdsaP384Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA65_ECDSA_P384_SHA512);
+        }
+    }
+
     /** Signature for MLDSA87-RSA3072-PSS-SHA512. */
     @android.annotation.Hide // This class is not part of the Android public SDK API
     public static class Mldsa87Rsa3072PssSha512 extends OpenSslSignatureCompositeMlDsa {
@@ -119,6 +143,22 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
     public static class Mldsa87Rsa4096PssSha512 extends OpenSslSignatureCompositeMlDsa {
         public Mldsa87Rsa4096PssSha512() {
             super(CompositeMlDsaAlgorithm.MLDSA87_RSA4096_PSS_SHA512);
+        }
+    }
+
+    /** Signature for MLDSA87-ECDSA-P384-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa87EcdsaP384Sha512 extends OpenSslSignatureCompositeMlDsa {
+        public Mldsa87EcdsaP384Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA87_ECDSA_P384_SHA512);
+        }
+    }
+
+    /** Signature for MLDSA87-ECDSA-P521-SHA512. */
+    @android.annotation.Hide // This class is not part of the Android public SDK API
+    public static class Mldsa87EcdsaP521Sha512 extends OpenSslSignatureCompositeMlDsa {
+        public Mldsa87EcdsaP521Sha512() {
+            super(CompositeMlDsaAlgorithm.MLDSA87_ECDSA_P521_SHA512);
         }
     }
 
@@ -292,6 +332,30 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
                 rsaSigner.engineUpdate(messageRepresentative, 0, messageRepresentative.length);
                 tradSig = rsaSigner.engineSign();
                 break;
+            case "EC":
+                OpenSSLSignature ecDsaSigner;
+                classicSignatureDigest = algorithm.getClassicSignatureDigest();
+                if (classicSignatureDigest == null) {
+                    throw new IllegalStateException("Classic signature digest is null");
+                }
+                if (classicSignatureDigest.equals("SHA-256")) {
+                    ecDsaSigner = new OpenSSLSignature.SHA256ECDSA();
+                } else if (classicSignatureDigest.equals("SHA-384")) {
+                    ecDsaSigner = new OpenSSLSignature.SHA384ECDSA();
+                } else if (classicSignatureDigest.equals("SHA-512")) {
+                    ecDsaSigner = new OpenSSLSignature.SHA512ECDSA();
+                } else {
+                    throw new IllegalStateException("Unsupported digest: "
+                                                    + classicSignatureDigest);
+                }
+                try {
+                    ecDsaSigner.engineInitSign(signKey.getClassicPrivateKey());
+                } catch (InvalidKeyException e) {
+                    throw new SignatureException("Failed to initialize EC signature", e);
+                }
+                ecDsaSigner.engineUpdate(messageRepresentative, 0, messageRepresentative.length);
+                tradSig = ecDsaSigner.engineSign();
+                break;
             default:
                 throw new IllegalStateException("Unsupported classic algorithm: "
                                                 + algorithm.getClassicAlgorithm());
@@ -391,6 +455,30 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
                 }
                 rsaVerifier.engineUpdate(messageRepresentative, 0, messageRepresentative.length);
                 tradVerified = rsaVerifier.engineVerify(tradSig);
+                break;
+            case "EC":
+                OpenSSLSignature ecDsaVerifier;
+                classicSignatureDigest = algorithm.getClassicSignatureDigest();
+                if (classicSignatureDigest == null) {
+                    throw new IllegalStateException("Classic signature digest is null");
+                }
+                if (classicSignatureDigest.equals("SHA-256")) {
+                    ecDsaVerifier = new OpenSSLSignature.SHA256ECDSA();
+                } else if (classicSignatureDigest.equals("SHA-384")) {
+                    ecDsaVerifier = new OpenSSLSignature.SHA384ECDSA();
+                } else if (classicSignatureDigest.equals("SHA-512")) {
+                    ecDsaVerifier = new OpenSSLSignature.SHA512ECDSA();
+                } else {
+                    throw new IllegalStateException("Unsupported digest: "
+                                                    + classicSignatureDigest);
+                }
+                try {
+                    ecDsaVerifier.engineInitVerify(verifyKey.getClassicPublicKey());
+                } catch (InvalidKeyException e) {
+                    throw new SignatureException("Failed to initialize EC signature", e);
+                }
+                ecDsaVerifier.engineUpdate(messageRepresentative, 0, messageRepresentative.length);
+                tradVerified = ecDsaVerifier.engineVerify(tradSig);
                 break;
             default:
                 throw new IllegalStateException("Unsupported classic algorithm: "

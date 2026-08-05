@@ -40,6 +40,12 @@ public enum CompositeMlDsaAlgorithm {
                                        (byte) 0x06, (byte) 0x27},
                            "COMPSIG-MLDSA44-Ed25519-SHA512", "SHA-512", MlDsaAlgorithm.ML_DSA_44,
                            "Ed25519", null, null, null, null),
+    MLDSA44_ECDSA_P256_SHA256("MLDSA44-ECDSA-P256-SHA256", "1.3.6.1.5.5.7.6.40",
+                              new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
+                                          (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
+                                          (byte) 0x06, (byte) 0x28},
+                              "COMPSIG-MLDSA44-ECDSA-P256-SHA256", "SHA-256",
+                              MlDsaAlgorithm.ML_DSA_44, "EC", 256, "SHA-256", null, "prime256v1"),
 
     MLDSA65_RSA3072_PSS_SHA512("MLDSA65-RSA3072-PSS-SHA512", "1.3.6.1.5.5.7.6.41",
                                new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
@@ -65,7 +71,18 @@ public enum CompositeMlDsaAlgorithm {
                                               (byte) 0x06, (byte) 0x2c},
                                   "COMPSIG-MLDSA65-RSA4096-PKCS15-SHA512", "SHA-512",
                                   MlDsaAlgorithm.ML_DSA_65, "RSA", 4096, "SHA-384", false, null),
-
+    MLDSA65_ECDSA_P256_SHA512("MLDSA65-ECDSA-P256-SHA512", "1.3.6.1.5.5.7.6.45",
+                              new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
+                                          (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
+                                          (byte) 0x06, (byte) 0x2d},
+                              "COMPSIG-MLDSA65-ECDSA-P256-SHA512", "SHA-512",
+                              MlDsaAlgorithm.ML_DSA_65, "EC", 256, "SHA-256", null, "prime256v1"),
+    MLDSA65_ECDSA_P384_SHA512("MLDSA65-ECDSA-P384-SHA512", "1.3.6.1.5.5.7.6.46",
+                              new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
+                                          (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
+                                          (byte) 0x06, (byte) 0x2e},
+                              "COMPSIG-MLDSA65-ECDSA-P384-SHA512", "SHA-512",
+                              MlDsaAlgorithm.ML_DSA_65, "EC", 384, "SHA-384", null, "secp384r1"),
     MLDSA65_ED25519_SHA512("MLDSA65-Ed25519-SHA512", "1.3.6.1.5.5.7.6.48",
                            new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
                                        (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
@@ -73,6 +90,12 @@ public enum CompositeMlDsaAlgorithm {
                            "COMPSIG-MLDSA65-Ed25519-SHA512", "SHA-512", MlDsaAlgorithm.ML_DSA_65,
                            "Ed25519", null, null, null, null),
 
+    MLDSA87_ECDSA_P384_SHA512("MLDSA87-ECDSA-P384-SHA512", "1.3.6.1.5.5.7.6.49",
+                              new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
+                                          (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
+                                          (byte) 0x06, (byte) 0x31},
+                              "COMPSIG-MLDSA87-ECDSA-P384-SHA512", "SHA-512",
+                              MlDsaAlgorithm.ML_DSA_87, "EC", 384, "SHA-384", null, "secp384r1"),
     MLDSA87_RSA3072_PSS_SHA512("MLDSA87-RSA3072-PSS-SHA512", "1.3.6.1.5.5.7.6.52",
                                new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
                                            (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
@@ -84,7 +107,13 @@ public enum CompositeMlDsaAlgorithm {
                                            (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
                                            (byte) 0x06, (byte) 0x35},
                                "COMPSIG-MLDSA87-RSA4096-PSS-SHA512", "SHA-512",
-                               MlDsaAlgorithm.ML_DSA_87, "RSA", 4096, "SHA-384", true, null);
+                               MlDsaAlgorithm.ML_DSA_87, "RSA", 4096, "SHA-384", true, null),
+    MLDSA87_ECDSA_P521_SHA512("MLDSA87-ECDSA-P521-SHA512", "1.3.6.1.5.5.7.6.54",
+                              new byte[] {(byte) 0x06, (byte) 0x08, (byte) 0x2b, (byte) 0x06,
+                                          (byte) 0x01, (byte) 0x05, (byte) 0x05, (byte) 0x07,
+                                          (byte) 0x06, (byte) 0x36},
+                              "COMPSIG-MLDSA87-ECDSA-P521-SHA512", "SHA-512",
+                              MlDsaAlgorithm.ML_DSA_87, "EC", 521, "SHA-512", null, "secp521r1");
 
     private final String name;
     private final String oid;

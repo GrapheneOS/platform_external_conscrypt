@@ -64,6 +64,11 @@ public class OpenSslCompositeMlDsaPrivateKey implements PrivateKey {
                     new PKCS8EncodedKeySpec(NativeCrypto.wrap_RSA_private_key_pkcs8(rawClassicKey)),
                     NativeConstants.EVP_PKEY_RSA);
         }
+        if (algorithm.getClassicAlgorithm().equals("EC")) {
+            return OpenSSLKey.getPrivateKey(
+                    new PKCS8EncodedKeySpec(NativeCrypto.wrap_EC_private_key_pkcs8(rawClassicKey)),
+                    NativeConstants.EVP_PKEY_EC);
+        }
         throw new InvalidKeySpecException("Unsupported classic algorithm: "
                                           + algorithm.getClassicAlgorithm());
     }
