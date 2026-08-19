@@ -197,6 +197,7 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // SignatureSpi requires implementing this deprecated method.
     protected Object engineGetParameter(String param) {
         return null;
     }
@@ -234,6 +235,7 @@ public abstract class OpenSslSignatureCompositeMlDsa extends SignatureSpi {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // SignatureSpi requires implementing this deprecated method.
     protected void engineSetParameter(String param, Object value) {}
 
     // https://lamps-wg.github.io/draft-composite-sigs/draft-ietf-lamps-pq-composite-sigs.html#name-pre-hashing

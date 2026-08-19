@@ -1,5 +1,7 @@
 package org.conscrypt;
 
+import org.junit.Assume;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
@@ -19,6 +21,11 @@ import java.security.spec.PKCS8EncodedKeySpec;
 @RunWith(JUnit4.class)
 public final class SignatureThreadMisuseTest {
     private final Provider conscryptProvider = TestUtils.getConscryptProvider();
+
+    @Before
+    public void setUp() {
+        Assume.assumeFalse("Skipping thread misuse test under TSAN", TestUtils.isTsan());
+    }
 
     @Test
     public void testSha256withEcdsa() throws Exception {

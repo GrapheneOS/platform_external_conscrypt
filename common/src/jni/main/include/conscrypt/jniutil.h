@@ -26,7 +26,7 @@
 namespace conscrypt {
 namespace jniutil {
 
-#ifdef __ANDROID__
+#if defined __ANDROID__ && !defined(CONSCRYPT_UNBUNDLED)
 #define CRITICAL_JNI_PARAMS
 #define CRITICAL_JNI_PARAMS_COMMA
 #else

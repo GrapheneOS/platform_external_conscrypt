@@ -29,6 +29,8 @@ import static org.junit.Assume.assumeFalse;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import com.android.org.conscrypt.AllocatedBuffer;
+import com.android.org.conscrypt.BufferAllocator;
 import com.android.org.conscrypt.Conscrypt;
 import com.android.org.conscrypt.OpenSSLSocketImpl;
 import com.android.org.conscrypt.TestUtils;
@@ -271,6 +273,65 @@ public class SSLSocketTest {
             }
         }
         c.close();
+    }
+
+    @Test
+    public void setBufferAllocator_afterConnect_fails() throws Exception {
+        TestSSLSocketPair pair = TestSSLSocketPair.create();
+        BufferAllocator unpooledBufferAllocator = BufferAllocator.unpooled();
+        pair.connect();
+        assertThrows(IllegalStateException.class,
+                     () -> Conscrypt.setBufferAllocator(pair.client, unpooledBufferAllocator));
+    }
+
+    // BufferAllocator that counts allocations.
+    private static final class SpyBufferAllocator extends BufferAllocator {
+        private final BufferAllocator bufferAllocator;
+        private int directAllocationCount = 0;
+        private int heapAllocationCount = 0;
+
+        SpyBufferAllocator(BufferAllocator bufferAllocator) {
+            this.bufferAllocator = bufferAllocator;
+        }
+
+        @Override
+        public AllocatedBuffer allocateDirectBuffer(int capacity) {
+            directAllocationCount++;
+            return bufferAllocator.allocateDirectBuffer(capacity);
+        }
+
+        @Override
+        public AllocatedBuffer allocateHeapBuffer(int capacity) {
+            heapAllocationCount++;
+            return bufferAllocator.allocateHeapBuffer(capacity);
+        }
+    }
+
+    @Test
+    public void setBufferAllocator_works() throws Exception {
+        TestSSLSocketPair pair = TestSSLSocketPair.create();
+        SpyBufferAllocator clientBufferAllocator =
+                new SpyBufferAllocator(BufferAllocator.unpooled());
+        SpyBufferAllocator serverBufferAllocator =
+                new SpyBufferAllocator(BufferAllocator.unpooled());
+        Conscrypt.setBufferAllocator(pair.client, clientBufferAllocator);
+        Conscrypt.setBufferAllocator(pair.server, serverBufferAllocator);
+        pair.connect();
+
+        pair.client.getOutputStream().write(new byte[] {1, 2, 3, 4});
+        assertEquals(1, pair.server.getInputStream().read());
+        assertEquals(3, pair.server.getInputStream().read(new byte[4]));
+
+        pair.server.getOutputStream().write(new byte[] {1, 2, 3, 4});
+        assertEquals(1, pair.client.getInputStream().read());
+        assertEquals(3, pair.client.getInputStream().read(new byte[4]));
+
+        assertTrue(clientBufferAllocator.directAllocationCount > 0);
+        assertTrue(serverBufferAllocator.directAllocationCount > 0);
+
+        // allocateHeapBuffer is currently not called.
+        assertEquals(0, clientBufferAllocator.heapAllocationCount);
+        assertEquals(0, serverBufferAllocator.heapAllocationCount);
     }
 
     @Test
