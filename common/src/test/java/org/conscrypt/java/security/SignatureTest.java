@@ -3206,6 +3206,9 @@ public class SignatureTest {
     // Abuse a single Signature object across multiple threads to check for any native crashes.
     private void testSignature_ThreadMisuse(final Signature signature, final PrivateKey key)
             throws Exception {
+        if (TestUtils.isTsan()) {
+            return;
+        }
         final byte[] message = new byte[64];
         int threads = signature.getAlgorithm().contains("MLDSA") ? 4 : 16;
         int iterations = signature.getAlgorithm().contains("MLDSA") ? 20 : 100;

@@ -920,6 +920,20 @@ public final class TestUtils {
         }
     }
 
+    /**
+     * Best-effort check that this is running under TSAN. Returns false if not running under TSAN
+     * or when running outside Google.
+     */
+    public static boolean isTsan() {
+        try {
+            return (Boolean) Class.forName("com.google.devtools.java.sanitizers.Sanitizers")
+                    .getMethod("runningWithTsan")
+                    .invoke(null);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     // Just a Runnable which can throw exceptions.
     @android.annotation.Hide // This class is not part of the Android public SDK API
     @FunctionalInterface
