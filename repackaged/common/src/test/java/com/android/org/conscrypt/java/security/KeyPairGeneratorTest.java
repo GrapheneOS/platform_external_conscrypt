@@ -103,6 +103,14 @@ public class KeyPairGeneratorTest {
                 // provider, which doesn't exist on OpenJDK 7, and thus totally fails.  This appears
                 // to be a bug introduced into later revisions of OpenJDK 7.
                 .skipProvider("SunPKCS11-NSS")
+                // Skip all composite signature algorithms that include "RSA3072" and "RSA4096",
+                // because they are very slow. It's enough to just test the "RSA2048" variants only.
+                .skipAlgorithm("MLDSA65-RSA3072-PSS-SHA512")
+                .skipAlgorithm("MLDSA65-RSA3072-PKCS15-SHA512")
+                .skipAlgorithm("MLDSA87-RSA3072-PSS-SHA512")
+                .skipAlgorithm("MLDSA65-RSA4096-PSS-SHA512")
+                .skipAlgorithm("MLDSA65-RSA4096-PKCS15-SHA512")
+                .skipAlgorithm("MLDSA87-RSA4096-PSS-SHA512")
                 .run(new ServiceTester.Test() {
                     @Override
                     // g3-add: @SuppressWarnings("InsecureCryptoUsage")

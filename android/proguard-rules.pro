@@ -14,8 +14,6 @@
 # Backward compatibility code.
 -dontnote libcore.io.Libcore
 -dontnote org.apache.harmony.xnet.provider.jsse.OpenSSLRSAPrivateKey
--dontnote org.apache.harmony.security.utils.AlgNameMapper
--dontnote sun.security.x509.AlgorithmId
 
 -dontwarn android.util.StatsEvent
 -dontwarn dalvik.system.BlockGuard
