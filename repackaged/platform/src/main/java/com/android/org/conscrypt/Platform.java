@@ -85,8 +85,6 @@ import javax.net.ssl.StandardConstants;
 import javax.net.ssl.X509ExtendedTrustManager;
 import javax.net.ssl.X509TrustManager;
 
-import sun.security.x509.AlgorithmId;
-
 @android.annotation.Hide // This class is not part of the Android public SDK API
 @Internal
 final public class Platform {
@@ -483,17 +481,6 @@ final public class Platform {
 
     static void blockGuardOnNetwork() {
         BlockGuard.getThreadPolicy().onNetwork();
-    }
-
-    /**
-     * OID to Algorithm Name mapping.
-     */
-    static String oidToAlgorithmName(String oid) {
-        try {
-            return AlgorithmId.get(oid).getName();
-        } catch (NoSuchAlgorithmException e) {
-            return oid;
-        }
     }
 
     /**
