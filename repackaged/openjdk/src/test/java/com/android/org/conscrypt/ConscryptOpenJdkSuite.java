@@ -71,6 +71,7 @@ import com.android.org.conscrypt.javax.net.ssl.SSLSessionTest;
 import com.android.org.conscrypt.javax.net.ssl.SSLSocketFactoryTest;
 import com.android.org.conscrypt.javax.net.ssl.SSLSocketTest;
 import com.android.org.conscrypt.javax.net.ssl.SSLSocketVersionCompatibilityTest;
+import com.android.org.conscrypt.javax.net.ssl.SslEngineAndSocketResumptionTest;
 import com.android.org.conscrypt.javax.net.ssl.TrustManagerFactoryTest;
 import com.android.org.conscrypt.javax.net.ssl.X509KeyManagerTest;
 import com.android.org.conscrypt.metrics.CipherSuiteTest;
@@ -184,6 +185,7 @@ import org.junit.runners.Suite;
         SSLSocketFactoryTest.class,
         SSLSocketTest.class,
         SSLSocketVersionCompatibilityTest.class,
+        SslEngineAndSocketResumptionTest.class,
         TrustManagerFactoryTest.class,
         VeryBasicHttpServerTest.class,
         X509KeyManagerTest.class,
