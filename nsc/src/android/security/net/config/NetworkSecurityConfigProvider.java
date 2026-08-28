@@ -16,7 +16,6 @@
 
 package android.security.net.config;
 
-import android.annotation.FlaggedApi;
 import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
@@ -35,7 +34,6 @@ import java.security.Security;
  * {@link #handleNewApplication} is used to handle apps inside shared processes.
  */
 // TODO(b/451602565): remove this class from System APIs.
-@FlaggedApi(com.android.org.conscrypt.net.flags.Flags.FLAG_NETWORK_SECURITY_CONFIG)
 @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
 public final class NetworkSecurityConfigProvider extends Provider {
     private static final String LOG_TAG = "nsconfig";

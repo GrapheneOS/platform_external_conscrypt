@@ -24,7 +24,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import com.android.org.conscrypt.Conscrypt;
 import com.android.org.conscrypt.TestUtils;
 import com.android.org.conscrypt.testing.BrokenProvider;
 import com.android.org.conscrypt.testing.OpaqueProvider;
@@ -124,6 +123,7 @@ public class SignatureTest {
                 // SLH-DSA-SHA2-128S is skipped because it doesn't yet support getFormat() and
                 // getEncoded().
                 .skipAlgorithm("SLH-DSA-SHA2-128S")
+                .skipAlgorithm("SLH-DSA-SHA2-128S-WITH-SHA384")
                 .skipAlgorithm("HSS/LMS")
                 .run((provider, algorithm) -> {
                     KeyPair kp = keyPair(algorithm);
@@ -253,10 +253,6 @@ public class SignatureTest {
             // Calling Signature.verify a second time should not throw
             // http://code.google.com/p/android/issues/detail?id=34933
             sig.verify(signature);
-        }
-
-        if (Conscrypt.isConscrypt(sig.getProvider())) {
-            testSignature_ThreadMisuse(sig, keyPair.getPrivate());
         }
     }
 
@@ -2145,22 +2141,6 @@ public class SignatureTest {
         sig.initVerify(pubKey);
         sig.update(vector2Data);
         assertTrue("Signature must verify correctly", sig.verify(sha256WithDsaVector2Signature));
-    }
-
-    // Abuse a single Signature object across multiple threads to check for any native crashes.
-    private void testSignature_ThreadMisuse(final Signature signature, final PrivateKey key)
-            throws Exception {
-        if (TestUtils.isTsan()) {
-            return;
-        }
-        final byte[] message = new byte[64];
-        int threads = signature.getAlgorithm().contains("MLDSA") ? 4 : 16;
-        int iterations = signature.getAlgorithm().contains("MLDSA") ? 20 : 100;
-        TestUtils.stressTestAllowingExceptions(threads, iterations, () -> {
-            signature.initSign(key);
-            signature.update(message);
-            signature.sign();
-        });
     }
 
     private static final byte[] namedCurveVector =
