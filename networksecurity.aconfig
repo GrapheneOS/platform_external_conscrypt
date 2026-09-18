@@ -15,6 +15,15 @@
 package: "com.android.org.conscrypt.net.flags"
 container: "com.android.conscrypt"
 
+# partner bug: b/555946534
+flag {
+    name: "certificate_transparency_default_enabled"
+    namespace: "network_security"
+    description: "This flag was archived but we still need it to avoid breaking partner builds"
+    bug: "407952621"
+    is_fixed_read_only: true
+    is_exported: true
+}
 
 flag {
     name: "network_security_config"
