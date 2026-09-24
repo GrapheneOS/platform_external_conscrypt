@@ -337,9 +337,11 @@ final class NativeSsl {
         return toBoringSslGroups(namedGroups);
     }
 
+    private static final int[] DEFAULT_NAMED_GROUPS =
+            toBoringSslGroups(new String[] {"X25519", "P-256", "P-384"});
+
     private static void setDefaultNamedGroups(long ssl, NativeSsl sslHolder) {
-        // When the groups list is empty, the default named groups are used.
-        NativeCrypto.SSL_set1_groups(ssl, sslHolder, new int[0]);
+        NativeCrypto.SSL_set1_groups(ssl, sslHolder, DEFAULT_NAMED_GROUPS);
     }
 
     void initialize(String hostname) throws IOException {
