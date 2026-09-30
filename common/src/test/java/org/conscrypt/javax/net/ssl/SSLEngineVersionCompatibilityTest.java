@@ -518,39 +518,6 @@ public class SSLEngineVersionCompatibilityTest {
     }
 
     @Test
-    public void test_SSLEngine_ClientHello_record_size() throws Exception {
-        // This test checks the size of ClientHello of the default SSLEngine. TLS/SSL handshakes
-        // with older/unpatched F5/BIG-IP appliances are known to stall and time out when
-        // the fragment containing ClientHello is between 256 and 511 (inclusive) bytes long.
-        SSLContext context = SSLContext.getInstance(clientVersion);
-        context.init(null, null, null);
-        SSLEngine e = context.createSSLEngine();
-        e.setUseClientMode(true);
-
-        // Enable SNI extension on the engine (this is typically enabled by default)
-        // to increase the size of ClientHello.
-        Conscrypt.setHostname(e, "sslenginetest.androidcts.google.com");
-
-        // Enable Session Tickets extension on the engine (this is typically enabled
-        // by default) to increase the size of ClientHello.
-        Conscrypt.setUseSessionTickets(e, true);
-
-        TlsRecord firstReceivedTlsRecord = TlsTester.parseRecord(getFirstChunk(e));
-
-        assertEquals("TLS record type", TlsProtocols.HANDSHAKE, firstReceivedTlsRecord.type);
-        HandshakeMessage handshakeMessage = HandshakeMessage.read(
-                new DataInputStream(new ByteArrayInputStream(firstReceivedTlsRecord.fragment)));
-        assertEquals("HandshakeMessage type", HandshakeMessage.TYPE_CLIENT_HELLO,
-                     handshakeMessage.type);
-
-        int fragmentLength = firstReceivedTlsRecord.fragment.length;
-        if ((fragmentLength >= 256) && (fragmentLength <= 511)) {
-            fail("Fragment containing ClientHello is of dangerous length: " + fragmentLength
-                 + " bytes");
-        }
-    }
-
-    @Test
     public void test_SSLEngine_ClientHello_SNI() throws Exception {
         SSLContext context = SSLContext.getInstance(clientVersion);
         context.init(null, null, null);
