@@ -349,7 +349,7 @@ public final class StandardNames {
     private static final List<String> ELLIPTIC_CURVES_DEFAULT =
             Arrays.asList("x25519 (29)", "secp256r1 (23)", "secp384r1 (24)");
     private static final List<String> ELLIPTIC_CURVES_DEFAULT_PQC = Arrays.asList(
-            "x25519mlkem768 (4588)", "x25519 (29)", "secp256r1 (23)", "secp384r1 (24)");
+            "x25519mlkem768 (4588)", "secp384r1 (24)", "x25519 (29)", "secp256r1 (23)");
 
     /**
      * Asserts that the cipher suites array is non-null and that it
